@@ -1,4 +1,4 @@
-/* AU BTECH AI Business Case Canvas, board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up. Builds on state.js; the health check lives in coach.js, and the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, board interface: rendering, 33A placement rules, cases and files, actions and start-up. Keyboard and form input are handled in input.js. Builds on state.js; the health check lives in coach.js, and the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
 'use strict';
 const KEYS = {
   n: ['sticky'], c: ['deck'], f: ['focus'], 0: ['fit'], '?': ['help'],
@@ -205,69 +205,6 @@ document.addEventListener('click', e => {
   }
   else if (zone && !e.target.closest('textarea, .sticky, [data-edit]')) select(+zone.dataset.z);
 });
-document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); return e.target.click(); }
-  if (e.key === 'Escape' && document.body.classList.contains('presenting')) return present(false);
-  const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select, [data-edit]'), shortcut = KEYS[e.key];
-  if (e.key === 'Enter' && e.target.matches('[data-edit]')) { e.preventDefault(); return e.target.blur(); }
-  if (e.key === 'Enter' && e.target.matches('.zone .card')) return editCard($('[data-edit]', e.target));
-  if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('.zone .card')) {
-    e.preventDefault();
-    return ACT.del(e.target);
-  }
-  if (!typing && e.shiftKey && e.key.startsWith('Arrow')) {
-    e.preventDefault();
-    return pan({ ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[e.key]);
-  }
-  if (mod && !typing && /^[zy]$/i.test(e.key)) { e.preventDefault(); return undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); }
-  if (shortcut && !mod && !typing && !e.altKey) { e.preventDefault(); ACT[shortcut[0]]({ dataset: shortcut[1] || {} }); }
-});
-document.addEventListener('input', e => {
-  const target = e.target;
-  if (target.matches('.step-row textarea')) { S.zones[target.dataset.z][+target.dataset.i] = target.value; fit(target); typed(); }
-  if (target.matches('.sticky textarea')) { S.stickies.find(n => n.id === target.dataset.s).t = target.value; typed(); }
-  if (target === $('#title')) { S.title = target.value; typed(); }
-  if (target.matches('#biz textarea')) { S.business[target.dataset.b] = target.value; typed(); }
-  if (target.matches('[data-edit]')) {
-    const card = target.closest('.card');
-    S.zones[card.dataset.z][+card.dataset.i].title = target.textContent.slice(0, 200);
-    typed();
-  }
-  if (target === $('#customIn')) {
-    const n = words(target.value).length, hint = $('#customHint');
-    hint.className = n > 12 ? 'warn' : '';
-    hint.textContent = t(n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`);
-  }
-});
-document.addEventListener('focusout', e => {
-  if (!e.target.matches('[data-edit]') || e.target.textContent.trim()) return;
-  ACT.del(e.target.closest('.card'));
-  toast('Empty card removed');
-});
-$('#custom').addEventListener('submit', e => {
-  e.preventDefault();
-  const text = $('#customIn').value.trim(), z = ui.active;
-  if (!text) return;
-  const extra = z === 4 ? { number: '★', complexity: 'Custom', color: '#1f5a80' } : z === 10 ? { icon: 'badge-check' } : {};
-  $('#customIn').value = '';
-  place({ id: `c-${uid()}`, title: text, desc: '', ...extra }, z);
-});
-$('#fileIn').addEventListener('change', async e => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  try {
-    const d = JSON.parse(await file.text());
-    if (!d.zones) throw new Error('not a board');
-    replace(d);
-  } catch { toast('That file is not a saved board', 1); }
-});
-$('#liveDlg').addEventListener('close', () => {
-  if ($('#liveDlg').returnValue !== 'join') return;
-  history.replaceState(null, '', invite());
-  goLive($('#roomIn').value.toUpperCase(), $('#nameIn').value.trim(), $('#passIn').value);
-});
-
 addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(location.search), room = params.get('room'), firstVisit = !read();
   record();

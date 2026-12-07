@@ -25,7 +25,8 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `da.js` | The Danish dictionary (data only): English interface text mapped to Danish |
 | `i18n.js` | Interface language: English or Danish, the in-place translation of text and attributes, and patterns for messages with numbers. New interface text must get a Danish entry in `da.js` |
 | `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
-| `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up |
+| `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions and start-up |
+| `input.js` | Keyboard and form input: shortcuts, typing into lines, notes, cards and fields, line reordering, the custom-card form, board files and joining a room |
 | `coach.js` | Coaching: the case health check rules and the Case check chip and panel, including the readability score |
 | `canvas.js` | The canvas surface: camera, pan and zoom gestures, drag and drop, and image export |
 | `facilitate.js` | Teacher tools: the step timer shared with the room, present mode and dot-voting on sticky notes |

@@ -13,7 +13,7 @@ const CASES = [
 ].map(name => `case_examples/${name}.json`);
 const FILES = [
   './', 'index.html', 'canvas.html', 'examples.html', 'landing.css', 'app.css', 'favicon.svg', 'da.js', 'i18n.js',
-  'state.js', 'app.js', 'coach.js', 'canvas.js', 'facilitate.js', 'live.js', 'examples.js', 'case_examples/index.json', ...CASES,
+  'state.js', 'app.js', 'input.js', 'coach.js', 'canvas.js', 'facilitate.js', 'live.js', 'examples.js', 'case_examples/index.json', ...CASES,
 ];
 
 self.addEventListener('install', event => {
