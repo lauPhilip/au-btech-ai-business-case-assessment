@@ -69,7 +69,7 @@ function apply(message) {
   if (!full && !(patch && typeof patch === 'object')) return;
   if (full && STEPS.some(filled)) {
     keepPrevious();
-    toast('Your own board is kept: choose “My previous board” in Cases to get it back.');
+    toast('Your own board is kept: choose “Restore my previous board” in Save & share to get it back.');
   }
   const stickies = full || Array.isArray(patch.stickies) ? undefined : S.stickies;
   S = normalise(full || { ...S, ...patch, zones: { ...S.zones, ...patch.zones }, ...(stickies && { stickies }) });

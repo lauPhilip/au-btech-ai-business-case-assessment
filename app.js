@@ -172,6 +172,8 @@ const ACT = {
   },
   open: () => $('#fileIn').click(),
   share: () => $('#shareDlg').showModal(),
+  blank: () => loadCase('blank'),
+  previous: () => loadCase('backup'),
   facilitate: () => $('#facDlg').showModal(),
   timer: el => startTimer(+el.dataset.min * 60000),
   present: () => present(!document.body.classList.contains('presenting')),
@@ -250,10 +252,6 @@ $('#custom').addEventListener('submit', e => {
   $('#customIn').value = '';
   place({ id: `c-${uid()}`, title: text, desc: '', ...extra }, z);
 });
-$('#caseSelect').addEventListener('change', e => {
-  if (e.target.value) loadCase(e.target.value);
-  e.target.value = '';
-});
 $('#fileIn').addEventListener('change', async e => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -279,6 +277,10 @@ addEventListener('DOMContentLoaded', () => {
   else if (firstVisit && !room) loadCase('case_1_hr_cv_screening');
   if (room || params.has('join')) { $('#roomIn').value = room || ''; ACT.live(); }
   else if (!localStorage.getItem(`${KEY}_seen_help`)) ACT.help();
-  if (params.has('case') || params.has('join')) history.replaceState(null, '', location.pathname);
+  if (params.has('case') || params.has('join')) {
+    params.delete('case');
+    params.delete('join');
+    history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 });

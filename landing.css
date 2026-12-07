@@ -85,6 +85,20 @@ h1 { margin: 16px 0 0; font-size: clamp(38px, 4.6vw, 62px); line-height: 1.05; l
 .how em { display: block; margin-top: 10px; color: var(--muted); font-size: 13px; font-style: normal; font-weight: 600; }
 .teachers { max-width: 64rem; margin: 20px auto 0; color: var(--muted); text-align: center; }
 
+.gallery { padding: 48px 0 72px; }
+.gallery .eyebrow, .gallery h1, .gallery .lead { max-width: 44rem; }
+.gallery h1 { font-size: clamp(32px, 3.6vw, 46px); }
+.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
+.case a { display: flex; flex-direction: column; height: 100%; padding: 22px; border: 1px solid var(--line); border-radius: 16px;
+  border-top: 5px solid var(--accent); color: var(--ink); text-decoration: none; background: var(--panel); }
+.case a:hover { box-shadow: var(--shadow); }
+.case.anti a { border-top-color: #b91c1c; background: #fff7f7; }
+.case .sector { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.case h2 { margin: 6px 0 12px; font-size: 21px; line-height: 1.25; }
+.case dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 16px; font-size: 14px; }
+.case dt { color: var(--muted); font-weight: 700; } .case dd { margin: 0; color: var(--ink-2); }
+.case .open { margin-top: auto; color: var(--accent); font-weight: 700; }
+
 @media (min-width: 1024px) {
   .hero { grid-template-columns: 1fr 1fr; }
 }

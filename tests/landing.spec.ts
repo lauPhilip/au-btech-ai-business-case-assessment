@@ -1,12 +1,13 @@
 /* Landing page: the ways in for first-time and returning students, and old invite links. */
 import { test, expect } from '@playwright/test';
 
-test('a first visit offers to start or try an example', async ({ page }) => {
+test('a first visit offers to start a canvas or see the examples', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#primary')).toContainText('Start a canvas');
-  await page.click('#secondary');
+  await expect(page.locator('#secondary')).toHaveText('See example cases');
+  await page.click('#primary');
   await expect(page).toHaveURL(/canvas\.html$/);
-  await expect.poll(() => page.evaluate(() => (window as any).eval('S.title'))).toContain('HR Candidate');
+  await expect.poll(() => page.evaluate(() => (window as any).eval('S.title'))).toBe('Untitled AI business case');
 });
 
 test('a returning student continues, and a new canvas keeps the previous board', async ({ page }) => {

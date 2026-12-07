@@ -24,7 +24,7 @@ The app is plain HTML, CSS and JavaScript with no build step and no dependencies
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000` for the landing page or `http://localhost:8000/canvas.html` for the canvas. Any static host works, including GitHub Pages: enable Pages for the default branch in the repository settings and the site is live at `https://<owner>.github.io/<repository>/`.
+Then visit `http://localhost:8000` for the landing page, `http://localhost:8000/examples.html` for the example cases, or `http://localhost:8000/canvas.html` for the canvas. Any static host works, including GitHub Pages: enable Pages for the default branch in the repository settings and the site is live at `https://<owner>.github.io/<repository>/`.
 
 Live rooms use the free public PeerJS broker to introduce browsers to each other; the board itself travels directly between them over encrypted WebRTC. A university that prefers its own broker can run `npx peerjs --port 9000` on a server and add `?broker=host:port` to the canvas URL.
 

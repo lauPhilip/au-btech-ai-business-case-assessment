@@ -35,7 +35,7 @@
         <a id="primary" class="btn primary" href="canvas.html?case=blank">Start a canvas
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10.3 4.3a1 1 0 011.4 0l5 5a1 1 0 010 1.4l-5 5a1 1 0 01-1.4-1.4l3.3-3.3H4a1 1 0 110-2h9.6l-3.3-3.3a1 1 0 010-1.4z"/></svg>
         </a>
-        <a id="secondary" class="btn" href="canvas.html?case=case_1_hr_cv_screening">Try an example</a>
+        <a id="secondary" class="btn" href="examples.html">See example cases</a>
       </div>
       <p class="note"><a href="canvas.html?join">Join your team's room</a> · Free and open source · No account needed</p>
     </div>
@@ -64,7 +64,7 @@
       <li><b>How</b><span>Choose one of the 13 AI Cards, describe the human–AI handoff and the data it needs. <em>Steps 4–6</em></span></li>
       <li><b>After</b><span>Show the new process, the gain and the output, then set ethical guardrails. <em>Steps 7–11</em></span></li>
     </ol>
-    <p class="teachers">For teachers: nine ready cases, live team rooms by code, and exports to PNG, SVG and a Markdown report.</p>
+    <p class="teachers">For teachers: <a href="examples.html">nine example cases</a>, live team rooms by code, and exports to PNG, SVG and a Markdown report.</p>
   </section>
 </main>
 
@@ -83,6 +83,7 @@
       primary.href = 'canvas.html';
       secondary.textContent = 'Start a new canvas';
       secondary.href = 'canvas.html?case=blank';
+      document.querySelector('.note').insertAdjacentHTML('afterbegin', '<a href="examples.html">Example cases</a> · ');
     }
   } catch {}
   const loop = document.querySelector('.demo'), toggle = document.getElementById('loopToggle');
