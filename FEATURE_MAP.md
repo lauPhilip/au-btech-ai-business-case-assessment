@@ -1,0 +1,40 @@
+# Feature map and decision log
+
+This file is the single place to see what the canvas does, where each feature lives, and why it was built that way. Update the feature table when a feature lands, and add a row to the decision log for every product or technical decision, in the same commit that implements it.
+
+## Features
+
+| Feature | Status | Where | Commit |
+|---|---|---|---|
+| 33A worksheet frame with 11 zones, yellow step badges and the before, how and after columns | Done | `index.html` `#frame`, `app.css` | 1 |
+| Card deck with 13 AI capability, 18 ethics, role, friction, resource and value/output cards | Done | `index.html` `#decks`, `app.js` `renderDeck` | 1 |
+| Tap a card to place it in the selected zone, enforcing one AI card and at most three friction cards | Done | `app.js` `place` | 1 |
+| Editable process lines (steps 1, 5, 7 and 11) that grow with their text | Done | `app.js` `renderZone` | 1 |
+| Custom cards with a live word count | Done | `app.js` `#custom` handlers | 1 |
+| Case library loaded from `case_examples/*.json`, plus a blank board | Done | `app.js` `loadCase` | 1 |
+| Autosave to the browser, JSON save/open, Markdown report copied to the clipboard | Done | `app.js` `ACT` | 1 |
+| Miro chrome: board bar, creation bar, collaboration bar, zoom bar and a collapsible card deck | Done | `index.html` `.bar`, `app.css` | 3 |
+| Step navigator for steps 1–11 that marks filled steps, with previous/next and zoom to the step | Done | `app.js` `renderSteps` | 3 |
+| Phone layout: the deck becomes a horizontal bottom sheet and the camera opens on the active step | Done | `app.css` media query, `app.js` `home` | 3 |
+| Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `app.js` camera section, `.zoom-bar` | 2 |
+
+## Decision log
+
+| # | Decision | Why | Alternatives considered |
+|---|---|---|---|
+| 1 | Split the 2,150-line single file into `index.html`, `app.css` and `app.js`, each capped at 300 lines. | The owner asked for 2–3 files with a 300-line cap. Separating markup, style and logic keeps each concern reviewable. | One file (too large); a bundler (adds a build step that teachers cannot run). |
+| 2 | Drop the Tailwind Play CDN and Google Fonts in favour of hand-written CSS with design tokens and the system font stack. | The Play CDN is not meant for production and compiles in the browser. The system fonts render instantly, work offline in class and avoid sending student IP addresses to Google. | Keep Tailwind (bloats markup and breaks the line budget). |
+| 3 | Keep the deck data as JSON inside `index.html`, and move the two inline-only templates into `case_examples/`. | Content is data, not logic, so this frees `app.js` lines for behaviour. Every case now uses one format and one loader. | A `decks.json` file (would be a fourth app file). |
+| 4 | Compute card text colour from the background luminance (WCAG relative luminance, threshold 0.179). | White text on the light 33A cards (#1 gold, #13 lime) fails 4.5:1 contrast. This keeps the official colours and stays readable. | Darken the card colours (would break fidelity to the physical 33A deck). |
+| 5 | Use event delegation with `data-act` attributes, not inline `onclick` handlers. | Fewer lines, no globals, and markup stays declarative. | Inline handlers (the old approach, which mixed concerns). |
+| 6 | Allow comments only at the top of a file, enforced by `.claude/hooks/line-limit.sh` locally and in CI. | The owner's codebase rule: names should explain the code, and the header explains the file. | Convention only (drifts without enforcement). |
+| 7 | Pin CDN libraries to exact versions on jsDelivr. | The old `lucide@latest` could break the classroom tool without any change in this repository. | Vendoring the libraries (would add files beyond the agreed three). |
+| 8 | Use auto-growing text areas for process lines, not single-line inputs. | Long steps were clipped. Readers need to see the whole line to judge it. | Fixed-height inputs with tooltips (hides content). |
+| 9 | Render the worksheet as a DOM frame inside a CSS-transformed world, not as an SVG or canvas element. | Text stays selectable, editable, accessible and crisp at every zoom level, and the layout stays in CSS grid. One `transform` per frame keeps panning under the Doherty threshold. | `<canvas>` (would need custom text editing and hit-testing); SVG `foreignObject` (Safari quirks). |
+| 10 | Pan with plain wheel or trackpad scroll, and zoom with ctrl/⌘-wheel, a pinch or the zoom bar. | Trackpads send pinch as ctrl-wheel, so this matches Miro's trackpad behaviour without guessing the device. | Wheel always zooms (makes panning on a trackpad frustrating). |
+| 11 | Track pointer events in a map, so one finger pans and two fingers pinch and pan at the same time. | One code path for mouse, pen and touch, with no gesture library. | Hammer.js (an extra dependency); separate touch handlers (duplicated logic). |
+| 12 | Fit the camera to the area the deck leaves free, read from the deck's actual position. | The same function works when the deck is a side panel and when it is a bottom sheet. | Hard-coded offsets per breakpoint. |
+| 13 | Lay out the chrome as Miro does: board bar top-left, creation bar on the left, collaboration bar top-right, and zoom with the step navigator along the bottom. | Jakob's law says students already know Miro, so the tool should feel familiar on first use. | A classic app header (the old design, which used vertical space that the board needs). |
+| 14 | Add a step navigator that shows filled steps in yellow and counts progress ("6 of 11 steps"). | Goal-gradient and Zeigarnik effects: visible progress pulls teams through the open steps. It also gives phones one-tap navigation between zones. | A minimap (shows location but not progress, and costs more lines). |
+| 15 | On phones, open on the active step instead of fitting the whole board. | A 1,500-px frame fitted to a 390-px screen gives unreadable text at about 17 % zoom. | Reflowing the frame into one column (would break the spatial before, how, after model of the worksheet). |
+| 16 | Make the deck a horizontal, snap-scrolling bottom sheet on phones with `touch-action: pan-x`. | Vertical swipes on a card are free to become drags towards the board in commit 4, and horizontal swipes browse the deck. | A vertical list (scrolling and dragging would fight over the same gesture). |

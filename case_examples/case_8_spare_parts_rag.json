@@ -1,0 +1,92 @@
+{
+  "projectTitle": "Spare Parts Manual RAG Assistant",
+  "zones": {
+    "1": [
+      "Receive live customer call about broken CNC machine.",
+      "Manually search 400-page PDF manuals for spare part numbers.",
+      "Paste part ID into ticket and send quote to customer."
+    ],
+    "2": [
+      {
+        "id": "fric-4",
+        "title": "18-Min Manual PDF Search",
+        "desc": "Technicians hunt through 400-page manuals during live calls."
+      },
+      {
+        "id": "fric-5",
+        "title": "High Error / Rework Rate",
+        "desc": "14% of orders require manual rework due to wrong part numbers."
+      }
+    ],
+    "3": [
+      {
+        "id": "role-4",
+        "title": "Support Engineer",
+        "desc": "Answers technical troubleshooting tickets for customers."
+      }
+    ],
+    "4": [
+      {
+        "id": "ai-1",
+        "number": 1,
+        "title": "AI FINDS AND ORGANIZES INFORMATION",
+        "color": "#d4a72c",
+        "complexity": "Rather simple",
+        "desc": "Clusters, tags, or retrieves relevant documents and records."
+      }
+    ],
+    "5": [
+      "AI retrieves top 3 matching manual pages and part IDs by serial number.",
+      "Support engineer verifies diagram and clicks insert into ticket."
+    ],
+    "6": [
+      {
+        "id": "res-4",
+        "title": "1,400 PDF Service Manuals",
+        "desc": "Internal technical documentation and wiring diagrams."
+      },
+      {
+        "id": "res-5",
+        "title": "Historical Ticket Logs",
+        "desc": "45,000 past resolved support tickets with verified answers."
+      }
+    ],
+    "7": [
+      "Customer describes fault and serial number in support ticket.",
+      "Engineer checks AI-retrieved manual page and verifies part ID.",
+      "Correct spare part is dispatched in under 7 minutes."
+    ],
+    "8": [
+      {
+        "id": "val-s1",
+        "title": "Cut Handle Time by 60%",
+        "desc": "Reduces call lookup from 18 minutes down to 7 minutes."
+      }
+    ],
+    "9": [
+      {
+        "id": "out-2",
+        "title": "Cited Answer Draft",
+        "desc": "Sidebar card showing recommended spare part ID + PDF page link."
+      }
+    ],
+    "10": [
+      {
+        "id": "eth-13",
+        "title": "ACCOUNTABILITY",
+        "icon": "user-cog",
+        "desc": "Clear which person is responsible for every action and AI decision."
+      },
+      {
+        "id": "eth-15",
+        "title": "HUMAN AUGMENTATION, HUMAN CONTROL",
+        "icon": "hand",
+        "desc": "Human-in-the-loop review to approve or override AI decisions."
+      }
+    ],
+    "11": [
+      "Human technician must verify every torque spec and part number before sending.",
+      "Display \"No confident match found\" whenever retrieval score is below 80%."
+    ]
+  }
+}
