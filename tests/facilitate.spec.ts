@@ -4,8 +4,10 @@ import { openCanvas, board } from './helpers';
 
 test('present mode hides the tools and Esc brings them back', async ({ page }) => {
   await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await expect(page.locator('.present-exit')).toBeHidden();
   await page.click('[data-act=facilitate]');
   await page.click('#facDlg [data-act=present]');
+  await expect(page.locator('.present-exit')).toBeVisible();
   await expect(page.locator('.board-bar')).toBeHidden();
   await expect(page.locator('#deck')).toBeHidden();
   await expect(page.locator('#steps [aria-current]')).toHaveText('1');
@@ -13,6 +15,7 @@ test('present mode hides the tools and Esc brings them back', async ({ page }) =
   await expect(page.locator('#steps [aria-current]')).toHaveText('2');
   await page.keyboard.press('Escape');
   await expect(page.locator('.board-bar')).toBeVisible();
+  await expect(page.locator('.present-exit')).toBeHidden();
 });
 
 test('votes on sticky notes are counted and kept', async ({ page }) => {
