@@ -3,12 +3,13 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const uid = () => Math.random().toString(36).slice(2, 9), clone = o => JSON.parse(JSON.stringify(o));
-const KEY = 'au_btech_canvas_v3', DECKS = JSON.parse($('#decks').textContent);
+const COLORS = ['#fff9b1', '#d5f692', '#c9dffb', '#fdd0e3', '#ffd8b0'], KEY = 'au_btech_canvas_v3', DECKS = JSON.parse($('#decks').textContent);
 const ZONES = Object.fromEntries($$('.zone').map(el => [el.dataset.z, el])), STEPS = Object.keys(ZONES).map(Number).sort((a, b) => a - b);
 const blank = () => ({ title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [] });
 const ui = { active: 4, tab: 'capability' }, cam = { x: 0, y: 0, z: 1 }, pts = new Map(), vp = $('#viewport');
-let last = null, moved = 0, gs = 1;
-let S = normalise(read());
+const hist = { past: [], future: [] }, KEYS = { n: ['sticky'], c: ['deck'], f: ['focus'], 0: ['fit'], '?': ['help'],
+  '+': ['zoom', { f: 1.25 }], '=': ['zoom', { f: 1.25 }], '-': ['zoom', { f: .8 }], ArrowLeft: ['go', { d: -1 }], ArrowRight: ['go', { d: 1 }] };
+let last = null, moved = 0, gs = 1, drag = null, snap = '', S = normalise(read());
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 function normalise(d) {
@@ -16,7 +17,18 @@ function normalise(d) {
   return { title: d.title || d.projectTitle || b.title, zones: { ...b.zones, ...d.zones }, stickies: d.stickies || [] };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Browser storage is full or blocked', 1); } }
-function commit() { save(); renderAll(); }
+function record() {
+  const now = JSON.stringify(S);
+  if (snap && now !== snap) { hist.past.push(snap); hist.past.splice(0, hist.past.length - 100); hist.future = []; }
+  snap = now; save();
+}
+function commit() { record(); renderAll(); }
+function typed() { save(); clearTimeout(ui.typing); ui.typing = setTimeout(record, 600); }
+function undo(dir) {
+  const [from, to] = dir < 0 ? [hist.past, hist.future] : [hist.future, hist.past];
+  if (!from.length) return toast(`Nothing to ${dir < 0 ? 'undo' : 'redo'}`, 1);
+  to.push(snap); snap = from.pop(); S = JSON.parse(snap); save(); renderAll();
+}
 function toast(msg, warn) {
   const el = Object.assign(document.createElement('div'), { className: `toast${warn ? ' warn' : ''}`, textContent: msg });
   $('#toasts').append(el); setTimeout(() => el.remove(), 2800);
@@ -61,8 +73,13 @@ function renderSteps() {
   $('#progress').textContent = `${STEPS.filter(filled).length} of ${STEPS.length} steps`;
   $('#steps [aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
+function renderStickies() {
+  $('#stickies').innerHTML = S.stickies.map(n => `<div class="sticky" data-s="${n.id}" style="left:${n.x}px;top:${n.y}px;--s:${n.c}">`
+    + `<div class="grip" title="Drag to move, or drop into a zone"><button class="x" data-act="unstick" data-s="${n.id}" aria-label="Delete note">×</button></div>`
+    + `<textarea data-s="${n.id}" aria-label="Sticky note" placeholder="Type an idea…">${esc(n.t)}</textarea></div>`).join('');
+}
 function renderAll() {
-  STEPS.forEach(renderZone); renderDeck(); renderSteps();
+  STEPS.forEach(renderZone); renderDeck(); renderSteps(); renderStickies();
   if (document.activeElement !== $('#title')) $('#title').value = S.title;
   $$('.step-row textarea').forEach(fit); window.lucide && lucide.createIcons();
 }
@@ -90,12 +107,9 @@ function focusRect(r, maxZ = 1) {
 const fitBoard = () => focusRect({ x: 0, y: -30, w: $('#frame').offsetWidth, h: $('#frame').offsetHeight + 30 });
 const home = () => innerWidth > 760 ? fitBoard() : focusZone(ui.active);
 const focusZone = z => { const el = ZONES[z]; focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2); };
-function pinch() {
-  const [a, b] = [...pts.values()];
-  return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
-}
+const pinch = ([a, b] = [...pts.values()]) => b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
 vp.addEventListener('pointerdown', e => {
-  if (e.button > 0 || e.target.closest('button, textarea, input, [data-drag]')) return;
+  if (e.button > 0 || e.target.closest('button, textarea, input, .card, .sticky')) return;
   if (!pts.size) moved = 0;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = pinch(); vp.classList.add('panning');
 });
@@ -126,8 +140,51 @@ function place(card, z) {
   else if (max === 1) S.zones[z] = [clone(card)];
   else if (list.length >= max) return toast(`Step ${z} takes at most ${max} cards. Remove one first.`, 1);
   else list.push(clone(card));
-  ui.active = z; commit();
+  ui.active = z; commit(); return true;
 }
+const dropTarget = (x, y, el = document.elementFromPoint(x, y)) => ({ zone: el && el.closest('.zone'), deck: el && el.closest('#deck') });
+function drop(src, { zone, deck }) {
+  const from = src.dataset.z, i = +src.dataset.i, card = from ? S.zones[from][i] : DECKS[ui.tab][i], z = zone && +zone.dataset.z;
+  if (!zone) return from && deck && (S.zones[from].splice(i, 1), commit(), toast('Card removed from the board'));
+  if (+from === z) return;
+  if (zone.dataset.kind !== 'steps' && card.color && z !== 4) return toast('AI capability cards belong in step 4', 1);
+  if (zone.dataset.kind !== 'steps' && card.icon && z !== 10) return toast('Ethics cards belong in step 10', 1);
+  if (from) S.zones[from].splice(i, 1);
+  if (!place(card, z) && from) { S.zones[from].splice(i, 0, card); commit(); }
+}
+function dropSticky(el, { zone }) {
+  const n = S.stickies.find(s => s.id === el.dataset.s), z = zone && +zone.dataset.z;
+  if (z === 4 || z === 10) { renderStickies(); return toast(`Step ${z} only takes cards from the deck`, 1); }
+  if (z) return place({ id: `c-${uid()}`, title: n.t.trim() || 'Untitled note', desc: '' }, z) && (ACT.unstick(el), toast(`Note added to step ${z}`));
+  n.x = parseFloat(el.style.left); n.y = parseFloat(el.style.top); commit();
+}
+document.addEventListener('pointerdown', e => {
+  const src = e.target.closest('.card, .grip'); moved = 0;
+  if (src && e.button < 1 && !e.target.closest('button')) drag = { src: src.closest('.card, .sticky'), id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+function startDrag() {
+  const s = drag.src; drag.on = true; moved = 99; drag.sticky = !!s.dataset.s;
+  if (drag.sticky) { drag.ox = parseFloat(s.style.left); drag.oy = parseFloat(s.style.top); return s.classList.add('dragging'); }
+  drag.r = s.getBoundingClientRect(); drag.k = s.closest('#world') ? cam.z : 1;
+  drag.ghost = Object.assign(s.cloneNode(true), { className: `${s.className} ghost` });
+  drag.ghost.style.width = `${s.offsetWidth}px`; document.body.append(drag.ghost);
+}
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on) { if (Math.hypot(dx, dy) < 6) return; startDrag(); }
+  if (drag.sticky) Object.assign(drag.src.style, { left: `${drag.ox + dx / cam.z}px`, top: `${drag.oy + dy / cam.z}px` });
+  else drag.ghost.style.transform = `translate(${drag.r.left + dx}px,${drag.r.top + dy}px) scale(${drag.k}) rotate(2deg)`;
+  const t = dropTarget(e.clientX, e.clientY);
+  $$('.zone.over').forEach(z => z !== t.zone && z.classList.remove('over')); t.zone && t.zone.classList.add('over');
+});
+['pointerup', 'pointercancel'].forEach(type => addEventListener(type, e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag, t = dropTarget(e.clientX, e.clientY); drag = null; $$('.zone.over').forEach(z => z.classList.remove('over'));
+  if (d.sticky) { d.src.classList.remove('dragging'); dropSticky(d.src, type === 'pointerup' ? t : {}); }
+  else if (d.on) { d.ghost.remove(); if (type === 'pointerup') drop(d.src, t); }
+}));
+
 function replace(next, label) { S = normalise(next); commit(); home(); toast(`Loaded “${label || S.title}”`); }
 async function loadCase(name) {
   if (name === 'blank') return replace(blank(), 'Blank board');
@@ -155,24 +212,37 @@ const ACT = {
   open: () => $('#fileIn').click(),
   zoom: el => zoomAt(+el.dataset.f),
   fit: fitBoard,
+  undo: el => undo(+el.dataset.d),
+  help: () => toast('Shortcuts: N sticky · C cards · F focus · 0 fit · + − zoom · ← → steps · ⌘/Ctrl+Z undo, ⇧ to redo'),
   step: el => { select(+el.dataset.z); focusZone(ui.active); },
   go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
   focus: () => focusZone(ui.active),
+  sticky: () => {
+    const a = visibleArea(), id = uid();
+    S.stickies.push({ id, t: '', c: COLORS[S.stickies.length % COLORS.length],
+      x: Math.round((a.x + a.w / 2 - cam.x) / cam.z - 100 + Math.random() * 40), y: Math.round((a.y + a.h / 2 - cam.y) / cam.z - 80) });
+    commit(); $(`textarea[data-s="${id}"]`).focus();
+  },
+  unstick: el => { S.stickies = S.stickies.filter(n => n.id !== el.dataset.s); commit(); },
   deck: () => { const closed = document.body.classList.toggle('deck-closed'); $('#deckBtn').setAttribute('aria-pressed', !closed); },
 };
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a) { e.stopPropagation(); return ACT[a.dataset.act](a); }
   const z = e.target.closest('.zone');
-  if (z && !e.target.closest('textarea')) select(+z.dataset.z);
+  if (z && !e.target.closest('textarea, .sticky')) select(+z.dataset.z);
 });
 document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); return e.target.click(); }
+  const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select'), k = KEYS[e.key];
+  if (mod && !typing && /^[zy]$/i.test(e.key)) { e.preventDefault(); return undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); }
+  if (k && !mod && !typing && !e.altKey) { e.preventDefault(); ACT[k[0]]({ dataset: k[1] || {} }); }
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); save(); }
-  if (t === $('#title')) { S.title = t.value; save(); }
+  if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); typed(); }
+  if (t.matches('.sticky textarea')) { S.stickies.find(n => n.id === t.dataset.s).t = t.value; typed(); }
+  if (t === $('#title')) { S.title = t.value; typed(); }
   if (t === $('#customIn')) {
     const n = t.value.trim().split(/\s+/).filter(Boolean).length, hint = $('#customHint');
     hint.textContent = n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`;
@@ -193,5 +263,6 @@ $('#fileIn').addEventListener('change', async e => {
   try { const d = JSON.parse(await f.text()); if (!d.zones) throw 0; replace(d); } catch { toast('That file is not a saved board', 1); }
 });
 
-renderAll(); home();
-if (!read()) loadCase('case_1_hr_cv_screening');
+const firstVisit = !read();
+record(); renderAll(); home();
+if (firstVisit) loadCase('case_1_hr_cv_screening');
