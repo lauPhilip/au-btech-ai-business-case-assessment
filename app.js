@@ -1,4 +1,4 @@
-/* AU BTECH AI Business Case Canvas, board interface: rendering, the readability chip, 33A placement rules, cases and files, actions, input handling and start-up. Builds on state.js; the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up. Builds on state.js; the health check lives in coach.js, and the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
 'use strict';
 const KEYS = {
   n: ['sticky'], c: ['deck'], f: ['focus'], 0: ['fit'], '?': ['help'],
@@ -14,16 +14,6 @@ function contrast(hex) {
   const [r, g, b] = hex.match(/\w\w/g).map(h => parseInt(h, 16) / 255)
     .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#102a3c' : '#fff';
-}
-
-function renderScore() {
-  const r = readability(), el = $('#score');
-  const band = r && ['very easy', 'easy', 'medium', 'hard', 'very hard'][Math.min(4, Math.max(0, Math.floor((r.lix - 15) / 10)))];
-  el.textContent = r ? `LIX ${r.lix} · ${band}${r.long ? ` · ${r.long} long` : ''}` : 'LIX –';
-  el.className = r && (r.lix >= 55 || r.long) ? 'warn' : 'ok';
-  el.title = r ? `LIX ${r.lix} (${band}), Flesch–Kincaid grade ${r.grade}, ${r.long} line(s) over 15 words. Click for tips.`
-    : 'Write some steps to get a score';
-  $$('.step-row textarea').forEach(t => t.parentNode.classList.toggle('long', words(t.value).length > 15));
 }
 
 function cardHTML(c, attrs, removable) {
@@ -83,7 +73,7 @@ function renderAll() {
   renderDeck();
   renderSteps();
   renderStickies();
-  renderScore();
+  renderCheck();
   if (document.activeElement !== $('#title')) $('#title').value = S.title;
   $$('.step-row textarea').forEach(fit);
   if (window.lucide) lucide.createIcons();
@@ -161,7 +151,7 @@ const ACT = {
   fit: () => fitBoard(),
   undo: el => undo(+el.dataset.d),
   help: () => { localStorage.setItem(`${KEY}_seen_help`, '1'); $('#helpDlg').showModal(); },
-  score: () => toast('Aim for LIX under 45: short sentences (≤ 15 words per line) and few words over 6 letters. Long lines are marked in orange.'),
+  score: () => $('#checkDlg').showModal(),
   step: el => { select(+el.dataset.z); focusZone(ui.active); },
   go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
   focus: () => focusZone(ui.active),
@@ -172,7 +162,11 @@ const ACT = {
 
 document.addEventListener('click', e => {
   const action = e.target.closest('[data-act]'), zone = e.target.closest('.zone');
-  if (action) { e.stopPropagation(); ACT[action.dataset.act](action); }
+  if (action) {
+    e.stopPropagation();
+    if (action.hasAttribute('data-close')) action.closest('dialog').close();
+    ACT[action.dataset.act](action);
+  }
   else if (zone && !e.target.closest('textarea, .sticky')) select(+zone.dataset.z);
 });
 document.addEventListener('keydown', e => {

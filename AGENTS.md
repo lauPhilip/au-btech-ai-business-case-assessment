@@ -22,7 +22,8 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `app.css` | Canvas page styles and design tokens |
 | `favicon.svg` | The mark, used as favicon and logo |
 | `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
-| `app.js` | The board interface: rendering, the readability chip, 33A placement rules, cases and files, actions, input handling and start-up |
+| `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up |
+| `coach.js` | Coaching: the case health check rules and the Case check chip and panel, including the readability score |
 | `canvas.js` | The canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms |
 | `case_examples/*.json` | Teaching cases loaded by the case menu |
 
@@ -59,7 +60,7 @@ The table below records the UX laws and standards that the design follows. Use i
 | Goal-gradient and Zeigarnik effects | The step navigator shows which of the 11 steps are filled and which are still open. |
 | Contrast (WCAG 1.4.3) | Text is at least 4.5:1. Card text colour is computed from the 33A card colour's luminance, so the light cards get dark text. |
 | Semantic zoom | Below 85 % zoom the board switches to an overview: titles and process lines are drawn larger, and descriptions and edit buttons are hidden, so text stays readable and nothing tiny can be mis-tapped. |
-| Readability | Card titles aim for 12 words or fewer and process lines for 15 or fewer. The insights panel scores the board with LIX (Björnsson) and the Flesch–Kincaid grade. |
+| Readability | Card titles aim for 12 words or fewer and process lines for 15 or fewer. The Case check panel scores the team's text with LIX (Björnsson) and the Flesch–Kincaid grade, next to the health-check tips. |
 
 ## Commits and pull requests
 

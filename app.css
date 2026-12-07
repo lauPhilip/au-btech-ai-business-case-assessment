@@ -166,6 +166,12 @@ dialog input { height: var(--hit); padding: 0 12px; border: 1px solid var(--line
 dialog dl { display: grid; gap: 4px 0; margin: 0 0 16px; font-size: 14px; }
 dialog dt { font-weight: 700; } dialog dd { margin: 0 0 8px; color: var(--ink-2); }
 .keys { font-size: 13px; }
+.check { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.check li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-left: 4px solid var(--badge);
+  border-radius: var(--r-sm); background: var(--bg); font-size: 14px; }
+.check li span { flex: 1; } .check li.done { border-left-color: var(--ok); }
+.check button { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); background: #fff; font-weight: 600; }
+.read { font-size: 13px; }
 dialog .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
 dialog .row button { height: var(--hit); padding: 0 14px; font-weight: 600; }
 dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; color: var(--accent-2); }

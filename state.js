@@ -76,7 +76,7 @@ function record() {
 function commit() { record(); renderAll(); }
 function typed() {
   save();
-  renderScore();
+  renderCheck();
   clearTimeout(ui.typing);
   ui.typing = setTimeout(record, 400);
 }

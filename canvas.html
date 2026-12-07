@@ -12,13 +12,14 @@
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 <script src="state.js" defer></script>
 <script src="app.js" defer></script>
+<script src="coach.js" defer></script>
 <script src="canvas.js" defer></script>
 </head>
 <body>
 <header class="bar board-bar">
   <a class="logo" href="./" title="About the canvas"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f5a80"/><rect x="6" y="7" width="5.5" height="13" rx="1.5" fill="#fff" fill-opacity=".45"/><rect x="13.25" y="7" width="5.5" height="13" rx="1.5" fill="#fff"/><rect x="20.5" y="7" width="5.5" height="13" rx="1.5" fill="#fff" fill-opacity=".45"/><rect x="6" y="22" width="20" height="3.5" rx="1.5" fill="#8fc3e8"/><rect x="21" y="17" width="7" height="7" rx="1.75" fill="#ffe500" stroke="#1f5a80" stroke-width="1.5"/></svg><b>AU BTECH</b></a>
   <input id="title" class="title" aria-label="Board name" maxlength="80" spellcheck="true">
-  <button id="score" data-act="score" aria-live="polite">LIX –</button>
+  <button id="score" data-act="score" aria-haspopup="dialog">Case check</button>
   <select id="caseSelect" aria-label="Load a case">
     <option value="">Cases…</option>
     <option value="case_1_hr_cv_screening">1 · HR CV screening</option>
@@ -113,6 +114,16 @@
   <button data-act="fit" id="zoomPct" title="Fit board to screen (0)">100%</button>
   <button data-act="zoom" data-f="1.25" aria-label="Zoom in" title="Zoom in (+)"><i data-lucide="plus"></i></button>
 </section>
+
+<dialog id="checkDlg" aria-labelledby="checkH">
+  <form method="dialog">
+    <h2 id="checkH">Case check</h2>
+    <p>Tips for the classic mistakes in an AI business case. They are suggestions for your team to discuss, not grades.</p>
+    <ul id="checkList" class="check"></ul>
+    <p id="checkRead" class="read"></p>
+    <div class="row"><button class="primary" value="ok">Close</button></div>
+  </form>
+</dialog>
 
 <dialog id="helpDlg" aria-labelledby="helpH">
   <form method="dialog">
