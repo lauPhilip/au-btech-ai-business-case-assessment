@@ -19,7 +19,7 @@ const matches = (pattern, value) => typeof value === 'string' && pattern.test(va
 const ui = { active: 4, tab: 'capability' };
 const hist = { past: [], future: [] };
 let snap = '';
-let S = normalise(read());
+let S;
 
 function blank() {
   return { title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [] };
@@ -103,3 +103,5 @@ function readability() {
   const grade = 0.39 * w.length / sentences + 11.8 * w.reduce((n, x) => n + syllables(x), 0) / w.length - 15.59;
   return { lix: Math.round(lix), grade: Math.max(0, Math.round(grade)), long: lines.filter(t => words(t).length > 15).length };
 }
+
+S = normalise(read());
