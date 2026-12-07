@@ -31,6 +31,7 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `live.js` | Live rooms: peer-to-peer sync with PeerJS, the optional room password, patches, cursors and announcements |
 | `sw.js` | Offline support: precaches the app, cases and pinned libraries, and serves them stale-while-revalidate. Add new app files and cases to its lists |
 | `case_examples/*.json` | Teaching cases, plus `index.json`, the manifest the gallery reads. A new case needs a manifest entry and a line in `sw.js` |
+| `docs/canvas.gif` | The short demo in the README. Re-record it when the canvas changes visibly |
 | `tests/`, `playwright.config.ts`, `package.json` | Browser tests only. The app never depends on them. |
 
 ## Running and testing
