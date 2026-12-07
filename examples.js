@@ -25,5 +25,4 @@ addEventListener('DOMContentLoaded', async () => {
   } catch {
     list.innerHTML = '<li class="case">The examples could not be loaded. Open the site over http.</li>';
   }
-  translatePage(list);
 });

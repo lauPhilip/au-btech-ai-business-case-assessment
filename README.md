@@ -14,7 +14,7 @@ A team moves from **before** (today's manual process, its friction and the peopl
 | Teams | Live rooms by code or invite link, so several devices edit one board in real time with named cursors, teammates' initials on the Live button, and an optional room password |
 | Teachers | Nine example cases on their own gallery page (including an anti-pattern for discussion), a facilitator panel with a shared step timer, present mode and dot-voting, and exports as PNG, SVG and a Markdown report with an executive summary |
 | Managers | An optional business-numbers frame (today, with AI, investment, running cost, feasibility, risk and recommendation) that opens the report |
-| Everyone | An English or Danish interface, keyboard support and screen-reader announcements, WCAG 2.2 AA contrast, and offline use after the first visit |
+| Everyone | Keyboard support and screen-reader announcements, WCAG 2.2 AA contrast, and offline use after the first visit |
 
 ## Running it
 
@@ -30,7 +30,7 @@ Live rooms use the free public PeerJS broker to introduce browsers to each other
 
 ## Tests
 
-The browser tests use Playwright and cover the landing page, placing and dragging cards, the 33A rules, sticky notes, undo, the Case check, validation of malformed files, reload, export, a two-device live room with and without a password, facilitator mode, the Danish interface, offline mode and an axe-core WCAG 2.2 AA scan, on desktop and phone sizes.
+The browser tests use Playwright and cover the landing page, placing and dragging cards, the 33A rules, sticky notes, undo, the Case check, validation of malformed files, reload, export, a two-device live room with and without a password, facilitator mode, offline mode and an axe-core WCAG 2.2 AA scan, on desktop and phone sizes.
 
 ```
 npm install

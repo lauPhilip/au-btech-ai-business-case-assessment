@@ -7,7 +7,7 @@ const KEYS = {
 };
 
 function toast(msg, warn) {
-  const el = $('#toasts').appendChild(make('div', { className: `toast${warn ? ' warn' : ''}`, textContent: t(msg) }));
+  const el = $('#toasts').appendChild(make('div', { className: `toast${warn ? ' warn' : ''}`, textContent: msg }));
   setTimeout(() => el.remove(), 3200);
 }
 function contrast(hex) {
@@ -80,7 +80,6 @@ function renderAll() {
   $$('#biz textarea').forEach(area => { if (document.activeElement !== area) area.value = S.business[area.dataset.b] || ''; });
   $$('.step-row textarea').forEach(fit);
   if (window.lucide) lucide.createIcons();
-  translatePage();
   const field = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
   if (field) { field.focus({ preventScroll: true }); field.setSelectionRange(keep.at, keep.at); }
   if (card) editCard($(`.zone .card[data-z="${card.dataset.z}"][data-i="${card.dataset.i}"] [data-edit]`));
@@ -146,17 +145,17 @@ function summary() {
     ['AI capability', first(4) && first(4).title], ['Main pain point', first(2) && first(2).title],
     ['Main gain', first(8) && first(8).title], ['Today', b.today], ['With AI', b.target], ['Investment', b.invest],
     ['Running cost', b.running], ['Data and feasibility', b.data], ['Biggest risk', b.risk],
-    ['Guardrails', tf('{n} defined', { n: (S.zones[11] || []).filter(line => line.trim()).length })],
-    ['Case check', tips ? tf('{n} open tip(s)', { n: tips }) : t('complete')],
+    ['Guardrails', `${(S.zones[11] || []).filter(line => line.trim()).length} defined`],
+    ['Case check', tips ? `${tips} open tip(s)` : 'no open tips'],
   ].filter(([, v]) => v);
-  const verdict = b.verdict ? `**${t('Recommendation')}:** ${b.verdict}\n\n` : '';
-  return `## ${t('Executive summary')}\n\n${verdict}| | |\n|---|---|\n${rows.map(([k, v]) => `| ${t(k)} | ${v} |`).join('\n')}\n\n`;
+  const verdict = b.verdict ? `**Recommendation:** ${b.verdict}\n\n` : '';
+  return `## Executive summary\n\n${verdict}| | |\n|---|---|\n${rows.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}\n\n`;
 }
 function markdown() {
   const line = (it, i) => typeof it === 'string' ? `${i + 1}. ${it}` : `- **${it.title}**${it.desc ? ` — ${it.desc}` : ''}`;
-  const r = readability(), score = r ? `_${tf('Readability: LIX {lix}, Flesch–Kincaid grade {grade}', r)}_\n\n` : '';
-  const items = z => (S.zones[z] || []).filter(Boolean).map(line).join('\n') || `_${t('Empty')}_`;
-  const step = z => `## ${tf('Step {z}.', { z })} ${$('h3', ZONES[z]).textContent}\n${items(z)}`;
+  const r = readability(), score = r ? `_Readability: LIX ${r.lix}, Flesch–Kincaid grade ${r.grade}_\n\n` : '';
+  const items = z => (S.zones[z] || []).filter(Boolean).map(line).join('\n') || '_Empty_';
+  const step = z => `## Step ${z}. ${$('h3', ZONES[z]).textContent}\n${items(z)}`;
   return `# ${S.title}\n\n${summary()}${score}${STEPS.map(step).join('\n\n')}\n`;
 }
 function addSticky() {

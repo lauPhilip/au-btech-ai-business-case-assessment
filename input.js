@@ -37,7 +37,7 @@ document.addEventListener('input', e => {
   if (target === $('#customIn')) {
     const n = words(target.value).length, hint = $('#customHint');
     hint.className = n > 12 ? 'warn' : '';
-    hint.textContent = t(n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`);
+    hint.textContent = n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`;
   }
 });
 document.addEventListener('focusout', e => {
