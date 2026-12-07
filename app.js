@@ -155,6 +155,7 @@ const ACT = {
     toast('Board saved');
   },
   open: () => $('#fileIn').click(),
+  share: () => $('#shareDlg').showModal(),
   image: el => exportImage(el.dataset.type),
   live: () => { $('#roomIn').value ||= live.room || uid().slice(0, 5).toUpperCase(); $('#liveDlg').showModal(); },
   copyLink: () => navigator.clipboard.writeText(invite()).then(() => toast('Invite link copied'), () => toast(invite())),

@@ -60,11 +60,12 @@ test('a saved board survives a reload', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('the worksheet exports as PNG and SVG', async ({ page, isMobile }) => {
+test('the worksheet exports as PNG and SVG from Save and share', async ({ page, isMobile }) => {
   test.skip(isMobile, 'export is covered once');
   await openCanvas(page, '?case=case_1_hr_cv_screening');
   for (const type of ['png', 'svg']) {
-    const [file] = await Promise.all([page.waitForEvent('download'), page.click(`[data-type=${type}]`)]);
+    await page.click('[data-act=share]');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click(`#shareDlg [data-type=${type}]`)]);
     expect(file.suggestedFilename()).toBe(`hr-candidate-screening-33a-sprint.${type}`);
   }
 });

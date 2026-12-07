@@ -38,11 +38,7 @@
 
 <div class="bar collab-bar">
   <button id="liveBtn" data-act="live" title="Work on this board together in real time"><i data-lucide="users"></i><span>Live</span></button>
-  <button data-act="md" title="Copy the 11-step report as Markdown"><i data-lucide="clipboard-copy"></i><span>Report</span></button>
-  <button data-act="image" data-type="png" title="Download the worksheet as a 2× PNG image"><i data-lucide="image"></i><span>PNG</span></button>
-  <button data-act="image" data-type="svg" title="Download the worksheet as a scalable SVG"><i data-lucide="file-code-2"></i><span>SVG</span></button>
-  <button data-act="save" title="Save board as .json"><i data-lucide="hard-drive-download"></i><span>Save</span></button>
-  <button data-act="open" title="Open a saved .json board"><i data-lucide="folder-open"></i><span>Open</span></button>
+  <button data-act="share" title="Save, download or copy your board"><i data-lucide="download"></i><span>Save &amp; share</span></button>
   <input id="fileIn" type="file" accept=".json,application/json" hidden>
 </div>
 
@@ -124,6 +120,21 @@
   <button data-act="fit" id="zoomPct" title="Fit board to screen (0)">100%</button>
   <button data-act="zoom" data-f="1.25" aria-label="Zoom in" title="Zoom in (+)"><i data-lucide="plus"></i></button>
 </section>
+
+<dialog id="shareDlg" aria-labelledby="shareH">
+  <form method="dialog">
+    <h2 id="shareH">Save and share</h2>
+    <p>Your board is saved automatically, but only in this browser on this device. Save it to your computer to keep it safe or to move it.</p>
+    <div class="options">
+      <button type="button" data-act="save" data-close><i data-lucide="hard-drive-download"></i><b>Save the board to your computer</b><span>A file you can open again later or send to your team</span></button>
+      <button type="button" data-act="open" data-close><i data-lucide="folder-open"></i><b>Open a saved board</b><span>Continue from a board file</span></button>
+      <button type="button" data-act="image" data-type="png" data-close><i data-lucide="image"></i><b>Download a picture</b><span>For slides, reports and Moodle (PNG)</span></button>
+      <button type="button" data-act="image" data-type="svg" data-close><i data-lucide="file-code-2"></i><b>Download a sharp vector picture</b><span>Stays crisp at any size, for posters and Figma (SVG)</span></button>
+      <button type="button" data-act="md" data-close><i data-lucide="clipboard-copy"></i><b>Copy the written report</b><span>Executive summary and all 11 steps, ready to paste (Markdown)</span></button>
+    </div>
+    <div class="row"><button class="primary" value="ok">Close</button></div>
+  </form>
+</dialog>
 
 <dialog id="checkDlg" aria-labelledby="checkH">
   <form method="dialog">
