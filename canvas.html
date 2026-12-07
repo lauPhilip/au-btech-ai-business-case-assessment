@@ -51,7 +51,7 @@
   <button data-act="undo" data-d="-1" title="Undo (Ctrl/⌘+Z)"><i data-lucide="undo-2"></i><span>Undo</span></button>
   <button data-act="undo" data-d="1" title="Redo (Ctrl/⌘+Shift+Z)"><i data-lucide="redo-2"></i><span>Redo</span></button>
   <button data-act="focus" title="Zoom to the selected step (F)"><i data-lucide="scan"></i><span>Focus</span></button>
-  <button data-act="help" title="Keyboard shortcuts (?)"><i data-lucide="keyboard"></i><span>Keys</span></button>
+  <button data-act="help" title="How the canvas works (?)"><i data-lucide="circle-help"></i><span>Help</span></button>
 </nav>
 
 <main id="viewport" aria-label="Board canvas">
@@ -113,6 +113,21 @@
   <button data-act="fit" id="zoomPct" title="Fit board to screen (0)">100%</button>
   <button data-act="zoom" data-f="1.25" aria-label="Zoom in" title="Zoom in (+)"><i data-lucide="plus"></i></button>
 </section>
+
+<dialog id="helpDlg" aria-labelledby="helpH">
+  <form method="dialog">
+    <h2 id="helpH">How the canvas works</h2>
+    <p>Follow the yellow numbers from 1 to 11. Each number is a step on the 33A worksheet: select it, then tap a card in the deck or type in its lines. The step bar at the bottom shows what is done.</p>
+    <dl>
+      <dt>Before (steps 1–3)</dt><dd>Today's manual process, its pain points (friction) and the people involved.</dd>
+      <dt>How (steps 4–6)</dt><dd>One of the 13 AI Cards, ordered from rather simple to rather complex, how humans and AI hand over, and the data it needs.</dd>
+      <dt>After (steps 7–11)</dt><dd>The new process, the gains, the output people will see, and the ethics cards and guardrails that keep it safe.</dd>
+      <dt>LIX score</dt><dd>How easy your own text is to read. Under 45 is good; lines over 15 words are marked.</dd>
+    </dl>
+    <p class="keys">Shortcuts: N sticky note · C cards · F focus · 0 fit · + − zoom · ← → steps · Ctrl/⌘+Z undo, with Shift to redo.</p>
+    <div class="row"><button class="primary" value="ok">Got it</button></div>
+  </form>
+</dialog>
 
 <dialog id="liveDlg" aria-labelledby="liveH">
   <form method="dialog">

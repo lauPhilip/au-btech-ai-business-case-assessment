@@ -35,6 +35,7 @@ This file is the single place to see what the canvas does, where each feature li
 | Landing page: one screen with the pitch, a looping example of a team filling steps 2, 4, 8 and 11, and how it works in three steps; returning students get "Continue “their board”" | Done | `index.html`, `landing.css` | 15 |
 | Canvas moved to `canvas.html`, with `?case=`, `?join` and `?room=` entry points; old `?room=` links still work through a redirect | Done | `canvas.html`, `app.js` start-up | 15 |
 | Loading any case or a new board over a filled one keeps it as "My previous board" | Done | `app.js` `keepPrevious` | 15 |
+| Help panel that opens once on a first visit: the steps in plain words, the terms (friction, AI Cards, LIX) and the shortcuts; it replaces the Keys toast | Done | `canvas.html` `#helpDlg`, `app.js` `ACT.help` | 16 |
 | Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `canvas.js` camera section, `.zoom-bar` | 2 |
 
 ## Decision log
@@ -96,3 +97,5 @@ This file is the single place to see what the canvas does, where each feature li
 | 53 | Make the landing page the site root and move the tool to `canvas.html`. | Outsiders, teachers and managers arrive at the root and need the explanation. Students jump straight in through one obvious button, which changes to "Continue …" once they have a board. | Show the landing page as an overlay inside the canvas (mixes two jobs in one page and file). |
 | 54 | Keep the previous board on every replacement (case, blank board, file or room), not only on joining a room. | "Start a new canvas" and the case menu could silently discard a filled board, the same data-loss pattern the audit found for rooms. One backup slot covers them all simply. | Confirmation dialogs (friction, and they are easily dismissed). |
 | 55 | Accept only `[\w-]` case names from `?case=`. | The value comes from a URL anyone can craft, and it is used in a `fetch` path. | Trusting the URL. |
+| 56 | Onboard with one short Help panel, shown once and reachable from the creation bar, instead of a multi-step guided tour. | A tour adds a separate flow to learn and to skip. The step bar and the deck header already act as per-step hints, so one page that names the three phases and four terms covers what the audit's outsider and non-technical users were missing. | A coach-mark tour (more UI and code, and often skipped); no onboarding (audit item 7 unresolved). |
+| 57 | Show Help on phones too, and hide Focus there instead. | On phones the step navigator already zooms to each step, so Focus duplicates it, while Help is the one thing every first-time user needs. | Hide Help on touch screens, as Keys was (leaves phone users without an explanation). |

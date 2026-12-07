@@ -160,7 +160,7 @@ const ACT = {
   zoom: el => zoomAt(+el.dataset.f),
   fit: () => fitBoard(),
   undo: el => undo(+el.dataset.d),
-  help: () => toast('Shortcuts: N sticky · C cards · F focus · 0 fit · + − zoom · ← → steps · ⌘/Ctrl+Z undo, ⇧ to redo'),
+  help: () => { localStorage.setItem(`${KEY}_seen_help`, '1'); $('#helpDlg').showModal(); },
   score: () => toast('Aim for LIX under 45: short sentences (≤ 15 words per line) and few words over 6 letters. Long lines are marked in orange.'),
   step: el => { select(+el.dataset.z); focusZone(ui.active); },
   go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
@@ -228,5 +228,6 @@ addEventListener('DOMContentLoaded', () => {
   if (params.has('case')) loadCase(params.get('case'));
   else if (firstVisit && !room) loadCase('case_1_hr_cv_screening');
   if (room || params.has('join')) { $('#roomIn').value = room || ''; ACT.live(); }
+  else if (!localStorage.getItem(`${KEY}_seen_help`)) ACT.help();
   if (params.has('case') || params.has('join')) history.replaceState(null, '', location.pathname);
 });
