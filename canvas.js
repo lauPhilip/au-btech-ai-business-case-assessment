@@ -26,7 +26,7 @@ function zoomAt(factor, cx = innerWidth / 2, cy = innerHeight / 2) {
   applyCam();
 }
 function visibleArea() {
-  const closed = document.body.classList.contains('deck-closed') || !$('#deck').offsetParent;
+  const closed = document.body.classList.contains('deck-closed') || !$('#deck').getClientRects().length;
   const deck = closed ? { left: innerWidth, top: innerHeight } : $('#deck').getBoundingClientRect();
   const sheet = deck.top > innerHeight / 2, x = innerWidth > 760 ? 84 : 16, y = innerWidth > 760 ? 72 : 124;
   return { x, y, w: (sheet ? innerWidth : deck.left) - x - 16, h: (sheet ? deck.top : innerHeight) - y - 64 };
@@ -65,7 +65,7 @@ function pinch() {
 }
 
 vp.addEventListener('pointerdown', e => {
-  if (e.button > 0 || e.target.closest('button, textarea, input, .card, .sticky')) return;
+  if (e.button > 0 || e.target.closest('button, textarea, input, .card, .sticky, .handle')) return;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   last = pinch();
   vp.classList.add('panning');
@@ -142,10 +142,19 @@ function highlight(zone) {
   if (zone) zone.classList.add('over');
 }
 
+function lineTarget(x, y, z) {
+  const row = document.elementFromPoint(x, y)?.closest('.step-row');
+  const handle = row && $('.handle', row);
+  return handle && handle.dataset.z === z ? +handle.dataset.i : null;
+}
 document.addEventListener('pointerdown', e => {
-  const handle = e.target.closest('.card, .grip');
+  const line = e.target.closest('.handle'), handle = e.target.closest('.card, .grip');
   moved = 0;
-  if (handle && e.button < 1 && !e.target.closest('button')) {
+  if (line && e.button < 1) {
+    drag = { line: true, z: line.dataset.z, from: +line.dataset.i, id: e.pointerId };
+    return line.closest('.step-row').classList.add('moving');
+  }
+  if (handle && e.button < 1 && !e.target.closest('button, [data-edit]')) {
     drag = { src: handle.closest('.card, .sticky'), id: e.pointerId, x: e.clientX, y: e.clientY };
   }
 });
@@ -165,6 +174,10 @@ addEventListener('pointermove', e => {
     applyCam();
   }
   if (!drag || e.pointerId !== drag.id) return;
+  if (drag.line) {
+    drag.to = lineTarget(e.clientX, e.clientY, drag.z);
+    return $$('.step-row').forEach(row => row.classList.toggle('line-target', $('.handle', row).dataset.z === drag.z && +$('.handle', row).dataset.i === drag.to && drag.to !== drag.from));
+  }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!drag.on) {
     if (Math.hypot(dx, dy) < 6) return;
@@ -183,6 +196,13 @@ addEventListener('pointermove', e => {
   last = pts.size ? pinch() : null;
   if (!pts.size) vp.classList.remove('panning');
   if (!drag || e.pointerId !== drag.id) return;
+  if (drag.line) {
+    const d = drag;
+    drag = null;
+    $$('.moving, .line-target').forEach(row => row.classList.remove('moving', 'line-target'));
+    if (type === 'pointerup' && d.to != null) moveLine(d.z, d.from, d.to);
+    return;
+  }
   const d = drag, target = type === 'pointerup' ? dropTarget(e.clientX, e.clientY) : {};
   drag = null;
   highlight(null);

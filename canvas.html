@@ -14,6 +14,7 @@
 <script src="da.js" defer></script>
 <script src="i18n.js" defer></script>
 <script src="app.js" defer></script>
+<script src="input.js" defer></script>
 <script src="coach.js" defer></script>
 <script src="canvas.js" defer></script>
 <script src="facilitate.js" defer></script>
@@ -24,24 +25,10 @@
   <a class="logo" href="./" title="About the canvas"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f5a80"/><rect x="6" y="7" width="5.5" height="13" rx="1.5" fill="#fff" fill-opacity=".45"/><rect x="13.25" y="7" width="5.5" height="13" rx="1.5" fill="#fff"/><rect x="20.5" y="7" width="5.5" height="13" rx="1.5" fill="#fff" fill-opacity=".45"/><rect x="6" y="22" width="20" height="3.5" rx="1.5" fill="#8fc3e8"/><rect x="21" y="17" width="7" height="7" rx="1.75" fill="#ffe500" stroke="#1f5a80" stroke-width="1.5"/></svg><b>AU BTECH</b></a>
   <input id="title" class="title" aria-label="Board name" maxlength="80" spellcheck="true">
   <button id="score" data-act="score" aria-haspopup="dialog">Case check</button>
-  <select id="caseSelect" aria-label="Load a case">
-    <option value="">Cases…</option>
-    <option value="case_1_hr_cv_screening">1 · HR CV screening</option>
-    <option value="case_2_healthcare_triage">2 · Healthcare triage</option>
-    <option value="case_3_supply_chain_fraud">3 · Supply chain fraud</option>
-    <option value="case_4_returns_chatbot">4 · Returns chatbot</option>
-    <option value="case_5_smart_factory">5 · Smart factory</option>
-    <option value="case_6_insurance_claims">6 · Insurance claims</option>
-    <option value="case_7_diary_supply_chain">7 · Dairy demand forecast</option>
-    <option value="case_8_spare_parts_rag">8 · Spare parts RAG assistant</option>
-    <option value="case_9_antipattern_ai_magic">✗ Anti-pattern: “AI magic”</option>
-    <option value="blank">Blank board</option>
-    <option value="backup">↩ My previous board</option>
-  </select>
 </header>
 
 <div class="bar collab-bar">
-  <button id="liveBtn" data-act="live" title="Work on this board together in real time"><i data-lucide="users"></i><span>Live</span></button>
+  <button id="liveBtn" data-act="live" title="Work on this board together in real time"><i data-lucide="users"></i><span>Live</span><small class="who"></small></button>
   <button data-act="facilitate" title="Timer, present mode and voting for teachers"><i data-lucide="presentation"></i><span>Facilitate</span></button>
   <button data-act="share" title="Save, download or copy your board"><i data-lucide="download"></i><span>Save &amp; share</span></button>
   <input id="fileIn" type="file" accept=".json,application/json" hidden>
@@ -153,6 +140,8 @@
     <p>Your board is saved automatically, but only in this browser on this device. Save it to your computer to keep it safe or to move it.</p>
     <div class="options">
       <button type="button" data-act="save" data-close><i data-lucide="hard-drive-download"></i><b>Save the board to your computer</b><span>A file you can open again later or send to your team</span></button>
+      <button type="button" data-act="blank" data-close><i data-lucide="file-plus-2"></i><b>Start a new blank board</b><span>Your current board is kept as your previous board</span></button>
+      <button type="button" data-act="previous" data-close><i data-lucide="history"></i><b>Restore my previous board</b><span>The board you had before the last new board, case or room</span></button>
       <button type="button" data-act="open" data-close><i data-lucide="folder-open"></i><b>Open a saved board</b><span>Continue from a board file</span></button>
       <button type="button" data-act="image" data-type="png" data-close><i data-lucide="image"></i><b>Download a picture</b><span>For slides, reports and Brightspace (PNG)</span></button>
       <button type="button" data-act="image" data-type="svg" data-close><i data-lucide="file-code-2"></i><b>Download a sharp vector picture</b><span>Stays crisp at any size, for posters and Figma (SVG)</span></button>
@@ -183,7 +172,8 @@
       <dt>After (steps 7–11)</dt><dd>The new process, the gains, the output people will see, and the ethics cards and guardrails that keep it safe.</dd>
       <dt>LIX score</dt><dd>How easy your own text is to read. Under 45 is good; lines over 15 words are marked.</dd>
     </dl>
-    <p class="keys">Shortcuts: N sticky note · C cards · F focus · 0 fit · + − zoom · ← → steps · Shift + arrows to move around · Tab to a card and Delete to remove it · Ctrl/⌘+Z undo, with Shift to redo.</p>
+    <p><a href="examples.html">Browse the example cases</a> to see finished business cases.</p>
+    <p class="keys">Shortcuts: N sticky note · C cards · F focus · 0 fit · + − zoom · ← → steps · Shift + arrows to move around · Tab to a card and Delete to remove it · Alt + ↑ ↓ moves a line · Ctrl/⌘+Z undo, with Shift to redo.</p>
     <div class="row"><button type="button" class="link" data-lang-switch>På dansk</button><button class="primary" value="ok">Got it</button></div>
   </form>
 </dialog>
@@ -191,7 +181,7 @@
 <dialog id="liveDlg" aria-labelledby="liveH">
   <form method="dialog">
     <h2 id="liveH">Work live with your team</h2>
-    <p>Everyone who opens the same room edits this board together in real time, on any device. The board travels directly between your browsers. The first person in a room shares their board. If you join a room that already has a board, yours is kept as “My previous board” in Cases.</p>
+    <p>Everyone who opens the same room edits this board together in real time, on any device. The board travels directly between your browsers. The first person in a room shares their board. If you join a room that already has a board, you can restore yours from Save &amp; share.</p>
     <label>Room code <input id="roomIn" required pattern="[A-Za-z0-9]{4,16}" autocomplete="off" autocapitalize="characters"></label>
     <label>Your name <input id="nameIn" required maxlength="24" autocomplete="nickname"></label>
     <label>Room password <small>(optional; everyone in the room types the same one)</small><input id="passIn" type="password" maxlength="40" autocomplete="off"></label>

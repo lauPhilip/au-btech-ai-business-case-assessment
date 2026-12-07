@@ -18,19 +18,21 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 |---|---|
 | `index.html` | The landing page: what the tool is, how the method works and the ways in (continue, start, example, join a room) |
 | `landing.css` | Landing page styles |
+| `examples.html`, `examples.js` | The example-case gallery, kept apart from the canvas: lists the cases from `case_examples/index.json` and opens one on the canvas |
 | `canvas.html` | The canvas page: markup, the 33A worksheet frame, the dialogs and the deck data as JSON. Accepts `?case=<name>`, `?join` and `?room=<code>` |
 | `app.css` | Canvas page styles and design tokens |
 | `favicon.svg` | The mark, used as favicon and logo |
 | `da.js` | The Danish dictionary (data only): English interface text mapped to Danish |
 | `i18n.js` | Interface language: English or Danish, the in-place translation of text and attributes, and patterns for messages with numbers. New interface text must get a Danish entry in `da.js` |
 | `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
-| `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up |
+| `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions and start-up |
+| `input.js` | Keyboard and form input: shortcuts, typing into lines, notes, cards and fields, line reordering, the custom-card form, board files and joining a room |
 | `coach.js` | Coaching: the case health check rules and the Case check chip and panel, including the readability score |
 | `canvas.js` | The canvas surface: camera, pan and zoom gestures, drag and drop, and image export |
 | `facilitate.js` | Teacher tools: the step timer shared with the room, present mode and dot-voting on sticky notes |
 | `live.js` | Live rooms: peer-to-peer sync with PeerJS, the optional room password, patches, cursors and announcements |
 | `sw.js` | Offline support: precaches the app, cases and pinned libraries, and serves them stale-while-revalidate. Add new app files and cases to its lists |
-| `case_examples/*.json` | Teaching cases loaded by the case menu |
+| `case_examples/*.json` | Teaching cases, plus `index.json`, the manifest the gallery reads. A new case needs a manifest entry and a line in `sw.js` |
 | `tests/`, `playwright.config.ts`, `package.json` | Browser tests only. The app never depends on them. |
 
 ## Running and testing

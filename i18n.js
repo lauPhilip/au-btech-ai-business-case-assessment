@@ -5,7 +5,7 @@ const lang = localStorage.getItem(LANG_KEY) || (/^da\b/i.test(navigator.language
 const SKIP_TEXT = 'script, style, svg, #deckCards, .card, textarea, #title, .cursor';
 const PATTERNS = [
   [/^(\d+) tips?( · LIX \d+)?$/, (m, n, lix) => `${n} tip${n === '1' ? '' : 's'}${lix || ''}`],
-  [/^Case complete( · LIX \d+)?$/, (m, lix) => `Casen er komplet${lix || ''}`],
+  [/^No open tips( · LIX \d+)?$/, (m, lix) => `Ingen åbne tip${lix || ''}`],
   [/^(\d+) of (\d+) steps$/, (m, a, b) => `${a} af ${b} trin`],
   [/^Step (\d+) · (.+)$/, (m, z, name) => `Trin ${z} · ${t(name)}`],
   [/^Step (\d+): (.+?)(, done)?$/, (m, z, name, done) => `Trin ${z}: ${t(name)}${done ? ', udført' : ''}`],

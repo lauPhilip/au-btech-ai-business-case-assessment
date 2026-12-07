@@ -37,13 +37,15 @@ function healthCheck() {
 function renderCheck() {
   const tips = healthCheck(), r = readability(), chip = $('#score');
   const band = r && ['very easy', 'easy', 'medium', 'hard', 'very hard'][Math.min(4, Math.max(0, Math.floor((r.lix - 15) / 10)))];
-  chip.textContent = tips.length ? `${tips.length} tip${tips.length > 1 ? 's' : ''}` : 'Case complete';
+  chip.textContent = tips.length ? `${tips.length} tip${tips.length > 1 ? 's' : ''}` : 'No open tips';
   if (r) chip.textContent += ` · LIX ${r.lix}`;
   chip.className = tips.length || (r && (r.lix >= 55 || r.long)) ? 'warn' : 'ok';
   chip.title = 'Check your case: open tips and readability';
   $('#checkList').innerHTML = tips.map(t => `<li><span>${esc(t.tip)}</span>`
     + `<button type="button" data-act="step" data-z="${t.z}" data-close>Step ${t.z}</button></li>`).join('')
-    || '<li class="done"><span>Every step is filled in and no classic mistakes were found.</span></li>';
+    || '<li class="done"><span>No open tips: every step is filled in and no classic mistakes were found. Whether the case is convincing is for your team and teacher to judge.</span>'
+    + '<button type="button" data-act="present" data-close>Present</button>'
+    + '<button type="button" data-act="md" data-close>Copy report</button></li>';
   const long = r && r.long ? tf('{n} line(s) are over 15 words and marked in orange.', { n: r.long }) : t('No line is over 15 words.');
   $('#checkRead').textContent = r
     ? `${tf('Readability: LIX {lix} ({band}), Flesch–Kincaid grade {grade}.', { ...r, band: t(band) })} ${long} ${t('Aim for LIX under 45.')}`

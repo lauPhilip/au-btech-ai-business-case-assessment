@@ -1,4 +1,4 @@
-/* AU BTECH AI Business Case Canvas, board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up. Builds on state.js; the health check lives in coach.js, and the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, board interface: rendering, 33A placement rules, cases and files, actions and start-up. Keyboard and form input are handled in input.js. Builds on state.js; the health check lives in coach.js, and the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
 'use strict';
 const KEYS = {
   n: ['sticky'], c: ['deck'], f: ['focus'], 0: ['fit'], '?': ['help'],
@@ -22,11 +22,12 @@ function cardHTML(c, attrs, removable) {
   const badge = c.number ? `<small>#${esc(c.number)} · ${esc(c.complexity)}</small>` : '';
   const icon = c.icon ? `<i data-lucide="${esc(c.icon)}"></i>` : '';
   const remove = removable ? `<button class="x" data-act="del" ${attrs} aria-label="Remove ${esc(c.title)}">×</button>` : '';
-  return `<div class="card ${kind}" ${attrs}${style}>${badge}${icon}<strong>${esc(c.title)}</strong>`
+  const editable = removable && c.id.startsWith('c-') ? ' contenteditable="plaintext-only" spellcheck="true" data-edit title="Tap to edit"' : '';
+  return `<div class="card ${kind}" ${attrs}${style}>${badge}${icon}<strong${editable}>${esc(c.title)}</strong>`
     + `${c.desc ? `<p>${esc(c.desc)}</p>` : ''}${remove}</div>`;
 }
 function stepRowHTML(z, line, i) {
-  return `<div class="step-row"><span>${i + 1}</span>`
+  return `<div class="step-row"><span class="handle" data-z="${z}" data-i="${i}" title="Drag to reorder" aria-hidden="true">${i + 1}</span>`
     + `<textarea rows="1" data-z="${z}" data-i="${i}" placeholder="Describe step ${i + 1}" aria-label="Step ${z}, line ${i + 1}">${esc(line)}</textarea>`
     + `<button class="x" data-act="del" data-z="${z}" data-i="${i}" aria-label="Remove line ${i + 1}">×</button></div>`;
 }
@@ -68,7 +69,7 @@ function renderStickies() {
     + `<textarea data-s="${n.id}" aria-label="Sticky note" placeholder="Type an idea…">${esc(n.t)}</textarea></div>`).join('');
 }
 function renderAll() {
-  const f = document.activeElement;
+  const f = document.activeElement, card = f && f.matches('[data-edit]') && f.closest('.card');
   const keep = f && f.matches('#world textarea') && { z: f.dataset.z, i: f.dataset.i, s: f.dataset.s, at: f.selectionStart };
   STEPS.forEach(renderZone);
   renderDeck();
@@ -82,6 +83,16 @@ function renderAll() {
   translatePage();
   const field = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
   if (field) { field.focus({ preventScroll: true }); field.setSelectionRange(keep.at, keep.at); }
+  if (card) editCard($(`.zone .card[data-z="${card.dataset.z}"][data-i="${card.dataset.i}"] [data-edit]`));
+}
+function editCard(title) {
+  if (!title) return;
+  title.focus({ preventScroll: true });
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  range.collapse(false);
+  getSelection().removeAllRanges();
+  getSelection().addRange(range);
 }
 function fit(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
 
@@ -99,6 +110,13 @@ function place(card, z) {
 }
 function keepPrevious() {
   if (STEPS.some(filled)) localStorage.setItem(BACKUP_KEY, JSON.stringify(S));
+}
+function moveLine(z, from, to) {
+  const lines = S.zones[z];
+  if (to < 0 || to >= lines.length || to === from) return false;
+  lines.splice(to, 0, lines.splice(from, 1)[0]);
+  commit();
+  return true;
 }
 function replace(next, label) {
   if (label !== 'previous') keepPrevious();
@@ -161,6 +179,8 @@ const ACT = {
   },
   open: () => $('#fileIn').click(),
   share: () => $('#shareDlg').showModal(),
+  blank: () => loadCase('blank'),
+  previous: () => loadCase('backup'),
   facilitate: () => $('#facDlg').showModal(),
   timer: el => startTimer(+el.dataset.min * 60000),
   present: () => present(!document.body.classList.contains('presenting')),
@@ -190,63 +210,8 @@ document.addEventListener('click', e => {
     if (action.hasAttribute('data-close')) action.closest('dialog').close();
     ACT[action.dataset.act](action);
   }
-  else if (zone && !e.target.closest('textarea, .sticky')) select(+zone.dataset.z);
+  else if (zone && !e.target.closest('textarea, .sticky, [data-edit]')) select(+zone.dataset.z);
 });
-document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); return e.target.click(); }
-  if (e.key === 'Escape' && document.body.classList.contains('presenting')) return present(false);
-  const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select'), shortcut = KEYS[e.key];
-  if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('.zone .card')) {
-    e.preventDefault();
-    return ACT.del(e.target);
-  }
-  if (!typing && e.shiftKey && e.key.startsWith('Arrow')) {
-    e.preventDefault();
-    return pan({ ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[e.key]);
-  }
-  if (mod && !typing && /^[zy]$/i.test(e.key)) { e.preventDefault(); return undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); }
-  if (shortcut && !mod && !typing && !e.altKey) { e.preventDefault(); ACT[shortcut[0]]({ dataset: shortcut[1] || {} }); }
-});
-document.addEventListener('input', e => {
-  const target = e.target;
-  if (target.matches('.step-row textarea')) { S.zones[target.dataset.z][+target.dataset.i] = target.value; fit(target); typed(); }
-  if (target.matches('.sticky textarea')) { S.stickies.find(n => n.id === target.dataset.s).t = target.value; typed(); }
-  if (target === $('#title')) { S.title = target.value; typed(); }
-  if (target.matches('#biz textarea')) { S.business[target.dataset.b] = target.value; typed(); }
-  if (target === $('#customIn')) {
-    const n = words(target.value).length, hint = $('#customHint');
-    hint.className = n > 12 ? 'warn' : '';
-    hint.textContent = t(n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`);
-  }
-});
-$('#custom').addEventListener('submit', e => {
-  e.preventDefault();
-  const text = $('#customIn').value.trim(), z = ui.active;
-  if (!text) return;
-  const extra = z === 4 ? { number: '★', complexity: 'Custom', color: '#1f5a80' } : z === 10 ? { icon: 'badge-check' } : {};
-  $('#customIn').value = '';
-  place({ id: `c-${uid()}`, title: text, desc: '', ...extra }, z);
-});
-$('#caseSelect').addEventListener('change', e => {
-  if (e.target.value) loadCase(e.target.value);
-  e.target.value = '';
-});
-$('#fileIn').addEventListener('change', async e => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  try {
-    const d = JSON.parse(await file.text());
-    if (!d.zones) throw new Error('not a board');
-    replace(d);
-  } catch { toast('That file is not a saved board', 1); }
-});
-$('#liveDlg').addEventListener('close', () => {
-  if ($('#liveDlg').returnValue !== 'join') return;
-  history.replaceState(null, '', invite());
-  goLive($('#roomIn').value.toUpperCase(), $('#nameIn').value.trim(), $('#passIn').value);
-});
-
 addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(location.search), room = params.get('room'), firstVisit = !read();
   record();
@@ -256,6 +221,10 @@ addEventListener('DOMContentLoaded', () => {
   else if (firstVisit && !room) loadCase('case_1_hr_cv_screening');
   if (room || params.has('join')) { $('#roomIn').value = room || ''; ACT.live(); }
   else if (!localStorage.getItem(`${KEY}_seen_help`)) ACT.help();
-  if (params.has('case') || params.has('join')) history.replaceState(null, '', location.pathname);
+  if (params.has('case') || params.has('join')) {
+    params.delete('case');
+    params.delete('join');
+    history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 });

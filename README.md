@@ -10,9 +10,9 @@ A team moves from **before** (today's manual process, its friction and the peopl
 
 | For | What they get |
 |---|---|
-| Students | A Miro-like board where cards are tapped or dragged into the 11 steps, sticky notes for brainstorming, undo, a step bar that shows progress, and a Case check with tips and a LIX readability score |
-| Teams | Live rooms by code or invite link, so several devices edit one board in real time with named cursors, and an optional room password |
-| Teachers | Nine ready cases (including an anti-pattern for discussion), a facilitator panel with a shared step timer, present mode and dot-voting, and exports as PNG, SVG and a Markdown report with an executive summary |
+| Students | A Miro-like board where cards are tapped or dragged into the 11 steps, sticky notes for brainstorming, their own cards they can edit in place, process lines they can reorder by dragging the number, undo, a step bar that shows progress, and a Case check with tips and a LIX readability score |
+| Teams | Live rooms by code or invite link, so several devices edit one board in real time with named cursors, teammates' initials on the Live button, and an optional room password |
+| Teachers | Nine example cases on their own gallery page (including an anti-pattern for discussion), a facilitator panel with a shared step timer, present mode and dot-voting, and exports as PNG, SVG and a Markdown report with an executive summary |
 | Managers | An optional business-numbers frame (today, with AI, investment, running cost, feasibility, risk and recommendation) that opens the report |
 | Everyone | An English or Danish interface, keyboard support and screen-reader announcements, WCAG 2.2 AA contrast, and offline use after the first visit |
 
@@ -24,7 +24,7 @@ The app is plain HTML, CSS and JavaScript with no build step and no dependencies
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000` for the landing page or `http://localhost:8000/canvas.html` for the canvas. Any static host works, including GitHub Pages: enable Pages for the default branch in the repository settings and the site is live at `https://<owner>.github.io/<repository>/`.
+Then visit `http://localhost:8000` for the landing page, `http://localhost:8000/examples.html` for the example cases, or `http://localhost:8000/canvas.html` for the canvas. Any static host works, including GitHub Pages: enable Pages for the default branch in the repository settings and the site is live at `https://<owner>.github.io/<repository>/`.
 
 Live rooms use the free public PeerJS broker to introduce browsers to each other; the board itself travels directly between them over encrypted WebRTC. A university that prefers its own broker can run `npx peerjs --port 9000` on a server and add `?broker=host:port` to the canvas URL.
 

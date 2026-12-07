@@ -1,0 +1,11 @@
+[
+  { "id": "case_1_hr_cv_screening", "title": "HR candidate screening", "sector": "Human resources", "ai": "#6 AI reads", "problem": "Recruiters read every CV by hand", "gain": "70 % faster first screening" },
+  { "id": "case_2_healthcare_triage", "title": "Emergency triage assistant", "sector": "Healthcare", "ai": "#4 AI makes decisions and recommendations", "problem": "Patients wait too long to be assessed", "gain": "50 % faster triage" },
+  { "id": "case_3_supply_chain_fraud", "title": "Invoice fraud detection", "sector": "Supply chain", "ai": "#2 AI gains insights from big data", "problem": "Auditors check invoices manually", "gain": "80 % faster invoice audit" },
+  { "id": "case_4_returns_chatbot", "title": "Multilingual returns chatbot", "sector": "Customer service", "ai": "#7 AI chats and talks", "problem": "A queue of repetitive support questions", "gain": "75 % of returns resolved automatically" },
+  { "id": "case_5_smart_factory", "title": "Factory machine health", "sector": "Manufacturing", "ai": "#9 AI senses the environment", "problem": "Machines break down without warning", "gain": "30 % less unplanned downtime" },
+  { "id": "case_6_insurance_claims", "title": "Insurance claims fast-track", "sector": "Insurance", "ai": "#6 AI reads", "problem": "Claims take weeks to process", "gain": "75 % faster claim resolution" },
+  { "id": "case_7_diary_supply_chain", "title": "Fresh dairy demand forecast", "sector": "Food and retail", "ai": "#12 AI forecasts", "problem": "Daily demand is hard to predict", "gain": "15 % less dairy waste" },
+  { "id": "case_8_spare_parts_rag", "title": "Spare parts manual assistant", "sector": "Technical support", "ai": "#1 AI finds and organizes information", "problem": "18 minutes to find a part in PDF manuals", "gain": "60 % shorter calls" },
+  { "id": "case_9_antipattern_ai_magic", "title": "“AI magic” sales predictor", "sector": "Anti-pattern for discussion", "ai": "#12 AI forecasts", "problem": "A case with no data, ethics or human control", "gain": "Find the seven mistakes", "antiPattern": true }
+]

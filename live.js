@@ -1,6 +1,6 @@
 /* AU BTECH AI Business Case Canvas, live rooms: peer-to-peer sync over WebRTC with PeerJS, an optional room password checked by the host, per-zone patches, cursors and screen-reader announcements. Loaded last (see AGENTS.md). */
 'use strict';
-const live = { conns: [], me: uid(), t: 0 };
+const live = { conns: [], me: uid(), t: 0, roster: [] };
 
 function send(message, skip) {
   live.conns.forEach(c => { if (c !== skip && c.open) c.send(message); });
@@ -27,7 +27,7 @@ async function goLive(room, name, password = live.password) {
   catch { return toast('Could not load the live-room library', 1); }
   const id = `aubtech-canvas-${room}`, config = brokerConfig(), key = await roomKey(room, password);
   if (live.peer) live.peer.destroy();
-  Object.assign(live, { room, name, password, key, denied: false, conns: [], host: true, peer: new Peer(id, config) });
+  Object.assign(live, { room, name, password, key, denied: false, conns: [], roster: [], host: true, peer: new Peer(id, config) });
   live.peer.on('connection', wire);
   live.peer.on('open', () => status(`Hosting ${room}`));
   live.peer.on('error', e => {
@@ -44,7 +44,7 @@ function wire(conn) {
       return setTimeout(() => conn.close(), 300);
     }
     live.conns.push(conn);
-    if (live.host) conn.send({ full: S });
+    if (live.host) conn.send({ full: S }); else conn.send({ hello: { id: live.me, n: live.name } });
     status();
   });
   conn.on('data', message => {
@@ -53,6 +53,8 @@ function wire(conn) {
       return toast('Wrong room password. Ask the person who opened the room.', 1);
     }
     if (!live.conns.includes(conn)) return;
+    if (message && message.hello) return live.host && greet(conn, message.hello);
+    if (message && message.roster) return live.host || people(message.roster);
     if (live.host) send(message, conn);
     if (message && Number.isFinite(message.timer)) return startTimer(Math.max(0, Math.min(message.timer, 3600000)), true);
     if (message && message.cur) cursor(message.cur); else apply(message);
@@ -60,16 +62,34 @@ function wire(conn) {
   conn.on('close', () => {
     if (!live.conns.includes(conn) && live.host) return;
     live.conns = live.conns.filter(c => c !== conn);
+    if (live.host) shareRoster();
     status();
     if (!live.host && !live.denied) setTimeout(() => goLive(live.room, live.name), 1500);
   });
+}
+function greet(conn, { id, n }) {
+  conn.person = { id: matches(/^[a-z0-9]{1,12}$/, id) ? id : uid(), n: text(n, 24) || 'Teammate' };
+  shareRoster();
+}
+function shareRoster() {
+  const roster = [{ id: live.me, n: text(live.name, 24) || t('Host') }, ...live.conns.filter(c => c.person).map(c => c.person)];
+  send({ roster });
+  people(roster);
+}
+function people(roster) {
+  live.roster = (Array.isArray(roster) ? roster : []).slice(0, 60)
+    .filter(p => p && typeof p.n === 'string').map(p => text(p.n, 24) || t('Teammate'));
+  const initials = live.roster.map(n => n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase());
+  const who = $('#liveBtn .who');
+  who.textContent = initials.slice(0, 3).join(' ') + (initials.length > 3 ? ` +${initials.length - 3}` : '');
+  $('#liveBtn').title = live.roster.length ? live.roster.join(', ') : t('Work on this board together in real time');
 }
 function apply(message) {
   const { full, patch } = message || {};
   if (!full && !(patch && typeof patch === 'object')) return;
   if (full && STEPS.some(filled)) {
     keepPrevious();
-    toast('Your own board is kept: choose “My previous board” in Cases to get it back.');
+    toast('Your own board is kept: choose “Restore my previous board” in Save & share to get it back.');
   }
   const stickies = full || Array.isArray(patch.stickies) ? undefined : S.stickies;
   S = normalise(full || { ...S, ...patch, zones: { ...S.zones, ...patch.zones }, ...(stickies && { stickies }) });

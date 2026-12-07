@@ -37,7 +37,10 @@ test('the case check flags the anti-pattern and passes a good case', async ({ pa
   await openCanvas(page, '?case=case_9_antipattern_ai_magic');
   await expect(page.locator('#score')).toContainText('7 tips');
   await page.goto('/canvas.html?case=case_1_hr_cv_screening');
-  await expect(page.locator('#score')).toContainText('Case complete');
+  await expect(page.locator('#score')).toContainText('No open tips');
+  await page.click('#score');
+  await page.click('#checkList [data-act="present"]');
+  await expect(page.locator('body')).toHaveClass(/presenting/);
 });
 
 test('a malformed board file is cleaned instead of crashing', async ({ page }) => {
@@ -79,4 +82,59 @@ test('the keyboard can pan the canvas and remove a placed card', async ({ page, 
   await page.locator('[data-z="3"] .card').first().focus();
   await page.keyboard.press('Delete');
   expect(await zoneIds(page, 3)).toEqual(['role-2']);
+});
+
+test('the team edits its own cards in place, but official cards stay locked', async ({ page }) => {
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.click('#steps [data-z="3"]');
+  await page.fill('#customIn', 'Works council');
+  await page.click('#custom .primary');
+  const title = page.locator('[data-z="3"] .card [data-edit]');
+  await title.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' representative');
+  await page.keyboard.press('Enter');
+  expect((await board(page)).zones[3].map((c: any) => c.title)).toContain('Works council representative');
+  await expect(page.locator('[data-z="3"] .card').first().locator('[data-edit]')).toHaveCount(0);
+  await title.click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Backspace');
+  await page.locator('#title').click();
+  expect((await board(page)).zones[3].map((c: any) => c.title)).not.toContain('');
+  expect(await zoneIds(page, 3)).toHaveLength(2);
+});
+
+test('the fitted board never hides under the card deck', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'on phones the deck is a bottom sheet and the board opens on one step');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.click('[data-act=fit]');
+  const frame = await page.locator('#frame').boundingBox(), deck = await page.locator('#deck').boundingBox();
+  expect(frame!.x + frame!.width).toBeLessThanOrEqual(deck!.x);
+});
+
+test('process lines can be reordered by dragging their number or with Alt + arrows', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse and keyboard reordering');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.click('#steps [data-z="1"]');
+  const lines = async () => (await board(page)).zones[1].map((l: string) => l.slice(0, 12));
+  const before = await lines();
+  await drag(page, '[data-z="1"] .handle >> nth=2', '[data-z="1"] .step-row >> nth=0');
+  expect(await lines()).toEqual([before[2], before[0], before[1]]);
+  await page.locator('[data-z="1"] textarea').nth(0).focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  expect(await lines()).toEqual([before[0], before[2], before[1]]);
+  await expect(page.locator('[data-z="1"] textarea').nth(1)).toBeFocused();
+});
+
+test('on phones the deck steps aside while typing on the board, but not in the custom-card form', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout only');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.click('#steps [data-z="1"]');
+  await expect(page.locator('#deck')).toBeVisible();
+  await page.locator('[data-z="1"] textarea').first().focus();
+  await expect(page.locator('#deck')).toBeHidden();
+  await page.locator('[data-z="1"] textarea').first().blur();
+  await expect(page.locator('#deck')).toBeVisible();
+  await page.locator('#customIn').focus();
+  await expect(page.locator('#deck')).toBeVisible();
 });

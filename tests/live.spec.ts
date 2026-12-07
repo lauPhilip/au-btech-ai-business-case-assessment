@@ -5,7 +5,7 @@ test('two devices edit one board in real time', async ({ browser }) => {
   const join = async (name: string, options = {}) => {
     const context = await browser.newContext(options), page = await context.newPage();
     await page.addInitScript(() => localStorage.setItem('au_btech_canvas_v3_seen_help', '1'));
-    await page.goto('/canvas.html?broker=127.0.0.1:9000&room=TEST1');
+    await page.goto(`/canvas.html?broker=127.0.0.1:9000&room=TEST1${name === 'Mette' ? '&case=case_1_hr_cv_screening' : ''}`);
     await page.fill('#nameIn', name);
     await page.click('#liveDlg .primary');
     return page;
@@ -13,9 +13,11 @@ test('two devices edit one board in real time', async ({ browser }) => {
   const state = (page: any, expr: string) => page.evaluate((e: string) => (window as any).eval(e), expr);
   const host = await join('Mette');
   await expect(host.locator('#liveBtn span')).toHaveText('Hosting TEST1');
-  await host.selectOption('#caseSelect', 'case_1_hr_cv_screening');
   const guest = await join('Anders', devices['Pixel 7']);
   await expect(host.locator('#liveBtn span')).toHaveText('2 live · TEST1');
+  await expect(host.locator('#liveBtn .who')).toHaveText('M A');
+  await expect(guest.locator('#liveBtn .who')).toHaveText('M A');
+  await expect(guest.locator('#liveBtn')).toHaveAttribute('title', 'Mette, Anders');
   await expect.poll(() => state(guest, 'S.title')).toContain('HR Candidate');
   await host.locator('#deckCards .card').first().click();
   await expect.poll(() => state(guest, 'S.zones[4][0].id')).toBe('ai-1');

@@ -1,6 +1,6 @@
 /* AU BTECH AI Business Case Canvas, offline support: a service worker that precaches both pages, all scripts, the cases and the pinned libraries, then serves from cache while refreshing in the background (stale-while-revalidate), so a dropped classroom connection never stops a session. Registered by index.html and app.js (see AGENTS.md). */
 'use strict';
-const CACHE = 'ai-business-case-canvas-v1';
+const CACHE = 'ai-business-case-canvas-v2';
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js',
   'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js',
@@ -12,8 +12,8 @@ const CASES = [
   'case_9_antipattern_ai_magic',
 ].map(name => `case_examples/${name}.json`);
 const FILES = [
-  './', 'index.html', 'canvas.html', 'landing.css', 'app.css', 'favicon.svg', 'da.js', 'i18n.js', 'state.js',
-  'app.js', 'coach.js', 'canvas.js', 'facilitate.js', 'live.js', ...CASES,
+  './', 'index.html', 'canvas.html', 'examples.html', 'landing.css', 'app.css', 'favicon.svg', 'da.js', 'i18n.js',
+  'state.js', 'app.js', 'input.js', 'coach.js', 'canvas.js', 'facilitate.js', 'live.js', 'examples.js', 'case_examples/index.json', ...CASES,
 ];
 
 self.addEventListener('install', event => {
