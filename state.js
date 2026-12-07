@@ -15,6 +15,7 @@ const ZONES = Object.fromEntries($$('.zone').map(el => [el.dataset.z, el]));
 const STEPS = Object.keys(ZONES).map(Number).sort((a, b) => a - b);
 const HEX = /^#[0-9a-f]{6}$/i;
 const SAFE_ID = /^[\w-]{1,40}$/;
+const BUSINESS = ['today', 'target', 'invest', 'running', 'data', 'risk', 'verdict'];
 const matches = (pattern, value) => typeof value === 'string' && pattern.test(value);
 const ui = { active: 4, tab: 'capability' };
 const hist = { past: [], future: [] };
@@ -22,7 +23,7 @@ let snap = '';
 let S;
 
 function blank() {
-  return { title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [] };
+  return { title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [], business: {} };
 }
 function read() {
   try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
@@ -59,7 +60,8 @@ function normalise(d) {
     return [z, items.map(cleanCard).filter(Boolean).slice(0, +el.dataset.max || 99)];
   }));
   const stickies = (Array.isArray(d.stickies) ? d.stickies : []).map(cleanSticky).filter(Boolean);
-  return { title: text(d.title || d.projectTitle, 80) || b.title, zones, stickies };
+  const business = Object.fromEntries(BUSINESS.map(k => [k, text(d.business && d.business[k], 200)]).filter(([, v]) => v));
+  return { title: text(d.title || d.projectTitle, 80) || b.title, zones, stickies, business };
 }
 
 function record() {
@@ -76,7 +78,7 @@ function record() {
 function commit() { record(); renderAll(); }
 function typed() {
   save();
-  renderScore();
+  renderCheck();
   clearTimeout(ui.typing);
   ui.typing = setTimeout(record, 400);
 }

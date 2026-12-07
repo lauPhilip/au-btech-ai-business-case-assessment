@@ -16,16 +16,20 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 
 | File | Purpose |
 |---|---|
-| `index.html` | Markup, the 33A worksheet frame, the dialogs and the deck data as JSON |
-| `app.css` | All styles and design tokens |
+| `index.html` | The landing page: what the tool is, how the method works and the ways in (continue, start, example, join a room) |
+| `landing.css` | Landing page styles |
+| `canvas.html` | The canvas page: markup, the 33A worksheet frame, the dialogs and the deck data as JSON. Accepts `?case=<name>`, `?join` and `?room=<code>` |
+| `app.css` | Canvas page styles and design tokens |
+| `favicon.svg` | The mark, used as favicon and logo |
 | `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
-| `app.js` | The board interface: rendering, the readability chip, 33A placement rules, cases and files, actions, input handling and start-up |
+| `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up |
+| `coach.js` | Coaching: the case health check rules and the Case check chip and panel, including the readability score |
 | `canvas.js` | The canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms |
 | `case_examples/*.json` | Teaching cases loaded by the case menu |
 
 ## Running and testing
 
-There is no build. Serve the folder over http, because the cases are loaded with `fetch`: run `python3 -m http.server 8000` and open `http://localhost:8000`. Before opening a pull request, check the app at a desktop (1440×900), tablet (iPad) and phone (iPhone) viewport with no console errors, and run `bash .claude/hooks/line-limit.sh`. Third-party libraries come from jsDelivr with a pinned version (Lucide icons, html-to-image for exports and PeerJS for live rooms) and must never be referenced as `@latest`.
+There is no build. Serve the folder over http, because the cases are loaded with `fetch`: run `python3 -m http.server 8000` and open `http://localhost:8000` (the landing page) or `http://localhost:8000/canvas.html` (the canvas). Before opening a pull request, check the app at a desktop (1440×900), tablet (iPad) and phone (iPhone) viewport with no console errors, and run `bash .claude/hooks/line-limit.sh`. Third-party libraries come from jsDelivr with a pinned version (Lucide icons, html-to-image for exports and PeerJS for live rooms) and must never be referenced as `@latest`.
 
 ## Product principle
 
@@ -33,7 +37,18 @@ Students and teachers must find the canvas simple. Every task has one obvious wa
 
 ## Design rules
 
-The tool should feel like Miro: a dotted, infinite canvas with floating white toolbars in fixed corners, where the 33A worksheet is a frame on the board. The table below records the UX laws and standards that the design follows. Use it when you review a change.
+The tool works like Miro (a dotted, infinite canvas with floating white toolbars in fixed corners, where the 33A worksheet is a frame on the board), but it looks like itself. Its identity comes from the 33A worksheet, not from Miro or from sibling AU BTECH tools such as TraceableAI.
+
+| Identity element | Value |
+|---|---|
+| Mark | `favicon.svg`: three columns (before, how, after) with the middle one highlighted, the ethics bar under them, and a yellow step badge |
+| Brand slate (buttons, focus, selection) | `#1f5a80`, hover `#174564`, soft `#e5eef5` |
+| Ink and page | Ink `#102a3c`, secondary `#3a5163`, page `#f3f5f7`, lines `#dfe5ea` |
+| Signature accent | Step-badge yellow `#ffe500`, used for steps and progress only |
+| Worksheet colours | Header `#235272`, rows `#d2d7dd` `#e7eaee` `#d5dade`, ethics `#3788c7` and `#d0e0f0`, and the 13 official AI-card colours, never restyled |
+| Type | The system font stack, so pages render instantly and offline |
+
+The table below records the UX laws and standards that the design follows. Use it when you review a change.
 
 | Principle | How the canvas applies it |
 |---|---|
@@ -45,7 +60,7 @@ The tool should feel like Miro: a dotted, infinite canvas with floating white to
 | Goal-gradient and Zeigarnik effects | The step navigator shows which of the 11 steps are filled and which are still open. |
 | Contrast (WCAG 1.4.3) | Text is at least 4.5:1. Card text colour is computed from the 33A card colour's luminance, so the light cards get dark text. |
 | Semantic zoom | Below 85 % zoom the board switches to an overview: titles and process lines are drawn larger, and descriptions and edit buttons are hidden, so text stays readable and nothing tiny can be mis-tapped. |
-| Readability | Card titles aim for 12 words or fewer and process lines for 15 or fewer. The insights panel scores the board with LIX (Björnsson) and the Flesch–Kincaid grade. |
+| Readability | Card titles aim for 12 words or fewer and process lines for 15 or fewer. The Case check panel scores the team's text with LIX (Björnsson) and the Flesch–Kincaid grade, next to the health-check tips. |
 
 ## Commits and pull requests
 

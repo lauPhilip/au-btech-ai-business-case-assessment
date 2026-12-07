@@ -43,6 +43,10 @@ function fitBoard() {
   const frame = $('#frame');
   for (let pass = 0; pass < 2; pass++) focusRect({ x: 0, y: -30, w: frame.offsetWidth, h: frame.offsetHeight + 30 });
 }
+function focusBusiness() {
+  const el = $('#biz');
+  focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1);
+}
 function focusZone(z) {
   const el = ZONES[z];
   focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2);
@@ -205,7 +209,7 @@ function share(previous) {
   if (!live.conns.length) return;
   const before = JSON.parse(previous);
   const zones = STEPS.filter(z => JSON.stringify(before.zones[z]) !== JSON.stringify(S.zones[z])).map(z => [z, S.zones[z]]);
-  send({ patch: { title: S.title, stickies: S.stickies, zones: Object.fromEntries(zones) } });
+  send({ patch: { title: S.title, stickies: S.stickies, business: S.business, zones: Object.fromEntries(zones) } });
 }
 function brokerConfig() {
   const broker = new URLSearchParams(location.search).get('broker');
@@ -248,8 +252,8 @@ function apply(message) {
   const { full, patch } = message || {};
   if (!full && !(patch && typeof patch === 'object')) return;
   if (full && STEPS.some(filled)) {
-    localStorage.setItem(BACKUP_KEY, JSON.stringify(S));
-    toast('Your own board is kept: choose “My board before joining” in Cases to get it back.');
+    keepPrevious();
+    toast('Your own board is kept: choose “My previous board” in Cases to get it back.');
   }
   const stickies = full || Array.isArray(patch.stickies) ? undefined : S.stickies;
   S = normalise(full || { ...S, ...patch, zones: { ...S.zones, ...patch.zones }, ...(stickies && { stickies }) });

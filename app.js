@@ -1,4 +1,4 @@
-/* AU BTECH AI Business Case Canvas, board interface: rendering, the readability chip, 33A placement rules, cases and files, actions, input handling and start-up. Builds on state.js; the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up. Builds on state.js; the health check lives in coach.js, and the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
 'use strict';
 const KEYS = {
   n: ['sticky'], c: ['deck'], f: ['focus'], 0: ['fit'], '?': ['help'],
@@ -13,17 +13,7 @@ function toast(msg, warn) {
 function contrast(hex) {
   const [r, g, b] = hex.match(/\w\w/g).map(h => parseInt(h, 16) / 255)
     .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#050038' : '#fff';
-}
-
-function renderScore() {
-  const r = readability(), el = $('#score');
-  const band = r && ['very easy', 'easy', 'medium', 'hard', 'very hard'][Math.min(4, Math.max(0, Math.floor((r.lix - 15) / 10)))];
-  el.textContent = r ? `LIX ${r.lix} · ${band}${r.long ? ` · ${r.long} long` : ''}` : 'LIX –';
-  el.className = r && (r.lix >= 55 || r.long) ? 'warn' : 'ok';
-  el.title = r ? `LIX ${r.lix} (${band}), Flesch–Kincaid grade ${r.grade}, ${r.long} line(s) over 15 words. Click for tips.`
-    : 'Write some steps to get a score';
-  $$('.step-row textarea').forEach(t => t.parentNode.classList.toggle('long', words(t.value).length > 15));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#102a3c' : '#fff';
 }
 
 function cardHTML(c, attrs, removable) {
@@ -83,8 +73,9 @@ function renderAll() {
   renderDeck();
   renderSteps();
   renderStickies();
-  renderScore();
+  renderCheck();
   if (document.activeElement !== $('#title')) $('#title').value = S.title;
+  $$('#biz textarea').forEach(t => { if (document.activeElement !== t) t.value = S.business[t.dataset.b] || ''; });
   $$('.step-row textarea').forEach(fit);
   if (window.lucide) lucide.createIcons();
   const t = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
@@ -104,17 +95,22 @@ function place(card, z) {
   commit();
   return true;
 }
+function keepPrevious() {
+  if (STEPS.some(filled)) localStorage.setItem(BACKUP_KEY, JSON.stringify(S));
+}
 function replace(next, label) {
+  if (label !== 'previous') keepPrevious();
   S = normalise(next);
   commit();
   home();
-  toast(`Loaded “${label || S.title}”`);
+  toast(`Loaded “${label && label !== 'previous' ? label : S.title}”`);
 }
 async function loadCase(name) {
+  if (!/^[\w-]{1,60}$/.test(name)) return toast('That case does not exist', 1);
   if (name === 'blank') return replace(blank(), 'Blank board');
   if (name === 'backup') {
     const backup = localStorage.getItem(BACKUP_KEY);
-    return backup ? replace(JSON.parse(backup)) : toast('There is no board saved from before a room', 1);
+    return backup ? replace(JSON.parse(backup), 'previous') : toast('There is no previous board yet', 1);
   }
   try { replace(await (await fetch(`case_examples/${name}.json`)).json()); }
   catch { toast('Could not load the case. Serve the folder over http (see AGENTS.md).', 1); }
@@ -124,11 +120,21 @@ function download(href, name) {
   make('a', { href, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(href), 2000);
 }
+function summary() {
+  const first = z => (S.zones[z] || [])[0], b = S.business, tips = healthCheck().length;
+  const rows = [
+    ['AI capability', first(4) && first(4).title], ['Main pain point', first(2) && first(2).title],
+    ['Main gain', first(8) && first(8).title], ['Today', b.today], ['With AI', b.target], ['Investment', b.invest],
+    ['Running cost', b.running], ['Data and feasibility', b.data], ['Biggest risk', b.risk],
+    ['Guardrails', `${(S.zones[11] || []).filter(t => t.trim()).length} defined`], ['Case check', tips ? `${tips} open tip(s)` : 'complete'],
+  ].filter(([, v]) => v);
+  return `## Executive summary\n\n${b.verdict ? `**Recommendation:** ${b.verdict}\n\n` : ''}| | |\n|---|---|\n${rows.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}\n\n`;
+}
 function markdown() {
   const line = (it, i) => typeof it === 'string' ? `${i + 1}. ${it}` : `- **${it.title}**${it.desc ? ` — ${it.desc}` : ''}`;
   const r = readability(), score = r ? `_Readability: LIX ${r.lix}, Flesch–Kincaid grade ${r.grade}_\n\n` : '';
   const step = z => `## Step ${z}. ${$('h3', ZONES[z]).textContent}\n${(S.zones[z] || []).filter(Boolean).map(line).join('\n') || '_Empty_'}`;
-  return `# ${S.title}\n\n${score}${STEPS.map(step).join('\n\n')}\n`;
+  return `# ${S.title}\n\n${summary()}${score}${STEPS.map(step).join('\n\n')}\n`;
 }
 function addSticky() {
   const a = visibleArea(), id = uid();
@@ -155,11 +161,12 @@ const ACT = {
   zoom: el => zoomAt(+el.dataset.f),
   fit: () => fitBoard(),
   undo: el => undo(+el.dataset.d),
-  help: () => toast('Shortcuts: N sticky · C cards · F focus · 0 fit · + − zoom · ← → steps · ⌘/Ctrl+Z undo, ⇧ to redo'),
-  score: () => toast('Aim for LIX under 45: short sentences (≤ 15 words per line) and few words over 6 letters. Long lines are marked in orange.'),
+  help: () => { localStorage.setItem(`${KEY}_seen_help`, '1'); $('#helpDlg').showModal(); },
+  score: () => $('#checkDlg').showModal(),
   step: el => { select(+el.dataset.z); focusZone(ui.active); },
   go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
   focus: () => focusZone(ui.active),
+  biz: () => { focusBusiness(); $('#biz textarea').focus({ preventScroll: true }); },
   deck: () => $('#deckBtn').setAttribute('aria-pressed', !document.body.classList.toggle('deck-closed')),
   sticky: addSticky,
   unstick: el => { S.stickies = S.stickies.filter(n => n.id !== el.dataset.s); commit(); },
@@ -167,7 +174,11 @@ const ACT = {
 
 document.addEventListener('click', e => {
   const action = e.target.closest('[data-act]'), zone = e.target.closest('.zone');
-  if (action) { e.stopPropagation(); ACT[action.dataset.act](action); }
+  if (action) {
+    e.stopPropagation();
+    if (action.hasAttribute('data-close')) action.closest('dialog').close();
+    ACT[action.dataset.act](action);
+  }
   else if (zone && !e.target.closest('textarea, .sticky')) select(+zone.dataset.z);
 });
 document.addEventListener('keydown', e => {
@@ -181,6 +192,7 @@ document.addEventListener('input', e => {
   if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); typed(); }
   if (t.matches('.sticky textarea')) { S.stickies.find(n => n.id === t.dataset.s).t = t.value; typed(); }
   if (t === $('#title')) { S.title = t.value; typed(); }
+  if (t.matches('#biz textarea')) { S.business[t.dataset.b] = t.value; typed(); }
   if (t === $('#customIn')) {
     const n = words(t.value).length, hint = $('#customHint');
     hint.className = n > 12 ? 'warn' : '';
@@ -191,7 +203,7 @@ $('#custom').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('#customIn').value.trim(), z = ui.active;
   if (!text) return;
-  const extra = z === 4 ? { number: '★', complexity: 'Custom', color: '#4262ff' } : z === 10 ? { icon: 'badge-check' } : {};
+  const extra = z === 4 ? { number: '★', complexity: 'Custom', color: '#1f5a80' } : z === 10 ? { icon: 'badge-check' } : {};
   $('#customIn').value = '';
   place({ id: `c-${uid()}`, title: text, desc: '', ...extra }, z);
 });
@@ -216,10 +228,13 @@ $('#liveDlg').addEventListener('close', () => {
 });
 
 addEventListener('DOMContentLoaded', () => {
-  const firstVisit = !read(), room = new URLSearchParams(location.search).get('room');
+  const params = new URLSearchParams(location.search), room = params.get('room'), firstVisit = !read();
   record();
   renderAll();
   home();
-  if (firstVisit && !room) loadCase('case_1_hr_cv_screening');
-  if (room) { $('#roomIn').value = room; $('#liveDlg').showModal(); }
+  if (params.has('case')) loadCase(params.get('case'));
+  else if (firstVisit && !room) loadCase('case_1_hr_cv_screening');
+  if (room || params.has('join')) { $('#roomIn').value = room || ''; ACT.live(); }
+  else if (!localStorage.getItem(`${KEY}_seen_help`)) ACT.help();
+  if (params.has('case') || params.has('join')) history.replaceState(null, '', location.pathname);
 });
