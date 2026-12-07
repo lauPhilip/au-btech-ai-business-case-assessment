@@ -55,6 +55,11 @@ function home() {
   if (visibleArea().w > 700) fitBoard();
   if (visibleArea().w <= 700 || cam.z < 0.6) focusZone(ui.active);
 }
+function pan([dx, dy]) {
+  cam.x += dx;
+  cam.y += dy;
+  applyCam();
+}
 function pinch() {
   const [a, b] = [...pts.values()];
   return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
@@ -260,6 +265,10 @@ function apply(message) {
   snap = JSON.stringify(S);
   save();
   renderAll();
+  if (Date.now() - (live.announced || 0) > 10000) {
+    live.announced = Date.now();
+    $('#announce').textContent = full ? `You joined the board “${S.title}”.` : 'A teammate updated the board.';
+  }
 }
 function status(text) {
   $('#liveBtn').classList.add('on');

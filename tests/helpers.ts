@@ -8,6 +8,7 @@ export async function openCanvas(page: Page, query = '') {
   await page.goto(`/canvas.html${query}`);
   await expect(page.locator('#steps button').first()).toBeVisible();
   await page.waitForFunction(() => document.querySelectorAll('.zone .items > *').length > 0);
+  if (query.includes('case=')) await expect(page.locator('.toast', { hasText: 'Loaded' })).toBeVisible();
   return errors;
 }
 

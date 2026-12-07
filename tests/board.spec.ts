@@ -41,11 +41,11 @@ test('the case check flags the anti-pattern and passes a good case', async ({ pa
 });
 
 test('a malformed board file is cleaned instead of crashing', async ({ page }) => {
-  const errors = await openCanvas(page);
+  const errors = await openCanvas(page, '?case=blank');
   const bad = { title: 42, zones: { 1: [{ title: 'object line' }, 7], 3: ['plain', { desc: 'no title' }], 4: [{ title: 'x', color: 'red' }] }, stickies: [{ x: 'a' }] };
   await page.setInputFiles('#fileIn', { name: 'bad.aicanvas.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bad)) });
+  await expect.poll(async () => (await board(page)).zones[1]).toEqual(['object line', '']);
   const state = await board(page);
-  expect(state.zones[1]).toEqual(['object line', '']);
   expect(state.zones[3].map((c: any) => c.title)).toEqual(['plain']);
   expect(state.zones[4][0].color).toBeUndefined();
   expect(state.stickies).toEqual([]);
@@ -68,4 +68,15 @@ test('the worksheet exports as PNG and SVG from Save and share', async ({ page, 
     const [file] = await Promise.all([page.waitForEvent('download'), page.click(`#shareDlg [data-type=${type}]`)]);
     expect(file.suggestedFilename()).toBe(`hr-candidate-screening-33a-sprint.${type}`);
   }
+});
+
+test('the keyboard can pan the canvas and remove a placed card', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard test');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  const before = await page.locator('#world').getAttribute('style');
+  await page.keyboard.press('Shift+ArrowRight');
+  expect(await page.locator('#world').getAttribute('style')).not.toBe(before);
+  await page.locator('[data-z="3"] .card').first().focus();
+  await page.keyboard.press('Delete');
+  expect(await zoneIds(page, 3)).toEqual(['role-2']);
 });

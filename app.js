@@ -37,7 +37,7 @@ function renderZone(z) {
     $('.items', el).innerHTML = items.map((t, i) => stepRowHTML(z, t, i)).join('')
       + `<button class="add" data-act="addLine" data-z="${z}">+ Add line</button>`;
   } else {
-    $('.items', el).innerHTML = items.map((c, i) => cardHTML(c, `data-z="${z}" data-i="${i}"`, true)).join('')
+    $('.items', el).innerHTML = items.map((c, i) => cardHTML(c, `data-z="${z}" data-i="${i}" tabindex="0"`, true)).join('')
       || '<p class="empty">Drag a card here, or select this zone and tap a card in the deck</p>';
   }
 }
@@ -185,6 +185,14 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); return e.target.click(); }
   const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select'), shortcut = KEYS[e.key];
+  if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('.zone .card')) {
+    e.preventDefault();
+    return ACT.del(e.target);
+  }
+  if (!typing && e.shiftKey && e.key.startsWith('Arrow')) {
+    e.preventDefault();
+    return pan({ ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[e.key]);
+  }
   if (mod && !typing && /^[zy]$/i.test(e.key)) { e.preventDefault(); return undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); }
   if (shortcut && !mod && !typing && !e.altKey) { e.preventDefault(); ACT[shortcut[0]]({ dataset: shortcut[1] || {} }); }
 });
