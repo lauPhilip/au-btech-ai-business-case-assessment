@@ -16,15 +16,22 @@ function contrast(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#102a3c' : '#fff';
 }
 
-function cardHTML(c, attrs, removable) {
-  const kind = c.color ? 'cap' : c.icon ? 'eth' : 'std';
-  const style = c.color ? ` style="--c:${c.color};--t:${contrast(c.color)}"` : '';
-  const badge = c.number ? `<small>#${esc(c.number)} · ${esc(c.complexity)}</small>` : '';
-  const icon = c.icon ? `<i data-lucide="${esc(c.icon)}"></i>` : '';
+const CATEGORIES = {
+  friction: ['Friction', 'triangle-alert'], role: ['Role', 'user-round'], resource: ['Resource', 'database'],
+  value: ['Value', 'trending-up'], output: ['Output', 'monitor'], ethics: ['Ethics principle'],
+};
+const ZONE_CATEGORY = { 2: 'friction', 3: 'role', 6: 'resource', 8: 'value', 9: 'output', 10: 'ethics' };
+function cardHTML(c, attrs, removable, z) {
   const remove = removable ? `<button class="x" data-act="del" ${attrs} aria-label="Remove ${esc(c.title)}">×</button>` : '';
   const editable = removable && c.id.startsWith('c-') ? ' contenteditable="plaintext-only" spellcheck="true" data-edit title="Tap to edit"' : '';
-  return `<div class="card ${kind}" ${attrs}${style}>${badge}${icon}<strong${editable}>${esc(c.title)}</strong>`
-    + `${c.desc ? `<p>${esc(c.desc)}</p>` : ''}${remove}</div>`;
+  const body = `<strong${editable}>${esc(c.title)}</strong>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}`;
+  if (c.color) {
+    return `<div class="card cap" ${attrs} style="--c:${c.color};--t:${contrast(c.color)}">`
+      + `<small>#${esc(c.number)} · ${esc(c.complexity)}</small>${body}${remove}</div>`;
+  }
+  const cat = c.icon ? 'ethics' : ZONE_CATEGORY[c.z || z] || 'value', [label, symbol] = CATEGORIES[cat], icon = esc(c.icon || symbol);
+  return `<div class="card std" data-cat="${cat}" ${attrs}><div class="cat"><i data-lucide="${icon}"></i>${label}</div>`
+    + `${body}<i class="mark" data-lucide="${icon}"></i>${remove}</div>`;
 }
 function stepRowHTML(z, line, i) {
   return `<div class="step-row"><span class="handle" data-z="${z}" data-i="${i}" title="Drag to reorder" aria-hidden="true">${i + 1}</span>`
@@ -38,7 +45,7 @@ function renderZone(z) {
     $('.items', el).innerHTML = items.map((line, i) => stepRowHTML(z, line, i)).join('')
       + `<button class="add" data-act="addLine" data-z="${z}">+ Add step</button>`;
   } else {
-    $('.items', el).innerHTML = items.map((c, i) => cardHTML(c, `data-z="${z}" data-i="${i}" tabindex="0"`, true)).join('')
+    $('.items', el).innerHTML = items.map((c, i) => cardHTML(c, `data-z="${z}" data-i="${i}" tabindex="0"`, true, z)).join('')
       || '<p class="empty">Drag a card here, or select this zone and tap a card in the deck</p>';
   }
 }
@@ -52,7 +59,7 @@ function renderDeck() {
   $('#deckTitle').textContent = `Step ${z} · ${$('h3', ZONES[z]).textContent}`;
   $('#deckSub').textContent = $('header p', ZONES[z]).textContent;
   $('#deckCards').innerHTML = DECKS[ui.tab].map((c, i) => fits(c) ? cardHTML(c, `data-act="place" data-i="${i}" role="button" tabindex="0"`
-    + ` data-target="${c.z || z}"${placed.has(c.id) ? ' data-placed' : ''} aria-label="Place ${esc(c.title)}"`) : '').join('');
+    + ` data-target="${c.z || z}"${placed.has(c.id) ? ' data-placed' : ''} aria-label="Place ${esc(c.title)}"`, false, z) : '').join('');
 }
 const filled = z => (S.zones[z] || []).some(it => typeof it === 'string' ? it.trim() : it);
 const PHASES = [['Before', [1, 2, 3]], ['How', [4, 5, 6]], ['After', [7, 8, 9]], ['Ethics', [10, 11]]];

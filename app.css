@@ -38,7 +38,7 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 #score.warn { background: #fff1e0; color: #7c2d12; }
 #world.far .card p, #world.far .zone header p, #world.far .x, #world.far .add { display: none; }
 #world.far .zone h3 { font-size: 26px; }
-#world.far .card strong { font-size: 20px; padding-right: 0; }
+#world.far .card strong { font-size: 20px; } #world.far .card.std .cat { font-size: 14px; }
 #world.far .card small { font-size: 14px; }
 #world.far .step-row textarea { font-size: 19px; }
 #world.far .empty { font-size: 18px; }
@@ -89,26 +89,30 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .empty { grid-column: 1 / -1; margin: 0; padding: 18px 12px; border: 2px dashed #9a9ab0; border-radius: var(--r-sm);
   text-align: center; color: var(--ink-2); font-size: 13px; }
 
-.card { position: relative; background: #fff; border-radius: var(--r-sm); padding: 10px 12px; text-align: left;
-  border-left: 5px solid var(--accent-z, #94a3b8); box-shadow: 0 1px 2px rgba(16, 42, 60, .14); user-select: none; }
+.card { position: relative; background: #fff; border-radius: 10px; padding: 10px 12px; text-align: left; user-select: none;
+  box-shadow: 0 1px 2px rgba(16, 42, 60, .12), 0 6px 14px -8px rgba(16, 42, 60, .3); }
 .zone .card { cursor: grab; }
 .ghost { position: fixed; z-index: 100; top: 0; left: 0; margin: 0; pointer-events: none; transform-origin: 0 0; opacity: .95;
   box-shadow: 0 18px 40px rgba(16, 42, 60, .28); }
-.card strong { display: block; font-size: 14px; line-height: 1.3; padding-right: 24px; }
+.card strong { position: relative; display: block; font-size: 14px; line-height: 1.3; }
 .card [data-edit] { cursor: text; border-radius: 4px; outline: none; }
 .card [data-edit]:hover { box-shadow: 0 0 0 3px rgba(31, 90, 128, .12); }
 .card [data-edit]:focus { box-shadow: 0 0 0 2px var(--accent); }
-.card p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.card p { position: relative; margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
 .card small { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
-.card.cap { background: var(--c); color: var(--t); border: 0; }
-.card.cap p { color: inherit; opacity: .92; }
-.card.eth { border: 2px solid var(--ink); }
-.card.eth svg { float: left; width: 22px; height: 22px; margin: 0 8px 4px 0; }
-.card.eth strong { font-size: 14px; }
-.card .x { position: absolute; top: 2px; right: 2px; min-width: 30px; min-height: 30px; font-size: 18px; line-height: 1; color: inherit; opacity: .65; }
-.card .x:hover { opacity: 1; background: rgba(0, 0, 0, .08); }
-.zone[data-z="2"] { --accent-z: #e11d48; } .zone[data-z="3"] { --accent-z: #0284c7; } .zone[data-z="6"] { --accent-z: #d97706; }
-.zone[data-z="8"] { --accent-z: #059669; } .zone[data-z="9"] { --accent-z: #7c3aed; }
+.card.cap { background: var(--c); color: var(--t); padding-right: 28px; }
+.card.cap p { color: inherit; }
+.card.std { --cat: var(--ink-2); padding: 0 0 12px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--cat) 28%, #fff);
+  background: #fff repeating-linear-gradient(transparent 0 20px, color-mix(in srgb, var(--cat) 9%, transparent) 20px 21px) 0 30px / 100% calc(100% - 30px) no-repeat; }
+.card.std .cat { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 32px 0 10px; background: var(--cat); color: #fff;
+  font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.card.std .cat svg { flex: none; width: 15px; height: 15px; }
+.card.std strong, .card.std p { padding: 0 12px; } .card.std strong { margin-top: 8px; }
+.card.std .mark { position: absolute; right: -12px; bottom: -14px; width: 72px; height: 72px; color: var(--cat); opacity: .1; pointer-events: none; }
+.card[data-cat="friction"] { --cat: #be123c; } .card[data-cat="role"] { --cat: #0369a1; } .card[data-cat="resource"] { --cat: #b45309; }
+.card[data-cat="value"] { --cat: #047857; } .card[data-cat="output"] { --cat: #6d28d9; } .card[data-cat="ethics"] { --cat: #235272; }
+.card .x { position: absolute; top: 0; right: 0; min-width: 30px; min-height: 30px; font-size: 18px; line-height: 1; color: inherit; opacity: .75; }
+.card.std .x { color: #fff; } .card .x:hover { opacity: 1; background: rgba(0, 0, 0, .12); }
 
 .step-row { display: flex; align-items: flex-start; gap: 6px; padding: 2px 2px 2px 10px; background: #fff;
   border-radius: var(--r-sm); box-shadow: 0 1px 2px rgba(16, 42, 60, .12); }
