@@ -145,7 +145,7 @@ function highlight(zone) {
 document.addEventListener('pointerdown', e => {
   const handle = e.target.closest('.card, .grip');
   moved = 0;
-  if (handle && e.button < 1 && !e.target.closest('button')) {
+  if (handle && e.button < 1 && !e.target.closest('button, [data-edit]')) {
     drag = { src: handle.closest('.card, .sticky'), id: e.pointerId, x: e.clientX, y: e.clientY };
   }
 });

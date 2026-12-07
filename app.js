@@ -22,7 +22,8 @@ function cardHTML(c, attrs, removable) {
   const badge = c.number ? `<small>#${esc(c.number)} · ${esc(c.complexity)}</small>` : '';
   const icon = c.icon ? `<i data-lucide="${esc(c.icon)}"></i>` : '';
   const remove = removable ? `<button class="x" data-act="del" ${attrs} aria-label="Remove ${esc(c.title)}">×</button>` : '';
-  return `<div class="card ${kind}" ${attrs}${style}>${badge}${icon}<strong>${esc(c.title)}</strong>`
+  const editable = removable && c.id.startsWith('c-') ? ' contenteditable="plaintext-only" spellcheck="true" data-edit title="Tap to edit"' : '';
+  return `<div class="card ${kind}" ${attrs}${style}>${badge}${icon}<strong${editable}>${esc(c.title)}</strong>`
     + `${c.desc ? `<p>${esc(c.desc)}</p>` : ''}${remove}</div>`;
 }
 function stepRowHTML(z, line, i) {
@@ -68,7 +69,7 @@ function renderStickies() {
     + `<textarea data-s="${n.id}" aria-label="Sticky note" placeholder="Type an idea…">${esc(n.t)}</textarea></div>`).join('');
 }
 function renderAll() {
-  const f = document.activeElement;
+  const f = document.activeElement, card = f && f.matches('[data-edit]') && f.closest('.card');
   const keep = f && f.matches('#world textarea') && { z: f.dataset.z, i: f.dataset.i, s: f.dataset.s, at: f.selectionStart };
   STEPS.forEach(renderZone);
   renderDeck();
@@ -82,6 +83,16 @@ function renderAll() {
   translatePage();
   const field = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
   if (field) { field.focus({ preventScroll: true }); field.setSelectionRange(keep.at, keep.at); }
+  if (card) editCard($(`.zone .card[data-z="${card.dataset.z}"][data-i="${card.dataset.i}"] [data-edit]`));
+}
+function editCard(title) {
+  if (!title) return;
+  title.focus({ preventScroll: true });
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  range.collapse(false);
+  getSelection().removeAllRanges();
+  getSelection().addRange(range);
 }
 function fit(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
 
@@ -190,12 +201,14 @@ document.addEventListener('click', e => {
     if (action.hasAttribute('data-close')) action.closest('dialog').close();
     ACT[action.dataset.act](action);
   }
-  else if (zone && !e.target.closest('textarea, .sticky')) select(+zone.dataset.z);
+  else if (zone && !e.target.closest('textarea, .sticky, [data-edit]')) select(+zone.dataset.z);
 });
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); return e.target.click(); }
   if (e.key === 'Escape' && document.body.classList.contains('presenting')) return present(false);
-  const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select'), shortcut = KEYS[e.key];
+  const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select, [data-edit]'), shortcut = KEYS[e.key];
+  if (e.key === 'Enter' && e.target.matches('[data-edit]')) { e.preventDefault(); return e.target.blur(); }
+  if (e.key === 'Enter' && e.target.matches('.zone .card')) return editCard($('[data-edit]', e.target));
   if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('.zone .card')) {
     e.preventDefault();
     return ACT.del(e.target);
@@ -213,11 +226,21 @@ document.addEventListener('input', e => {
   if (target.matches('.sticky textarea')) { S.stickies.find(n => n.id === target.dataset.s).t = target.value; typed(); }
   if (target === $('#title')) { S.title = target.value; typed(); }
   if (target.matches('#biz textarea')) { S.business[target.dataset.b] = target.value; typed(); }
+  if (target.matches('[data-edit]')) {
+    const card = target.closest('.card');
+    S.zones[card.dataset.z][+card.dataset.i].title = target.textContent.slice(0, 200);
+    typed();
+  }
   if (target === $('#customIn')) {
     const n = words(target.value).length, hint = $('#customHint');
     hint.className = n > 12 ? 'warn' : '';
     hint.textContent = t(n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`);
   }
+});
+document.addEventListener('focusout', e => {
+  if (!e.target.matches('[data-edit]') || e.target.textContent.trim()) return;
+  ACT.del(e.target.closest('.card'));
+  toast('Empty card removed');
 });
 $('#custom').addEventListener('submit', e => {
   e.preventDefault();

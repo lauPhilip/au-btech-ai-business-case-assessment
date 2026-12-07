@@ -80,3 +80,23 @@ test('the keyboard can pan the canvas and remove a placed card', async ({ page, 
   await page.keyboard.press('Delete');
   expect(await zoneIds(page, 3)).toEqual(['role-2']);
 });
+
+test('the team edits its own cards in place, but official cards stay locked', async ({ page }) => {
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.click('#steps [data-z="3"]');
+  await page.fill('#customIn', 'Works council');
+  await page.click('#custom .primary');
+  const title = page.locator('[data-z="3"] .card [data-edit]');
+  await title.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' representative');
+  await page.keyboard.press('Enter');
+  expect((await board(page)).zones[3].map((c: any) => c.title)).toContain('Works council representative');
+  await expect(page.locator('[data-z="3"] .card').first().locator('[data-edit]')).toHaveCount(0);
+  await title.click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Backspace');
+  await page.locator('#title').click();
+  expect((await board(page)).zones[3].map((c: any) => c.title)).not.toContain('');
+  expect(await zoneIds(page, 3)).toHaveLength(2);
+});

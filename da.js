@@ -247,6 +247,8 @@ const DA = {
   'A teammate updated the board.': 'En holdkammerat har opdateret lærredet.',
   'Nothing to undo': 'Intet at fortryde',
   'Nothing to redo': 'Intet at gentage',
+  'Tap to edit': 'Tryk for at redigere',
+  'Empty card removed': 'Det tomme kort er fjernet',
   'Executive summary': 'Ledelsesresumé',
   'Recommendation': 'Anbefaling',
   'Main pain point': 'Største problem',
