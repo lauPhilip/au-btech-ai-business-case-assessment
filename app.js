@@ -13,7 +13,7 @@ function toast(msg, warn) {
 function contrast(hex) {
   const [r, g, b] = hex.match(/\w\w/g).map(h => parseInt(h, 16) / 255)
     .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#050038' : '#fff';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#102a3c' : '#fff';
 }
 
 function renderScore() {
@@ -191,7 +191,7 @@ $('#custom').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('#customIn').value.trim(), z = ui.active;
   if (!text) return;
-  const extra = z === 4 ? { number: '★', complexity: 'Custom', color: '#4262ff' } : z === 10 ? { icon: 'badge-check' } : {};
+  const extra = z === 4 ? { number: '★', complexity: 'Custom', color: '#1f5a80' } : z === 10 ? { icon: 'badge-check' } : {};
   $('#customIn').value = '';
   place({ id: `c-${uid()}`, title: text, desc: '', ...extra }, z);
 });

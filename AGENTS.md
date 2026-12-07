@@ -33,7 +33,18 @@ Students and teachers must find the canvas simple. Every task has one obvious wa
 
 ## Design rules
 
-The tool should feel like Miro: a dotted, infinite canvas with floating white toolbars in fixed corners, where the 33A worksheet is a frame on the board. The table below records the UX laws and standards that the design follows. Use it when you review a change.
+The tool works like Miro (a dotted, infinite canvas with floating white toolbars in fixed corners, where the 33A worksheet is a frame on the board), but it looks like itself. Its identity comes from the 33A worksheet, not from Miro or from sibling AU BTECH tools such as TraceableAI.
+
+| Identity element | Value |
+|---|---|
+| Mark | `favicon.svg`: three columns (before, how, after) with the middle one highlighted, the ethics bar under them, and a yellow step badge |
+| Brand slate (buttons, focus, selection) | `#1f5a80`, hover `#174564`, soft `#e5eef5` |
+| Ink and page | Ink `#102a3c`, secondary `#3a5163`, page `#f3f5f7`, lines `#dfe5ea` |
+| Signature accent | Step-badge yellow `#ffe500`, used for steps and progress only |
+| Worksheet colours | Header `#235272`, rows `#d2d7dd` `#e7eaee` `#d5dade`, ethics `#3788c7` and `#d0e0f0`, and the 13 official AI-card colours, never restyled |
+| Type | The system font stack, so pages render instantly and offline |
+
+The table below records the UX laws and standards that the design follows. Use it when you review a change.
 
 | Principle | How the canvas applies it |
 |---|---|
