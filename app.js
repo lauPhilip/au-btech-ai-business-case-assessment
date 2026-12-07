@@ -53,8 +53,16 @@ function renderDeck() {
   $('#deckCards').innerHTML = DECKS[ui.tab].map((c, i) => cardHTML(c, `data-act="place" data-i="${i}" role="button" tabindex="0"`
     + ` data-target="${c.z || tab.dataset.z}"${placed.has(c.id) ? ' data-placed' : ''} aria-label="Place ${esc(c.title)}"`)).join('');
 }
+const filled = z => (S.zones[z] || []).some(it => typeof it === 'string' ? it.trim() : it);
+function renderSteps() {
+  $('#steps').innerHTML = STEPS.map(z => `<li><button data-act="step" data-z="${z}" class="${filled(z) ? 'done' : ''}"`
+    + `${z === ui.active ? ' aria-current="step"' : ''} aria-label="Step ${z}: ${esc($('h3', ZONES[z]).textContent)}`
+    + `${filled(z) ? ', done' : ''}">${z}</button></li>`).join('');
+  $('#progress').textContent = `${STEPS.filter(filled).length} of ${STEPS.length} steps`;
+  $('#steps [aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
 function renderAll() {
-  STEPS.forEach(renderZone); renderDeck();
+  STEPS.forEach(renderZone); renderDeck(); renderSteps();
   if (document.activeElement !== $('#title')) $('#title').value = S.title;
   $$('.step-row textarea').forEach(fit); window.lucide && lucide.createIcons();
 }
@@ -70,14 +78,17 @@ function zoomAt(f, cx = innerWidth / 2, cy = innerHeight / 2) {
   cam.x = cx - (cx - cam.x) * z / cam.z; cam.y = cy - (cy - cam.y) * z / cam.z; cam.z = z; applyCam();
 }
 function visibleArea() {
-  const d = $('#deck').getBoundingClientRect(), sheet = d.top > innerHeight / 2, top = innerWidth > 760 ? 72 : 124;
-  return { x: 16, y: top, w: (sheet ? innerWidth : d.left) - 32, h: (sheet ? d.top : innerHeight) - top - 64 };
+  const open = !document.body.classList.contains('deck-closed');
+  const d = open ? $('#deck').getBoundingClientRect() : { left: innerWidth, top: innerHeight }, sheet = d.top > innerHeight / 2, top = innerWidth > 760 ? 72 : 124;
+  const x = innerWidth > 760 ? 84 : 16;
+  return { x, y: top, w: (sheet ? innerWidth : d.left) - x - 16, h: (sheet ? d.top : innerHeight) - top - 64 };
 }
 function focusRect(r, maxZ = 1) {
   const a = visibleArea(); cam.z = Math.max(.15, Math.min(maxZ, a.w / r.w, a.h / r.h));
   cam.x = a.x + (a.w - r.w * cam.z) / 2 - r.x * cam.z; cam.y = a.y + (a.h - r.h * cam.z) / 2 - r.y * cam.z; applyCam();
 }
 const fitBoard = () => focusRect({ x: 0, y: -30, w: $('#frame').offsetWidth, h: $('#frame').offsetHeight + 30 });
+const home = () => innerWidth > 760 ? fitBoard() : focusZone(ui.active);
 const focusZone = z => { const el = ZONES[z]; focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2); };
 function pinch() {
   const [a, b] = [...pts.values()];
@@ -117,7 +128,7 @@ function place(card, z) {
   else list.push(clone(card));
   ui.active = z; commit();
 }
-function replace(next, label) { S = normalise(next); commit(); fitBoard(); toast(`Loaded “${label || S.title}”`); }
+function replace(next, label) { S = normalise(next); commit(); home(); toast(`Loaded “${label || S.title}”`); }
 async function loadCase(name) {
   if (name === 'blank') return replace(blank(), 'Blank board');
   try { replace(await (await fetch(`case_examples/${name}.json`)).json()); }
@@ -144,6 +155,10 @@ const ACT = {
   open: () => $('#fileIn').click(),
   zoom: el => zoomAt(+el.dataset.f),
   fit: fitBoard,
+  step: el => { select(+el.dataset.z); focusZone(ui.active); },
+  go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
+  focus: () => focusZone(ui.active),
+  deck: () => { const closed = document.body.classList.toggle('deck-closed'); $('#deckBtn').setAttribute('aria-pressed', !closed); },
 };
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
@@ -178,5 +193,5 @@ $('#fileIn').addEventListener('change', async e => {
   try { const d = JSON.parse(await f.text()); if (!d.zones) throw 0; replace(d); } catch { toast('That file is not a saved board', 1); }
 });
 
-renderAll(); fitBoard();
+renderAll(); home();
 if (!read()) loadCase('case_1_hr_cv_screening');

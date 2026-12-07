@@ -13,6 +13,9 @@ This file is the single place to see what the canvas does, where each feature li
 | Custom cards with a live word count | Done | `app.js` `#custom` handlers | 1 |
 | Case library loaded from `case_examples/*.json`, plus a blank board | Done | `app.js` `loadCase` | 1 |
 | Autosave to the browser, JSON save/open, Markdown report copied to the clipboard | Done | `app.js` `ACT` | 1 |
+| Miro chrome: board bar, creation bar, collaboration bar, zoom bar and a collapsible card deck | Done | `index.html` `.bar`, `app.css` | 3 |
+| Step navigator for steps 1–11 that marks filled steps, with previous/next and zoom to the step | Done | `app.js` `renderSteps` | 3 |
+| Phone layout: the deck becomes a horizontal bottom sheet and the camera opens on the active step | Done | `app.css` media query, `app.js` `home` | 3 |
 | Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `app.js` camera section, `.zoom-bar` | 2 |
 
 ## Decision log
@@ -31,3 +34,7 @@ This file is the single place to see what the canvas does, where each feature li
 | 10 | Pan with plain wheel or trackpad scroll, and zoom with ctrl/⌘-wheel, a pinch or the zoom bar. | Trackpads send pinch as ctrl-wheel, so this matches Miro's trackpad behaviour without guessing the device. | Wheel always zooms (makes panning on a trackpad frustrating). |
 | 11 | Track pointer events in a map, so one finger pans and two fingers pinch and pan at the same time. | One code path for mouse, pen and touch, with no gesture library. | Hammer.js (an extra dependency); separate touch handlers (duplicated logic). |
 | 12 | Fit the camera to the area the deck leaves free, read from the deck's actual position. | The same function works when the deck is a side panel and when it is a bottom sheet. | Hard-coded offsets per breakpoint. |
+| 13 | Lay out the chrome as Miro does: board bar top-left, creation bar on the left, collaboration bar top-right, and zoom with the step navigator along the bottom. | Jakob's law says students already know Miro, so the tool should feel familiar on first use. | A classic app header (the old design, which used vertical space that the board needs). |
+| 14 | Add a step navigator that shows filled steps in yellow and counts progress ("6 of 11 steps"). | Goal-gradient and Zeigarnik effects: visible progress pulls teams through the open steps. It also gives phones one-tap navigation between zones. | A minimap (shows location but not progress, and costs more lines). |
+| 15 | On phones, open on the active step instead of fitting the whole board. | A 1,500-px frame fitted to a 390-px screen gives unreadable text at about 17 % zoom. | Reflowing the frame into one column (would break the spatial before, how, after model of the worksheet). |
+| 16 | Make the deck a horizontal, snap-scrolling bottom sheet on phones with `touch-action: pan-x`. | Vertical swipes on a card are free to become drags towards the board in commit 4, and horizontal swipes browse the deck. | A vertical list (scrolling and dragging would fight over the same gesture). |

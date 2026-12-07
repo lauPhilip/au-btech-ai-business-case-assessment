@@ -37,6 +37,11 @@
   <input id="fileIn" type="file" accept=".json,application/json" hidden>
 </div>
 
+<nav class="bar creation-bar" aria-label="Tools">
+  <button data-act="deck" id="deckBtn" aria-pressed="true" title="Show or hide the card deck (C)"><i data-lucide="layers"></i><span>Cards</span></button>
+  <button data-act="focus" title="Zoom to the selected step (F)"><i data-lucide="scan"></i><span>Focus</span></button>
+</nav>
+
 <main id="viewport" aria-label="Board canvas">
   <div id="world">
     <div id="frame" aria-label="33A AI business case worksheet">
@@ -82,6 +87,13 @@
     <small id="customHint">Aim for 12 words or fewer.</small>
   </form>
 </aside>
+
+<nav class="bar stepper" aria-label="11 steps of the business case">
+  <button data-act="go" data-d="-1" aria-label="Previous step"><i data-lucide="chevron-left"></i></button>
+  <ol id="steps"></ol>
+  <span id="progress" aria-live="polite"></span>
+  <button data-act="go" data-d="1" aria-label="Next step"><i data-lucide="chevron-right"></i></button>
+</nav>
 
 <div class="bar zoom-bar" role="toolbar" aria-label="Zoom">
   <button data-act="zoom" data-f="0.8" aria-label="Zoom out" title="Zoom out (−)"><i data-lucide="minus"></i></button>
