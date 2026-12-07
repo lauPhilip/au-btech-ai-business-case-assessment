@@ -160,3 +160,12 @@ test('the guardrails sit in the lower-left box', async ({ page }) => {
   const left = async (z: string) => (await page.locator(`.zone[data-z="${z}"]`).boundingBox())!.x;
   expect(await left('11')).toBeLessThan(await left('10'));
 });
+
+test('with the deck closed, a compact bar still names the step and moves between steps', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  await page.click('[data-act="deck"]');
+  await expect(page.locator('#stepLabel')).toBeVisible();
+  await expect(page.locator('#stepLabel')).toHaveText('Step 4 of 11 · AI capability card');
+  await page.click('.stepper [data-d="1"]');
+  await expect(page.locator('#stepLabel')).toHaveText('Step 5 of 11 · The AI intervention');
+});

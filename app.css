@@ -234,6 +234,7 @@ dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right
   .board-bar { right: 12px; max-width: none; }
   .collab-bar { top: 68px; }
   .bar span, .logo b { display: none; }
+  .bar #stepLabel { display: block; font-size: 13px; }
   .title { flex: 1; width: auto; }
   .bar #score { padding: 0 8px; font-size: 12px; }
   .zoom-bar, .deck-closed .zoom-bar { right: 8px; bottom: calc(40vh + 16px); }
