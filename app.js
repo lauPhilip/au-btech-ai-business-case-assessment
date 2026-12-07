@@ -1,0 +1,132 @@
+/* AU BTECH AI Business Case Canvas logic: board state, rendering, cards and persistence. Max 300 lines, comments only here (see AGENTS.md). */
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const uid = () => Math.random().toString(36).slice(2, 9), clone = o => JSON.parse(JSON.stringify(o));
+const KEY = 'au_btech_canvas_v3', DECKS = JSON.parse($('#decks').textContent);
+const ZONES = Object.fromEntries($$('.zone').map(el => [el.dataset.z, el])), STEPS = Object.keys(ZONES).map(Number).sort((a, b) => a - b);
+const blank = () => ({ title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [] });
+const ui = { active: 4, tab: 'capability' };
+let S = normalise(read());
+
+function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function normalise(d) {
+  const b = blank(); if (!d) return b;
+  return { title: d.title || d.projectTitle || b.title, zones: { ...b.zones, ...d.zones }, stickies: d.stickies || [] };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Browser storage is full or blocked', 1); } }
+function commit() { save(); renderAll(); }
+function toast(msg, warn) {
+  const el = Object.assign(document.createElement('div'), { className: `toast${warn ? ' warn' : ''}`, textContent: msg });
+  $('#toasts').append(el); setTimeout(() => el.remove(), 2800);
+}
+function contrast(hex) {
+  const [r, g, b] = hex.match(/\w\w/g).map(h => parseInt(h, 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * r + .7152 * g + .0722 * b > .179 ? '#050038' : '#fff';
+}
+
+function cardHTML(c, attrs, removable) {
+  const kind = c.color ? 'cap' : c.icon ? 'eth' : 'std';
+  const style = c.color ? ` style="--c:${c.color};--t:${contrast(c.color)}"` : '';
+  return `<div class="card ${kind}" ${attrs}${style}>${c.number ? `<small>#${esc(c.number)} · ${esc(c.complexity)}</small>` : ''}`
+    + `${c.icon ? `<i data-lucide="${esc(c.icon)}"></i>` : ''}<strong>${esc(c.title)}</strong>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}`
+    + `${removable ? `<button class="x" data-act="del" ${attrs} aria-label="Remove ${esc(c.title)}">×</button>` : ''}</div>`;
+}
+function renderZone(z) {
+  const el = ZONES[z], items = S.zones[z] || [];
+  el.classList.toggle('active', z === ui.active);
+  $('.items', el).innerHTML = el.dataset.kind === 'steps'
+    ? items.map((t, i) => `<div class="step-row"><span>${i + 1}</span><textarea rows="1" data-z="${z}" data-i="${i}"`
+      + ` placeholder="Describe step ${i + 1}" aria-label="Step ${z}, line ${i + 1}">${esc(t)}</textarea><button class="x" data-act="del" data-z="${z}"`
+      + ` data-i="${i}" aria-label="Remove line ${i + 1}">×</button></div>`).join('')
+      + `<button class="add" data-act="addLine" data-z="${z}">+ Add line</button>`
+    : items.length ? items.map((c, i) => cardHTML(c, `data-z="${z}" data-i="${i}"`, true)).join('')
+      : '<p class="empty">Drag a card here, or select this zone and tap a card in the deck</p>';
+}
+function renderDeck() {
+  const z = ui.active, tab = $(`[data-tab="${ui.tab}"]`), placed = new Set(Object.values(S.zones).flat().map(c => c && c.id));
+  $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b === tab));
+  $('#deckNum').textContent = z;
+  $('#deckTitle').textContent = `Step ${z} · ${$('h3', ZONES[z]).textContent}`;
+  $('#deckSub').textContent = $('header p', ZONES[z]).textContent;
+  $('#deckCards').innerHTML = DECKS[ui.tab].map((c, i) => cardHTML(c, `data-act="place" data-i="${i}" role="button" tabindex="0"`
+    + ` data-target="${c.z || tab.dataset.z}"${placed.has(c.id) ? ' data-placed' : ''} aria-label="Place ${esc(c.title)}"`)).join('');
+}
+function renderAll() {
+  STEPS.forEach(renderZone); renderDeck();
+  if (document.activeElement !== $('#title')) $('#title').value = S.title;
+  $$('.step-row textarea').forEach(fit); window.lucide && lucide.createIcons();
+}
+function fit(t) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; }
+
+function select(z) { ui.active = z; ui.tab = ZONES[z].dataset.deck; renderAll(); }
+function place(card, z) {
+  const el = ZONES[z], list = S.zones[z], max = +el.dataset.max || 99;
+  if (el.dataset.kind === 'steps') list.push(card.title);
+  else if (list.some(c => c.id === card.id)) return toast('That card is already in this zone', 1);
+  else if (max === 1) S.zones[z] = [clone(card)];
+  else if (list.length >= max) return toast(`Step ${z} takes at most ${max} cards. Remove one first.`, 1);
+  else list.push(clone(card));
+  ui.active = z; commit();
+}
+function replace(next, label) { S = normalise(next); commit(); toast(`Loaded “${label || S.title}”`); }
+async function loadCase(name) {
+  if (name === 'blank') return replace(blank(), 'Blank board');
+  try { replace(await (await fetch(`case_examples/${name}.json`)).json()); }
+  catch { toast('Could not load the case. Serve the folder over http (see AGENTS.md).', 1); }
+}
+const slug = () => S.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'board';
+function download(blob, name) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function markdown() {
+  const line = (it, i) => typeof it === 'string' ? `${i + 1}. ${it}` : `- **${it.title}**${it.desc ? ` — ${it.desc}` : ''}`;
+  return `# ${S.title}\n\n` + STEPS.map(z => `## Step ${z}. ${$('h3', ZONES[z]).textContent}\n`
+    + ((S.zones[z] || []).filter(Boolean).map(line).join('\n') || '_Empty_')).join('\n\n') + '\n';
+}
+
+const ACT = {
+  place: el => place(DECKS[ui.tab][el.dataset.i], +el.dataset.target),
+  del: el => { S.zones[el.dataset.z].splice(+el.dataset.i, 1); commit(); },
+  addLine: el => { const z = el.dataset.z; S.zones[z].push(''); commit(); $$('textarea', ZONES[z]).pop().focus(); },
+  tab: el => { ui.tab = el.dataset.tab; ui.active = +el.dataset.z; renderAll(); },
+  md: () => navigator.clipboard.writeText(markdown()).then(() => toast('Report copied as Markdown'), () => toast('Clipboard blocked by the browser', 1)),
+  save: () => { download(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), `${slug()}.aicanvas.json`); toast('Board saved'); },
+  open: () => $('#fileIn').click(),
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a) { e.stopPropagation(); return ACT[a.dataset.act](a); }
+  const z = e.target.closest('.zone');
+  if (z && !e.target.closest('textarea')) select(+z.dataset.z);
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); save(); }
+  if (t === $('#title')) { S.title = t.value; save(); }
+  if (t === $('#customIn')) {
+    const n = t.value.trim().split(/\s+/).filter(Boolean).length, hint = $('#customHint');
+    hint.textContent = n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`;
+    hint.classList.toggle('warn', n > 12);
+  }
+});
+$('#custom').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('#customIn').value.trim(); if (!text) return;
+  const z = ui.active, card = { id: `c-${uid()}`, title: text, desc: '' };
+  if (z === 4) Object.assign(card, { number: '★', complexity: 'Custom', color: '#4262ff' });
+  if (z === 10) card.icon = 'badge-check';
+  $('#customIn').value = ''; place(card, z);
+});
+$('#caseSelect').addEventListener('change', e => { if (e.target.value) loadCase(e.target.value); e.target.value = ''; });
+$('#fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!d.zones) throw 0; replace(d); } catch { toast('That file is not a saved board', 1); }
+});
+
+renderAll();
+if (!read()) loadCase('case_1_hr_cv_screening');

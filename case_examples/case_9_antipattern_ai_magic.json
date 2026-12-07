@@ -1,0 +1,53 @@
+{
+  "projectTitle": "Anti-Pattern: \"AI Magic\" Sales Predictor",
+  "zones": {
+    "1": [
+      "Sales reps guess quarterly revenue in weekly spreadsheet meetings.",
+      "Managers manually adjust forecast numbers based on gut feeling and politics."
+    ],
+    "2": [
+      {
+        "id": "fric-ap1",
+        "title": "Unreliable Revenue Forecasts",
+        "desc": "Quarterly sales predictions miss actual revenue by 35%."
+      }
+    ],
+    "3": [
+      {
+        "id": "role-6",
+        "title": "Operations Lead",
+        "desc": "Monitors team KPIs, quality, and process bottlenecks."
+      }
+    ],
+    "4": [
+      {
+        "id": "ai-12",
+        "number": 12,
+        "title": "AI FORECASTS",
+        "color": "#4dad69",
+        "complexity": "Rather complex",
+        "desc": "Predicts future demand, equipment failure, or market trends."
+      }
+    ],
+    "5": [
+      "AI automatically predicts exact deal closure dates and fires underperforming reps.",
+      "Zero human review required because the neural network is 100% autonomous."
+    ],
+    "6": [],
+    "7": [
+      "AI runs autonomously every Monday morning and emails board of directors."
+    ],
+    "8": [
+      {
+        "id": "val-ap1",
+        "title": "100% Automated Forecasting",
+        "desc": "Eliminates all sales management review meetings immediately."
+      }
+    ],
+    "9": [],
+    "10": [],
+    "11": [
+      "None defined yet — discuss why missing Resource Data (Step 6) and Ethics (Step 10) breaks this case!"
+    ]
+  }
+}

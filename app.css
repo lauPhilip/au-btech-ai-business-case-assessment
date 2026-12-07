@@ -1,0 +1,127 @@
+/* AU BTECH AI Business Case Canvas styles. Miro-like floating chrome, 33A worksheet frame, cards. Max 300 lines, comments only here (see AGENTS.md). */
+:root {
+  --ink: #050038; --ink-2: #3d3b5c; --muted: #5f5e7a; --line: #e3e3ea; --bg: #f2f2f5; --panel: #fff;
+  --accent: #4262ff; --accent-2: #3249d6; --accent-soft: #eef0ff; --warn: #b45309; --ok: #15803d;
+  --sticky: #fff9b1; --badge: #ffe500;
+  --shadow: 0 1px 3px rgba(5, 0, 56, .08), 0 8px 24px rgba(5, 0, 56, .1);
+  --r: 12px; --r-sm: 8px; --hit: 40px;
+  --head: #235272; --row1: #d2d7dd; --row2: #e7eaee; --row3: #d5dade; --eth-h: #3788c7; --eth: #d0e0f0;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (pointer: coarse) { :root { --hit: 44px; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { font: 15px/1.45 var(--font); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; min-height: 32px; min-width: 32px; border-radius: var(--r-sm); }
+button:hover { background: var(--accent-soft); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+svg.lucide { width: 18px; height: 18px; flex: none; }
+
+.bar { position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px; padding: 4px;
+  background: var(--panel); border-radius: var(--r); box-shadow: var(--shadow); }
+.bar button, .bar select { height: var(--hit); display: inline-flex; align-items: center; gap: 6px; padding: 0 10px;
+  font-size: 14px; font-weight: 600; }
+.board-bar { top: 12px; left: 12px; max-width: calc(100vw - 300px); }
+.collab-bar { top: 12px; right: 12px; }
+.logo { padding: 0 10px; font-weight: 800; font-size: 13px; letter-spacing: .06em; color: var(--head); white-space: nowrap; }
+.logo b { color: var(--ink); margin-left: 2px; }
+.title { height: var(--hit); min-width: 0; width: 26ch; border: 1px solid transparent; border-radius: var(--r-sm);
+  padding: 0 10px; font-weight: 700; font-size: 15px; background: none; text-overflow: ellipsis; }
+.title:hover { border-color: var(--line); }
+.title:focus { border-color: var(--accent); outline: none; }
+.bar select { border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; max-width: 170px; }
+
+#viewport { position: fixed; inset: 0; overflow: auto; padding: 84px 400px 40px 40px;
+  background: var(--bg) radial-gradient(#c6c6d4 1px, transparent 1.3px) 0 0 / 24px 24px; }
+#frame { position: relative; width: 1500px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px;
+  background: #fff; border-radius: 6px; box-shadow: var(--shadow); }
+#frame::before { content: "33A AI business case canvas"; position: absolute; top: -26px; left: 2px;
+  font-size: 13px; font-weight: 600; color: var(--muted); }
+.col-h, .eth-h { background: var(--head); color: #fff; text-align: center; padding: 12px; font-weight: 800;
+  font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
+.col-h small { display: block; font-size: 13px; opacity: .85; }
+.ethics { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.eth-h { background: var(--eth-h); font-size: 16px; padding: 10px; }
+
+.zone { display: flex; flex-direction: column; gap: 10px; min-height: 230px; padding: 14px; cursor: pointer;
+  transition: box-shadow .15s; }
+.r1 { background: var(--row1); } .r2 { background: var(--row2); } .r3 { background: var(--row3); } .eth { background: var(--eth); }
+.zone.active { box-shadow: inset 0 0 0 3px var(--accent); }
+.zone.over { box-shadow: inset 0 0 0 4px #f5b400; background-image: linear-gradient(#fff9b199, #fff9b199); }
+.zone header { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+.zone h3 { margin: 0; font-size: 17px; line-height: 1.25; }
+.zone header p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.step { grid-row: 1 / span 2; grid-column: 2; width: 30px; height: 30px; display: grid; place-items: center;
+  background: var(--badge); color: var(--ink); border-radius: 6px; font-weight: 800; font-size: 14px; }
+.items { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; align-content: start; }
+.hero .items, .zone[data-kind="steps"] .items { grid-template-columns: 1fr; }
+.empty { grid-column: 1 / -1; margin: 0; padding: 18px 12px; border: 2px dashed #9a9ab0; border-radius: var(--r-sm);
+  text-align: center; color: var(--ink-2); font-size: 13px; }
+
+.card { position: relative; background: #fff; border-radius: var(--r-sm); padding: 10px 12px; text-align: left;
+  border-left: 5px solid var(--accent-z, #94a3b8); box-shadow: 0 1px 2px rgba(5, 0, 56, .14); user-select: none; }
+.card strong { display: block; font-size: 14px; line-height: 1.3; padding-right: 24px; }
+.card p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.card small { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.card.cap { background: var(--c); color: var(--t); border: 0; }
+.card.cap p { color: inherit; opacity: .92; }
+.card.cap strong { text-transform: uppercase; letter-spacing: .02em; }
+.card.eth { border: 2px solid var(--ink); }
+.card.eth svg { float: left; width: 22px; height: 22px; margin: 0 8px 4px 0; }
+.card.eth strong { text-transform: uppercase; font-size: 13px; }
+.card .x { position: absolute; top: 3px; right: 3px; min-width: 28px; min-height: 28px; font-size: 18px; line-height: 1; color: inherit; opacity: .65; }
+.card .x:hover { opacity: 1; background: rgba(0, 0, 0, .08); }
+.zone[data-z="2"] { --accent-z: #e11d48; } .zone[data-z="3"] { --accent-z: #0284c7; } .zone[data-z="6"] { --accent-z: #d97706; }
+.zone[data-z="8"] { --accent-z: #059669; } .zone[data-z="9"] { --accent-z: #7c3aed; }
+
+.step-row { display: flex; align-items: flex-start; gap: 6px; padding: 2px 2px 2px 10px; background: #fff;
+  border-radius: var(--r-sm); box-shadow: 0 1px 2px rgba(5, 0, 56, .12); }
+.step-row > span { padding-top: 9px; min-width: 16px; font-weight: 800; font-size: 13px; color: var(--muted); }
+.step-row textarea { flex: 1; min-width: 0; padding: 9px 0; border: 0; background: none; font-size: 14px; line-height: 1.4;
+  resize: none; overflow: hidden; field-sizing: content; }
+.step-row textarea:focus { outline: none; }
+.step-row:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.step-row .x { opacity: .55; font-size: 18px; }
+.add { justify-self: start; padding: 0 10px; color: var(--accent-2); font-weight: 600; font-size: 14px; }
+
+#deck { position: fixed; z-index: 15; top: 72px; right: 12px; bottom: 12px; width: 360px; display: flex; flex-direction: column;
+  background: var(--panel); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+#deckStep { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+#deckStep .step { flex: none; }
+#deckStep strong { font-size: 15px; }
+#deckStep p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.tabs { display: flex; gap: 4px; padding: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.tabs button { flex: none; height: 36px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); border-radius: 999px; }
+.tabs [aria-selected="true"] { background: var(--ink); color: #fff; }
+#deckCards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding: 10px;
+  overflow-y: auto; touch-action: pan-y; }
+#deckCards .card { cursor: grab; transition: transform .12s, box-shadow .12s; }
+#deckCards .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+#deckCards [data-placed] { outline: 3px solid var(--badge); outline-offset: -1px; }
+#custom { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-top: 1px solid var(--line); }
+#custom input { flex: 1; min-width: 0; height: var(--hit); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-sm); }
+#custom small { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+#custom small.warn { color: var(--warn); font-weight: 600; }
+.primary { background: var(--accent); color: #fff; font-weight: 600; padding: 0 16px; }
+.primary:hover { background: var(--accent-2); }
+
+#toasts { position: fixed; z-index: 50; left: 50%; bottom: 84px; transform: translateX(-50%); display: grid; gap: 6px; pointer-events: none; }
+.toast { padding: 10px 14px; background: var(--ink); color: #fff; border-radius: var(--r-sm); font-size: 14px;
+  box-shadow: var(--shadow); animation: pop .18s ease-out; }
+.toast.warn { background: #7c2d12; }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+
+@media (max-width: 760px) {
+  .board-bar { right: 12px; max-width: none; }
+  .collab-bar { top: 68px; }
+  .bar span, .logo { display: none; }
+  .title { flex: 1; width: auto; }
+  #viewport { padding: 124px 16px 46vh; }
+  #deck { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 40vh; }
+  #deckCards { grid-auto-flow: column; grid-template-columns: none; grid-template-rows: 1fr; grid-auto-columns: 72%;
+    overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scroll-snap-type: x mandatory; }
+  #deckCards .card { scroll-snap-align: start; overflow: hidden; }
+  #deckStep p, #custom small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

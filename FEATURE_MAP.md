@@ -1,0 +1,28 @@
+# Feature map and decision log
+
+This file is the single place to see what the canvas does, where each feature lives, and why it was built that way. Update the feature table when a feature lands, and add a row to the decision log for every product or technical decision, in the same commit that implements it.
+
+## Features
+
+| Feature | Status | Where | Commit |
+|---|---|---|---|
+| 33A worksheet frame with 11 zones, yellow step badges and the before, how and after columns | Done | `index.html` `#frame`, `app.css` | 1 |
+| Card deck with 13 AI capability, 18 ethics, role, friction, resource and value/output cards | Done | `index.html` `#decks`, `app.js` `renderDeck` | 1 |
+| Tap a card to place it in the selected zone, enforcing one AI card and at most three friction cards | Done | `app.js` `place` | 1 |
+| Editable process lines (steps 1, 5, 7 and 11) that grow with their text | Done | `app.js` `renderZone` | 1 |
+| Custom cards with a live word count | Done | `app.js` `#custom` handlers | 1 |
+| Case library loaded from `case_examples/*.json`, plus a blank board | Done | `app.js` `loadCase` | 1 |
+| Autosave to the browser, JSON save/open, Markdown report copied to the clipboard | Done | `app.js` `ACT` | 1 |
+
+## Decision log
+
+| # | Decision | Why | Alternatives considered |
+|---|---|---|---|
+| 1 | Split the 2,150-line single file into `index.html`, `app.css` and `app.js`, each capped at 300 lines. | The owner asked for 2–3 files with a 300-line cap. Separating markup, style and logic keeps each concern reviewable. | One file (too large); a bundler (adds a build step that teachers cannot run). |
+| 2 | Drop the Tailwind Play CDN and Google Fonts in favour of hand-written CSS with design tokens and the system font stack. | The Play CDN is not meant for production and compiles in the browser. The system fonts render instantly, work offline in class and avoid sending student IP addresses to Google. | Keep Tailwind (bloats markup and breaks the line budget). |
+| 3 | Keep the deck data as JSON inside `index.html`, and move the two inline-only templates into `case_examples/`. | Content is data, not logic, so this frees `app.js` lines for behaviour. Every case now uses one format and one loader. | A `decks.json` file (would be a fourth app file). |
+| 4 | Compute card text colour from the background luminance (WCAG relative luminance, threshold 0.179). | White text on the light 33A cards (#1 gold, #13 lime) fails 4.5:1 contrast. This keeps the official colours and stays readable. | Darken the card colours (would break fidelity to the physical 33A deck). |
+| 5 | Use event delegation with `data-act` attributes, not inline `onclick` handlers. | Fewer lines, no globals, and markup stays declarative. | Inline handlers (the old approach, which mixed concerns). |
+| 6 | Allow comments only at the top of a file, enforced by `.claude/hooks/line-limit.sh` locally and in CI. | The owner's codebase rule: names should explain the code, and the header explains the file. | Convention only (drifts without enforcement). |
+| 7 | Pin CDN libraries to exact versions on jsDelivr. | The old `lucide@latest` could break the classroom tool without any change in this repository. | Vendoring the libraries (would add files beyond the agreed three). |
+| 8 | Use auto-growing text areas for process lines, not single-line inputs. | Long steps were clipped. Readers need to see the whole line to judge it. | Fixed-height inputs with tooltips (hides content). |
