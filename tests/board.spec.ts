@@ -1,0 +1,70 @@
+/* The board: placing and moving cards, sticky notes, undo, the case check, validation of files, persistence and export. */
+import { test, expect } from '@playwright/test';
+import { openCanvas, board, zoneIds, drag } from './helpers';
+
+test('tapping a deck card places it in the selected zone, and undo reverts it', async ({ page }) => {
+  const errors = await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.locator('#deckCards .card').first().click();
+  expect(await zoneIds(page, 4)).toEqual(['ai-1']);
+  await page.click('[data-act=undo][data-d="-1"]');
+  expect(await zoneIds(page, 4)).toEqual(['ai-6']);
+  expect(errors).toEqual([]);
+});
+
+test('cards drag between zones and back to the deck, and the 33A rules hold', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse drag is desktop-only; touch drag is covered by tap-to-place');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await drag(page, '#deckCards .card >> nth=2', '[data-z="3"]');
+  await expect(page.locator('.toast').last()).toContainText('belong in step 4');
+  await drag(page, '[data-z="3"] .card >> nth=0', '[data-z="6"]');
+  expect(await zoneIds(page, 6)).toContain('role-1');
+  await drag(page, '[data-z="6"] .card >> nth=0', '#deckCards');
+  expect(await zoneIds(page, 6)).not.toContain('res-1');
+});
+
+test('a sticky note can be written and promoted into a zone', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'uses the N shortcut and mouse drag');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.keyboard.press('n');
+  await page.keyboard.type('Ask the works council');
+  await page.locator('#title').click();
+  await drag(page, '.sticky .grip', '[data-z="3"] .items');
+  expect((await board(page)).zones[3].map((c: any) => c.title)).toContain('Ask the works council');
+  expect((await board(page)).stickies).toHaveLength(0);
+});
+
+test('the case check flags the anti-pattern and passes a good case', async ({ page }) => {
+  await openCanvas(page, '?case=case_9_antipattern_ai_magic');
+  await expect(page.locator('#score')).toContainText('7 tips');
+  await page.goto('/canvas.html?case=case_1_hr_cv_screening');
+  await expect(page.locator('#score')).toContainText('Case complete');
+});
+
+test('a malformed board file is cleaned instead of crashing', async ({ page }) => {
+  const errors = await openCanvas(page);
+  const bad = { title: 42, zones: { 1: [{ title: 'object line' }, 7], 3: ['plain', { desc: 'no title' }], 4: [{ title: 'x', color: 'red' }] }, stickies: [{ x: 'a' }] };
+  await page.setInputFiles('#fileIn', { name: 'bad.aicanvas.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bad)) });
+  const state = await board(page);
+  expect(state.zones[1]).toEqual(['object line', '']);
+  expect(state.zones[3].map((c: any) => c.title)).toEqual(['plain']);
+  expect(state.zones[4][0].color).toBeUndefined();
+  expect(state.stickies).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('a saved board survives a reload', async ({ page }) => {
+  const errors = await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.locator('#deckCards .card').first().click();
+  await page.reload();
+  await expect.poll(() => zoneIds(page, 4)).toEqual(['ai-1']);
+  expect(errors).toEqual([]);
+});
+
+test('the worksheet exports as PNG and SVG', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'export is covered once');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  for (const type of ['png', 'svg']) {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click(`[data-type=${type}]`)]);
+    expect(file.suggestedFilename()).toBe(`hr-candidate-screening-33a-sprint.${type}`);
+  }
+});

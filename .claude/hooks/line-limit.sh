@@ -8,7 +8,7 @@ while IFS= read -r f; do
   n=$(wc -l < "$f")
   if [ "$n" -gt "$limit" ]; then echo "✗ $f has $n lines (max $limit). Split it into two files along a clear seam instead of compressing code; see AGENTS.md." >&2; fail=1; fi
   case "$f" in
-    *.js|*.css) pat='^\s*(//|/\*)' ;;
+    *.js|*.mjs|*.ts|*.css) pat='^\s*(//|/\*)' ;;
     *.html) pat='<!--' ;;
     *) continue ;;
   esac
