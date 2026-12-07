@@ -58,13 +58,10 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .creation-bar { left: 12px; top: 50%; transform: translateY(-50%); flex-direction: column; }
 .creation-bar button { flex-direction: column; gap: 2px; height: auto; min-height: var(--hit); width: 60px; padding: 6px 0; font-size: 12px; }
 .creation-bar [aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-2); }
-.stepper { bottom: 12px; left: 12px; max-width: calc(100vw - 600px); }
+.stepper { bottom: 12px; left: 12px; max-width: calc(100vw - 230px); }
 .deck-closed .stepper { max-width: calc(100vw - 230px); }
-#steps { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
-#steps button { width: var(--hit); padding: 0; justify-content: center; border: 2px solid var(--line); font-variant-numeric: tabular-nums; }
-#steps .done { background: var(--badge); border-color: var(--badge); }
-#steps [aria-current="step"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-#progress { padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.bar.stepper { display: none; } .deck-closed .bar.stepper, .presenting .bar.stepper { display: flex; }
+#stepLabel { padding: 0 6px; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #zoomPct { min-width: 64px; justify-content: center; font-variant-numeric: tabular-nums; }
 #frame { position: relative; width: 1500px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px;
   background: #fff; border-radius: 6px; box-shadow: var(--shadow); }
@@ -143,15 +140,25 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .sticky textarea:focus { outline: none; }
 #deck { position: fixed; z-index: 15; top: 72px; right: 12px; bottom: 12px; width: 360px; display: flex; flex-direction: column;
   background: var(--panel); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
-#deckStep { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-#deckStep .step { flex: none; }
+#deckStep { display: flex; gap: 10px; align-items: flex-start; padding: 12px 8px 8px; }
+#deckStep .step { flex: none; } #deckStep > div { flex: 1; min-width: 0; }
+#deckStep .nav { flex: none; width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 50%; color: var(--ink-2); }
+#deckStep .nav:hover { background: var(--accent-soft); color: var(--accent); }
+.track { display: block; padding: 0 14px 12px; border-bottom: 1px solid var(--line); }
+#steps { display: grid; grid-template-columns: 3fr 3fr 3fr 2fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#steps span { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#steps div { display: flex; gap: 3px; }
+#steps button { flex: 1; min-width: 24px; height: 28px; padding: 0; justify-content: center; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--bg); font-size: 12px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#steps .done { background: var(--badge); border-color: #e0c800; color: var(--ink); }
+#steps [aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 2px var(--accent-soft); }
+#progress { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-align: right; }
 #deckStep strong { font-size: 15px; }
 #deckStep p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
-.tabs button { height: 36px; padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); border-radius: 999px; }
-.tabs [aria-selected="true"] { background: var(--ink); color: #fff; }
 #deckCards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding: 10px;
   overflow-y: auto; touch-action: pan-y; }
+#deckWrite { display: none; padding: 16px 14px; } #deckWrite p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+#deck.writing #deckWrite { display: block; } #deck.writing :is(#deckCards, #custom) { display: none; }
 #deckCards .card { cursor: grab; transition: transform .12s, box-shadow .12s; }
 #deckCards .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 #deckCards [data-placed] { outline: 3px solid var(--badge); outline-offset: -1px; }
@@ -198,7 +205,7 @@ dialog .row.start button { border: 1px solid var(--line); }
 .vote { display: none; min-height: 28px; margin-right: auto; padding: 0 10px; font-size: 13px; font-weight: 700; }
 .voting .vote, .vote.has { display: inline-flex; align-items: center; }
 .bar .present-exit { display: none; }
-.presenting .board-bar, .presenting .collab-bar, .presenting .creation-bar, .presenting #deck, .presenting #progress { display: none; }
+.presenting .board-bar, .presenting .collab-bar, .presenting .creation-bar, .presenting #deck { display: none; }
 .presenting .bar .present-exit { display: inline-flex; padding: 0 12px; font-weight: 600; }
 .presenting .zoom-bar { right: 12px; }
 .options { display: grid; gap: 8px; margin-bottom: 8px; }
@@ -230,8 +237,8 @@ dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right
   .timer { top: 124px; }
   .bar [data-act="focus"] { display: none; }
   .creation-bar button { width: var(--hit); height: var(--hit); padding: 0; }
-  .stepper, .deck-closed .stepper { left: 8px; bottom: calc(40vh + 16px); max-width: calc(100vw - 170px); }
-  .deck-closed .stepper, .deck-closed .zoom-bar { bottom: 8px; }
+  .stepper { left: 8px; bottom: 8px; max-width: calc(100vw - 170px); }
+  .deck-closed .zoom-bar { bottom: 8px; }
   #progress { display: none; }
   #deck { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 40vh; }
   #deckCards { grid-auto-flow: column; grid-template-columns: none; grid-template-rows: 1fr; grid-auto-columns: 72%;
@@ -239,6 +246,6 @@ dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right
   #deckCards .card { scroll-snap-align: start; overflow: hidden; }
   #deckStep p, #custom small { display: none; }
   body:has(#world textarea:focus, #world [data-edit]:focus) #deck { display: none; }
-  body:has(#world textarea:focus, #world [data-edit]:focus) :is(.stepper, .zoom-bar) { bottom: 8px; }
+  body:has(#world textarea:focus, #world [data-edit]:focus) .zoom-bar { bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

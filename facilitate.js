@@ -26,7 +26,7 @@ function present(on) {
   if (!on) return home();
   select(1);
   focusZone(1);
-  toast('Presenting: use ← → or the step bar. Press Esc to stop.');
+  toast('Presenting: use ← → or the arrows. Press Esc to stop.');
 }
 function toggleVoting(on) {
   document.body.classList.toggle('voting', on);

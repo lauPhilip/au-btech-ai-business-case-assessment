@@ -60,10 +60,10 @@ The table below records the UX laws and standards that the design follows. Use i
 |---|---|
 | Jakob's law | Miro's layout conventions: board bar top-left, creation bar on the left, collaboration bar top-right, zoom controls bottom-right. |
 | Fitts's law and WCAG 2.2 SC 2.5.8 | Interactive targets are at least 24×24 CSS px (AA). Toolbar buttons are 40 px, or 44 px on touch screens. The deck sits next to the board, so drag distances stay short. |
-| Hick's law and Miller's law | One deck tab at a time, each with at most 18 cards. The friction zone accepts 1–3 cards and the AI capability zone exactly one. |
+| Hick's law and Miller's law | The deck shows only the cards for the current step, at most 18. The friction zone accepts 1–3 cards and the AI capability zone exactly one. |
 | Law of common region and proximity | Each step lives inside a coloured zone with its yellow step badge. The three columns read as before, how and after. |
 | Doherty threshold (<400 ms) | All interactions are local and render instantly. Sync messages are sent after rendering, never before. |
-| Goal-gradient and Zeigarnik effects | The step navigator shows which of the 11 steps are filled and which are still open. |
+| Goal-gradient and Zeigarnik effects | The step track in the deck panel groups the 11 steps as before, how, after and ethics, and shows which are filled and which are still open. |
 | Contrast (WCAG 1.4.3) | Text is at least 4.5:1. Card text colour is computed from the 33A card colour's luminance, so the light cards get dark text. |
 | Semantic zoom | Below 85 % zoom the board switches to an overview: titles and process lines are drawn larger, and descriptions and edit buttons are hidden, so text stays readable and nothing tiny can be mis-tapped. |
 | Readability | Card titles aim for 12 words or fewer and process lines for 15 or fewer. The Case check panel scores the team's text with LIX (Björnsson) and the Flesch–Kincaid grade, next to the health-check tips. |

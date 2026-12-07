@@ -56,14 +56,14 @@
       <section class="zone r2 hero" data-z="4" data-deck="capability" data-max="1"><header><h3>AI capability card</h3><p>Place the ONE card that represents the AI solution</p><b class="step">4</b></header><div class="items"></div></section>
       <section class="zone r2" data-z="9" data-deck="value"><header><h3>Output map</h3><p>Visualise the final result people will see</p><b class="step">9</b></header><div class="items"></div></section>
 
-      <section class="zone r3" data-z="1" data-deck="friction" data-kind="steps"><header><h3>Current manual process</h3><p>List the manual steps before AI</p><b class="step">1</b></header><div class="items"></div></section>
-      <section class="zone r3" data-z="5" data-deck="capability" data-kind="steps"><header><h3>The AI intervention</h3><p>How AI handles the data, then the human–AI handoff</p><b class="step">5</b></header><div class="items"></div></section>
-      <section class="zone r3" data-z="7" data-deck="value" data-kind="steps"><header><h3>The optimised process</h3><p>List the new 1–3 steps after the transformation</p><b class="step">7</b></header><div class="items"></div></section>
+      <section class="zone r3" data-z="1" data-kind="steps"><header><h3>Current manual process</h3><p>List the manual steps before AI</p><b class="step">1</b></header><div class="items"></div></section>
+      <section class="zone r3" data-z="5" data-kind="steps"><header><h3>The AI intervention</h3><p>How AI handles the data, then the human–AI handoff</p><b class="step">5</b></header><div class="items"></div></section>
+      <section class="zone r3" data-z="7" data-kind="steps"><header><h3>The optimised process</h3><p>List the new 1–3 steps after the transformation</p><b class="step">7</b></header><div class="items"></div></section>
 
       <div class="ethics">
-        <div class="eth-h">Ethics cards</div><div class="eth-h">Ethical guardrails</div>
+        <div class="eth-h">Ethical guardrails</div><div class="eth-h">Ethics cards</div>
+        <section class="zone eth" data-z="11" data-kind="steps"><header><h3>Ethical guardrails</h3><p>2–3 concrete rules, e.g. “A human verifies all generated text before sending”</p><b class="step">11</b></header><div class="items"></div></section>
         <section class="zone eth" data-z="10" data-deck="ethics"><header><h3>Ethics cards</h3><p>The global principles this case must respect</p><b class="step">10</b></header><div class="items"></div></section>
-        <section class="zone eth" data-z="11" data-deck="ethics" data-kind="steps"><header><h3>Ethical guardrails</h3><p>2–3 concrete rules, e.g. “A human verifies all generated text before sending”</p><b class="step">11</b></header><div class="items"></div></section>
       </div>
     </div>
     <section id="biz" class="biz" aria-labelledby="bizH">
@@ -81,16 +81,17 @@
 </main>
 
 <aside id="deck" aria-label="Card deck">
-  <div id="deckStep"><b class="step" id="deckNum">4</b><div><strong id="deckTitle"></strong><p id="deckSub"></p></div></div>
-  <div class="tabs" role="tablist" aria-label="Decks">
-    <button role="tab" data-act="tab" data-tab="capability" data-z="4">AI cards</button>
-    <button role="tab" data-act="tab" data-tab="ethics" data-z="10">Ethics</button>
-    <button role="tab" data-act="tab" data-tab="friction" data-z="2">Friction</button>
-    <button role="tab" data-act="tab" data-tab="role" data-z="3">Roles</button>
-    <button role="tab" data-act="tab" data-tab="resource" data-z="6">Resources</button>
-    <button role="tab" data-act="tab" data-tab="value" data-z="8">Value &amp; output</button>
+  <div id="deckStep">
+    <button class="nav" data-act="go" data-d="-1" aria-label="Previous step"><i data-lucide="chevron-left"></i></button>
+    <b class="step" id="deckNum">4</b><div><strong id="deckTitle"></strong><p id="deckSub"></p></div>
+    <button class="nav" data-act="go" data-d="1" aria-label="Next step"><i data-lucide="chevron-right"></i></button>
   </div>
-  <div id="deckCards" role="tabpanel"></div>
+  <nav class="track" aria-label="11 steps of the business case"><ol id="steps"></ol><span id="progress" aria-live="polite"></span></nav>
+  <div id="deckCards" role="group" aria-label="Cards for this step"></div>
+  <div id="deckWrite">
+    <p>This step has no cards. Write it as numbered steps, in order: step 1, step 2, step 3. Drag a number to reorder, or drop a sticky note into the zone.</p>
+    <button type="button" class="primary" data-act="addLine">+ Add step</button>
+  </div>
   <form id="custom" autocomplete="off">
     <input id="customIn" placeholder="Write your own card…" aria-label="Custom card text" aria-describedby="customHint">
     <button class="primary">Add</button>
@@ -98,12 +99,11 @@
   </form>
 </aside>
 
-<nav class="bar stepper" aria-label="11 steps of the business case">
+<nav class="bar stepper" aria-label="Step navigation">
   <button data-act="go" data-d="-1" aria-label="Previous step"><i data-lucide="chevron-left"></i></button>
-  <ol id="steps"></ol>
-  <button class="present-exit" data-act="present">Stop presenting</button>
-  <span id="progress" aria-live="polite"></span>
+  <span id="stepLabel"></span>
   <button data-act="go" data-d="1" aria-label="Next step"><i data-lucide="chevron-right"></i></button>
+  <button class="present-exit" data-act="present">Stop presenting</button>
 </nav>
 
 <section class="bar zoom-bar" aria-label="Zoom">
@@ -163,7 +163,7 @@
 <dialog id="helpDlg" aria-labelledby="helpH">
   <form method="dialog">
     <h2 id="helpH">How the canvas works</h2>
-    <p>Follow the yellow numbers from 1 to 11. Each number is a step on the 33A worksheet: select it, then tap a card in the deck or type in its lines. The step bar at the bottom shows what is done.</p>
+    <p>Work through the 11 steps of the 33A worksheet, from before, through how, to after and ethics. The panel on the right shows the current step: tap a card to place it, or write the steps. Its step track shows what is filled, and ‹ › move to the next step.</p>
     <dl>
       <dt>Before (steps 1–3)</dt><dd>Today's manual process, its pain points (friction) and the people involved.</dd>
       <dt>How (steps 4–6)</dt><dd>One of the 13 AI Cards, ordered from rather simple to rather complex, how humans and AI hand over, and the data it needs.</dd>

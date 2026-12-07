@@ -36,31 +36,40 @@ function renderZone(z) {
   el.classList.toggle('active', z === ui.active);
   if (el.dataset.kind === 'steps') {
     $('.items', el).innerHTML = items.map((line, i) => stepRowHTML(z, line, i)).join('')
-      + `<button class="add" data-act="addLine" data-z="${z}">+ Add line</button>`;
+      + `<button class="add" data-act="addLine" data-z="${z}">+ Add step</button>`;
   } else {
     $('.items', el).innerHTML = items.map((c, i) => cardHTML(c, `data-z="${z}" data-i="${i}" tabindex="0"`, true)).join('')
       || '<p class="empty">Drag a card here, or select this zone and tap a card in the deck</p>';
   }
 }
 function renderDeck() {
-  const z = ui.active, tab = $(`[data-tab="${ui.tab}"]`);
+  const z = ui.active, writing = ZONES[z].dataset.kind === 'steps';
   const placed = new Set(Object.values(S.zones).flat().map(c => c && c.id));
-  $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b === tab));
+  const fits = c => ui.tab !== 'value' || (c.z === 9) === (z === 9);
+  $('#deck').classList.toggle('writing', writing);
+  $('#deckWrite button').dataset.z = z;
   $('#deckNum').textContent = z;
   $('#deckTitle').textContent = `Step ${z} · ${$('h3', ZONES[z]).textContent}`;
   $('#deckSub').textContent = $('header p', ZONES[z]).textContent;
-  $('#deckCards').innerHTML = DECKS[ui.tab].map((c, i) => cardHTML(c, `data-act="place" data-i="${i}" role="button" tabindex="0"`
-    + ` data-target="${c.z || tab.dataset.z}"${placed.has(c.id) ? ' data-placed' : ''} aria-label="Place ${esc(c.title)}"`)).join('');
+  $('#deckCards').innerHTML = DECKS[ui.tab].map((c, i) => fits(c) ? cardHTML(c, `data-act="place" data-i="${i}" role="button" tabindex="0"`
+    + ` data-target="${c.z || z}"${placed.has(c.id) ? ' data-placed' : ''} aria-label="Place ${esc(c.title)}"`) : '').join('');
 }
 const filled = z => (S.zones[z] || []).some(it => typeof it === 'string' ? it.trim() : it);
+const PHASES = [['Before', [1, 2, 3]], ['How', [4, 5, 6]], ['After', [7, 8, 9]], ['Ethics', [10, 11]]];
 function renderSteps() {
-  $('#steps').innerHTML = STEPS.map(z => {
-    const name = esc($('h3', ZONES[z]).textContent), done = filled(z);
-    return `<li><button data-act="step" data-z="${z}" class="${done ? 'done' : ''}"${z === ui.active ? ' aria-current="step"' : ''}`
-      + ` aria-label="Step ${z}: ${name}${done ? ', done' : ''}">${z}</button></li>`;
-  }).join('');
-  $('#progress').textContent = `${STEPS.filter(filled).length} of ${STEPS.length} steps`;
-  $('#steps [aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (!$('#steps').children.length) {
+    $('#steps').innerHTML = PHASES.map(([phase, zones]) => `<li><span>${phase}</span><div>`
+      + zones.map(z => `<button data-act="step" data-z="${z}">${z}</button>`).join('') + '</div></li>').join('');
+  }
+  $$('#steps button').forEach(button => {
+    const z = +button.dataset.z, done = filled(z), name = $('h3', ZONES[z]).textContent;
+    button.classList.toggle('done', done);
+    button.toggleAttribute('aria-current', z === ui.active);
+    button.setAttribute('aria-label', `Step ${z}: ${name}${done ? ', done' : ''}`);
+    button.title = name;
+  });
+  $('#progress').textContent = `${STEPS.filter(filled).length} of ${STEPS.length} filled`;
+  $('#stepLabel').textContent = `Step ${ui.active} of ${STEPS.length} · ${$('h3', ZONES[ui.active]).textContent}`;
 }
 function renderStickies() {
   $('#stickies').innerHTML = S.stickies.map(n => `<div class="sticky" data-s="${n.id}" style="left:${n.x}px;top:${n.y}px;--s:${n.c}">`
@@ -95,7 +104,7 @@ function editCard(title) {
 }
 function fit(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
 
-function select(z) { ui.active = z; ui.tab = ZONES[z].dataset.deck; renderAll(); }
+function select(z) { ui.active = z; ui.tab = ZONES[z].dataset.deck || ui.tab; renderAll(); }
 function place(card, z) {
   const el = ZONES[z], list = S.zones[z], max = +el.dataset.max || 99;
   if (el.dataset.kind === 'steps') list.push(card.title);
@@ -170,7 +179,6 @@ const ACT = {
   place: el => place(DECKS[ui.tab][el.dataset.i], +el.dataset.target),
   del: el => { S.zones[el.dataset.z].splice(+el.dataset.i, 1); commit(); },
   addLine: el => { S.zones[el.dataset.z].push(''); commit(); $$('textarea', ZONES[el.dataset.z]).pop().focus(); },
-  tab: el => { ui.tab = el.dataset.tab; ui.active = +el.dataset.z; renderAll(); },
   md: () => navigator.clipboard.writeText(markdown()).then(() => toast('Report copied as Markdown'), () => toast('Clipboard blocked by the browser', 1)),
   save: () => {
     download(URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })), `${slug()}.aicanvas.json`);
@@ -193,7 +201,7 @@ const ACT = {
   undo: el => undo(+el.dataset.d),
   help: () => { localStorage.setItem(`${KEY}_seen_help`, '1'); $('#helpDlg').showModal(); },
   score: () => $('#checkDlg').showModal(),
-  step: el => { select(+el.dataset.z); focusZone(ui.active); },
+  step: el => { if ($('#world').contains(document.activeElement)) document.activeElement.blur(); select(+el.dataset.z); focusZone(ui.active); },
   go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
   focus: () => focusZone(ui.active),
   biz: () => { focusBusiness(); $('#biz textarea').focus({ preventScroll: true }); },

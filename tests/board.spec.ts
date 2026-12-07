@@ -138,3 +138,25 @@ test('on phones the deck steps aside while typing on the board, but not in the c
   await page.locator('#customIn').focus();
   await expect(page.locator('#deck')).toBeVisible();
 });
+
+test('process steps and guardrails are written steps with no card deck', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  for (const z of ['1', '5', '7', '11']) {
+    await page.click(`#steps [data-z="${z}"]`);
+    await expect(page.locator('#deckWrite')).toBeVisible();
+    await expect(page.locator('#deckCards')).toBeHidden();
+  }
+  await page.click('#deckWrite button');
+  await expect(page.locator('[data-z="11"] textarea')).toBeFocused();
+  await page.keyboard.type('A human approves every email');
+  await page.locator('[data-z="11"] textarea').blur();
+  await page.click('#steps [data-z="2"]');
+  await expect(page.locator('#deckCards')).toBeVisible();
+  expect((await board(page)).zones[11]).toEqual(['A human approves every email']);
+});
+
+test('the guardrails sit in the lower-left box', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  const left = async (z: string) => (await page.locator(`.zone[data-z="${z}"]`).boundingBox())!.x;
+  expect(await left('11')).toBeLessThan(await left('10'));
+});
