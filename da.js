@@ -165,8 +165,8 @@ const DA = {
     'Den nye proces, gevinsterne, det resultat folk ser, og de etikkort og etiske rammer, der holder løsningen sikker.',
   'LIX score': 'LIX-score',
   'How easy your own text is to read. Under 45 is good; lines over 15 words are marked.': 'Hvor let jeres egen tekst er at læse. Under 45 er godt; linjer over 15 ord markeres.',
-  'Shortcuts: N sticky note · C cards · F focus · 0 fit · + − zoom · ← → steps · Shift + arrows to move around · Tab to a card and Delete to remove it · Ctrl/⌘+Z undo, with Shift to redo.':
-    'Genveje: N note · C kort · F fokus · 0 tilpas · + − zoom · ← → trin · Shift + pile for at flytte rundt · Tab til et kort og Delete for at fjerne det · Ctrl/⌘+Z fortryd, med Shift for at gentage.',
+  'Shortcuts: N sticky note · C cards · F focus · 0 fit · + − zoom · ← → steps · Shift + arrows to move around · Tab to a card and Delete to remove it · Alt + ↑ ↓ moves a line · Ctrl/⌘+Z undo, with Shift to redo.':
+    'Genveje: N note · C kort · F fokus · 0 tilpas · + − zoom · ← → trin · Shift + pile for at flytte rundt · Tab til et kort og Delete for at fjerne det · Alt + ↑ ↓ flytter en linje · Ctrl/⌘+Z fortryd, med Shift for at gentage.',
   'Got it': 'Forstået',
   'Work live with your team': 'Arbejd live med dit team',
   'Everyone who opens the same room edits this board together in real time, on any device. The board travels directly between your browsers. The first person in a room shares their board. If you join a room that already has a board, you can restore yours from Save & share.':
@@ -236,6 +236,7 @@ const DA = {
   'Nothing to undo': 'Intet at fortryde',
   'Nothing to redo': 'Intet at gentage',
   'Tap to edit': 'Tryk for at redigere',
+  'Drag to reorder': 'Træk for at ændre rækkefølgen',
   'See example cases': 'Se eksempler',
   'Example cases': 'Eksempler',
   'nine example cases': 'ni eksempler',

@@ -5,6 +5,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('presenting')) return present(false);
   const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select, [data-edit]'), shortcut = KEYS[e.key];
   if (e.key === 'Enter' && e.target.matches('[data-edit]')) { e.preventDefault(); return e.target.blur(); }
+  if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.matches('.step-row textarea')) {
+    e.preventDefault();
+    const z = e.target.dataset.z, to = +e.target.dataset.i + (e.key === 'ArrowUp' ? -1 : 1);
+    if (moveLine(z, +e.target.dataset.i, to)) $(`.step-row textarea[data-z="${z}"][data-i="${to}"]`).focus();
+    return;
+  }
   if (e.key === 'Enter' && e.target.matches('.zone .card')) return editCard($('[data-edit]', e.target));
   if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('.zone .card')) {
     e.preventDefault();

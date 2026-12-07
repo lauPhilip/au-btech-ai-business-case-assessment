@@ -27,7 +27,7 @@ function cardHTML(c, attrs, removable) {
     + `${c.desc ? `<p>${esc(c.desc)}</p>` : ''}${remove}</div>`;
 }
 function stepRowHTML(z, line, i) {
-  return `<div class="step-row"><span>${i + 1}</span>`
+  return `<div class="step-row"><span class="handle" data-z="${z}" data-i="${i}" title="Drag to reorder" aria-hidden="true">${i + 1}</span>`
     + `<textarea rows="1" data-z="${z}" data-i="${i}" placeholder="Describe step ${i + 1}" aria-label="Step ${z}, line ${i + 1}">${esc(line)}</textarea>`
     + `<button class="x" data-act="del" data-z="${z}" data-i="${i}" aria-label="Remove line ${i + 1}">×</button></div>`;
 }
@@ -110,6 +110,13 @@ function place(card, z) {
 }
 function keepPrevious() {
   if (STEPS.some(filled)) localStorage.setItem(BACKUP_KEY, JSON.stringify(S));
+}
+function moveLine(z, from, to) {
+  const lines = S.zones[z];
+  if (to < 0 || to >= lines.length || to === from) return false;
+  lines.splice(to, 0, lines.splice(from, 1)[0]);
+  commit();
+  return true;
 }
 function replace(next, label) {
   if (label !== 'previous') keepPrevious();

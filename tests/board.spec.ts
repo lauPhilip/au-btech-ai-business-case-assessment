@@ -108,3 +108,17 @@ test('the fitted board never hides under the card deck', async ({ page, isMobile
   const frame = await page.locator('#frame').boundingBox(), deck = await page.locator('#deck').boundingBox();
   expect(frame!.x + frame!.width).toBeLessThanOrEqual(deck!.x);
 });
+
+test('process lines can be reordered by dragging their number or with Alt + arrows', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse and keyboard reordering');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.click('#steps [data-z="1"]');
+  const lines = async () => (await board(page)).zones[1].map((l: string) => l.slice(0, 12));
+  const before = await lines();
+  await drag(page, '[data-z="1"] .handle >> nth=2', '[data-z="1"] .step-row >> nth=0');
+  expect(await lines()).toEqual([before[2], before[0], before[1]]);
+  await page.locator('[data-z="1"] textarea').nth(0).focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  expect(await lines()).toEqual([before[0], before[2], before[1]]);
+  await expect(page.locator('[data-z="1"] textarea').nth(1)).toBeFocused();
+});
