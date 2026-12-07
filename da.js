@@ -143,7 +143,8 @@ const DA = {
   'Write at least two concrete guardrails for this case.': 'Skriv mindst to konkrete etiske rammer for casen.',
   'Add a guardrail or ethics card that keeps a human in control of the AI\'s decisions.': 'Tilføj en etisk ramme eller et etikkort, der holder et menneske i kontrol over AI\'ens beslutninger.',
   'Careful: the case lets the AI act without human review. Is that safe and legal?': 'Pas på: casen lader AI\'en handle uden menneskelig kontrol. Er det sikkert og lovligt?',
-  'Every step is filled in and no classic mistakes were found.': 'Alle trin er udfyldt, og der er ingen klassiske fejl.',
+  'No open tips: every step is filled in and no classic mistakes were found. Whether the case is convincing is for your team and teacher to judge.':
+    'Ingen åbne tip: alle trin er udfyldt, og der er ingen klassiske fejl. Om casen overbeviser, vurderer jeres team og underviser.',
   'Readability: write some process lines to get a LIX score.': 'Læsbarhed: skriv nogle proceslinjer for at få en LIX-score.',
   'Readability: LIX {lix} ({band}), Flesch–Kincaid grade {grade}.': 'Læsbarhed: LIX {lix} ({band}), Flesch–Kincaid-niveau {grade}.',
   '{n} line(s) are over 15 words and marked in orange.': '{n} linje(r) er over 15 ord og markeret med orange.',
@@ -235,6 +236,8 @@ const DA = {
   'A teammate updated the board.': 'En holdkammerat har opdateret lærredet.',
   'Nothing to undo': 'Intet at fortryde',
   'Nothing to redo': 'Intet at gentage',
+  'Present': 'Præsenter',
+  'Copy report': 'Kopiér rapport',
   'Tap to edit': 'Tryk for at redigere',
   'Drag to reorder': 'Træk for at ændre rækkefølgen',
   'See example cases': 'Se eksempler',

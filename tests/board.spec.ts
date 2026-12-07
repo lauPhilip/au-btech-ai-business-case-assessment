@@ -37,7 +37,10 @@ test('the case check flags the anti-pattern and passes a good case', async ({ pa
   await openCanvas(page, '?case=case_9_antipattern_ai_magic');
   await expect(page.locator('#score')).toContainText('7 tips');
   await page.goto('/canvas.html?case=case_1_hr_cv_screening');
-  await expect(page.locator('#score')).toContainText('Case complete');
+  await expect(page.locator('#score')).toContainText('No open tips');
+  await page.click('#score');
+  await page.click('#checkList [data-act="present"]');
+  await expect(page.locator('body')).toHaveClass(/presenting/);
 });
 
 test('a malformed board file is cleaned instead of crashing', async ({ page }) => {
