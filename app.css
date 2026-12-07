@@ -41,6 +41,7 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 #world.far .card small { font-size: 14px; }
 #world.far .step-row textarea { font-size: 19px; }
 #world.far .empty { font-size: 18px; }
+#world.far .biz h3 { font-size: 26px; } #world.far .biz label { font-size: 16px; } #world.far .biz textarea { font-size: 19px; }
 .step-row.long { box-shadow: 0 0 0 2px #f59e0b; }
 .step-row.long::after { content: "> 15 words"; align-self: center; padding: 2px 6px; border-radius: 4px; background: #fff1e0;
   color: var(--warn); font-size: 11px; font-weight: 700; white-space: nowrap; }
@@ -120,6 +121,14 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .add { justify-self: start; padding: 0 10px; color: var(--accent-2); font-weight: 600; font-size: 14px; }
 
 #stickies { position: absolute; top: 0; left: 0; }
+.biz { width: 960px; margin: 56px auto 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 20px;
+  background: #fff; border-radius: 6px; box-shadow: var(--shadow); }
+.biz header { grid-column: 1 / -1; }
+.biz h3 { margin: 0; font-size: 20px; } .biz header p { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; }
+.biz label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.biz label.wide { grid-column: span 2; }
+.biz textarea { padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg);
+  font-size: 14px; font-weight: 400; color: var(--ink); resize: vertical; }
 .sticky { position: absolute; width: 200px; min-height: 160px; display: flex; flex-direction: column; background: var(--s, var(--sticky));
   box-shadow: 0 2px 4px rgba(16, 42, 60, .12), 0 10px 20px rgba(16, 42, 60, .08); }
 .sticky.dragging { pointer-events: none; box-shadow: 0 18px 40px rgba(16, 42, 60, .28); }

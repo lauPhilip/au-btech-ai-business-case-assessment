@@ -80,6 +80,16 @@
         <section class="zone eth" data-z="11" data-deck="ethics" data-kind="steps"><header><h3>Ethical guardrails</h3><p>2–3 concrete rules, e.g. “A human verifies all generated text before sending”</p><b class="step">11</b></header><div class="items"></div></section>
       </div>
     </div>
+    <section id="biz" class="biz" aria-labelledby="bizH">
+      <header><h3 id="bizH">Business case numbers</h3><p>Optional. Rough numbers are fine: they turn the canvas into a case a manager can decide on.</p></header>
+      <label>Today<textarea data-b="today" rows="2" placeholder="e.g. 14 hours of screening per job opening"></textarea></label>
+      <label>With AI<textarea data-b="target" rows="2" placeholder="e.g. 4 hours per opening, answers within 48 hours"></textarea></label>
+      <label>One-off investment<textarea data-b="invest" rows="2" placeholder="e.g. DKK 150,000 to set up and train"></textarea></label>
+      <label>Running cost<textarea data-b="running" rows="2" placeholder="e.g. DKK 2,000 per month for licences"></textarea></label>
+      <label>Data and feasibility<textarea data-b="data" rows="2" placeholder="e.g. 3 years of CVs in the ATS; needs GDPR review"></textarea></label>
+      <label>Biggest risk and how we handle it<textarea data-b="risk" rows="2" placeholder="e.g. Biased ranking; anonymise CVs and audit monthly"></textarea></label>
+      <label class="wide">Our recommendation<textarea data-b="verdict" rows="2" placeholder="e.g. Pilot for one department for three months, then decide"></textarea></label>
+    </section>
     <div id="stickies"></div>
   </div>
 </main>
@@ -121,6 +131,7 @@
     <p>Tips for the classic mistakes in an AI business case. They are suggestions for your team to discuss, not grades.</p>
     <ul id="checkList" class="check"></ul>
     <p id="checkRead" class="read"></p>
+    <p><button type="button" class="link" data-act="biz" data-close>Add business numbers (optional)</button></p>
     <div class="row"><button class="primary" value="ok">Close</button></div>
   </form>
 </dialog>

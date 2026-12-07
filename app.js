@@ -75,6 +75,7 @@ function renderAll() {
   renderStickies();
   renderCheck();
   if (document.activeElement !== $('#title')) $('#title').value = S.title;
+  $$('#biz textarea').forEach(t => { if (document.activeElement !== t) t.value = S.business[t.dataset.b] || ''; });
   $$('.step-row textarea').forEach(fit);
   if (window.lucide) lucide.createIcons();
   const t = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
@@ -119,11 +120,21 @@ function download(href, name) {
   make('a', { href, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(href), 2000);
 }
+function summary() {
+  const first = z => (S.zones[z] || [])[0], b = S.business, tips = healthCheck().length;
+  const rows = [
+    ['AI capability', first(4) && first(4).title], ['Main pain point', first(2) && first(2).title],
+    ['Main gain', first(8) && first(8).title], ['Today', b.today], ['With AI', b.target], ['Investment', b.invest],
+    ['Running cost', b.running], ['Data and feasibility', b.data], ['Biggest risk', b.risk],
+    ['Guardrails', `${(S.zones[11] || []).filter(t => t.trim()).length} defined`], ['Case check', tips ? `${tips} open tip(s)` : 'complete'],
+  ].filter(([, v]) => v);
+  return `## Executive summary\n\n${b.verdict ? `**Recommendation:** ${b.verdict}\n\n` : ''}| | |\n|---|---|\n${rows.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}\n\n`;
+}
 function markdown() {
   const line = (it, i) => typeof it === 'string' ? `${i + 1}. ${it}` : `- **${it.title}**${it.desc ? ` — ${it.desc}` : ''}`;
   const r = readability(), score = r ? `_Readability: LIX ${r.lix}, Flesch–Kincaid grade ${r.grade}_\n\n` : '';
   const step = z => `## Step ${z}. ${$('h3', ZONES[z]).textContent}\n${(S.zones[z] || []).filter(Boolean).map(line).join('\n') || '_Empty_'}`;
-  return `# ${S.title}\n\n${score}${STEPS.map(step).join('\n\n')}\n`;
+  return `# ${S.title}\n\n${summary()}${score}${STEPS.map(step).join('\n\n')}\n`;
 }
 function addSticky() {
   const a = visibleArea(), id = uid();
@@ -155,6 +166,7 @@ const ACT = {
   step: el => { select(+el.dataset.z); focusZone(ui.active); },
   go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
   focus: () => focusZone(ui.active),
+  biz: () => { focusBusiness(); $('#biz textarea').focus({ preventScroll: true }); },
   deck: () => $('#deckBtn').setAttribute('aria-pressed', !document.body.classList.toggle('deck-closed')),
   sticky: addSticky,
   unstick: el => { S.stickies = S.stickies.filter(n => n.id !== el.dataset.s); commit(); },
@@ -180,6 +192,7 @@ document.addEventListener('input', e => {
   if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); typed(); }
   if (t.matches('.sticky textarea')) { S.stickies.find(n => n.id === t.dataset.s).t = t.value; typed(); }
   if (t === $('#title')) { S.title = t.value; typed(); }
+  if (t.matches('#biz textarea')) { S.business[t.dataset.b] = t.value; typed(); }
   if (t === $('#customIn')) {
     const n = words(t.value).length, hint = $('#customHint');
     hint.className = n > 12 ? 'warn' : '';

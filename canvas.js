@@ -43,6 +43,10 @@ function fitBoard() {
   const frame = $('#frame');
   for (let pass = 0; pass < 2; pass++) focusRect({ x: 0, y: -30, w: frame.offsetWidth, h: frame.offsetHeight + 30 });
 }
+function focusBusiness() {
+  const el = $('#biz');
+  focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1);
+}
 function focusZone(z) {
   const el = ZONES[z];
   focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2);
@@ -205,7 +209,7 @@ function share(previous) {
   if (!live.conns.length) return;
   const before = JSON.parse(previous);
   const zones = STEPS.filter(z => JSON.stringify(before.zones[z]) !== JSON.stringify(S.zones[z])).map(z => [z, S.zones[z]]);
-  send({ patch: { title: S.title, stickies: S.stickies, zones: Object.fromEntries(zones) } });
+  send({ patch: { title: S.title, stickies: S.stickies, business: S.business, zones: Object.fromEntries(zones) } });
 }
 function brokerConfig() {
   const broker = new URLSearchParams(location.search).get('broker');
