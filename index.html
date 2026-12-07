@@ -30,6 +30,7 @@
     <option value="case_8_spare_parts_rag">8 · Spare parts RAG assistant</option>
     <option value="case_9_antipattern_ai_magic">✗ Anti-pattern: “AI magic”</option>
     <option value="blank">Blank board</option>
+    <option value="backup">↩ My board before joining a room</option>
   </select>
 </header>
 
@@ -115,7 +116,7 @@
 <dialog id="liveDlg" aria-labelledby="liveH">
   <form method="dialog">
     <h2 id="liveH">Work live with your team</h2>
-    <p>Everyone who opens the same room edits this board together in real time, on any device. The board travels directly between your browsers. The first person in a room shares their board, and people who join get that board, so save your own work first.</p>
+    <p>Everyone who opens the same room edits this board together in real time, on any device. The board travels directly between your browsers. The first person in a room shares their board. If you join a room that already has a board, yours is kept, and you can get it back from Cases.</p>
     <label>Room code <input id="roomIn" required pattern="[A-Za-z0-9]{3,16}" autocomplete="off" autocapitalize="characters"></label>
     <label>Your name <input id="nameIn" required maxlength="24" autocomplete="nickname"></label>
     <div class="row">

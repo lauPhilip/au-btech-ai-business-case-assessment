@@ -112,6 +112,10 @@ function replace(next, label) {
 }
 async function loadCase(name) {
   if (name === 'blank') return replace(blank(), 'Blank board');
+  if (name === 'backup') {
+    const backup = localStorage.getItem(BACKUP_KEY);
+    return backup ? replace(JSON.parse(backup)) : toast('There is no board saved from before a room', 1);
+  }
   try { replace(await (await fetch(`case_examples/${name}.json`)).json()); }
   catch { toast('Could not load the case. Serve the folder over http (see AGENTS.md).', 1); }
 }

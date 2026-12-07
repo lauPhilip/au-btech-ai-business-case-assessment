@@ -8,6 +8,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const make = (tag, props) => Object.assign(document.createElement(tag), props);
 
 const KEY = 'au_btech_canvas_v3';
+const BACKUP_KEY = `${KEY}_before_room`;
 const COLORS = ['#fff9b1', '#d5f692', '#c9dffb', '#fdd0e3', '#ffd8b0'];
 const DECKS = JSON.parse($('#decks').textContent);
 const ZONES = Object.fromEntries($$('.zone').map(el => [el.dataset.z, el]));
