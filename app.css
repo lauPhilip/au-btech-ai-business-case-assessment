@@ -39,7 +39,6 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 #world.far .card p, #world.far .zone header p, #world.far .x, #world.far .add { display: none; }
 #world.far .zone h3 { font-size: 26px; }
 #world.far .card strong { font-size: 20px; } #world.far .card.std .cat { font-size: 14px; }
-#world.far .card small { font-size: 14px; }
 #world.far .step-row textarea { font-size: 19px; }
 #world.far .empty { font-size: 18px; }
 #world.far .biz h3 { font-size: 26px; } #world.far .biz label { font-size: 16px; } #world.far .biz textarea { font-size: 19px; }
@@ -99,12 +98,11 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .card [data-edit]:hover { box-shadow: 0 0 0 3px rgba(31, 90, 128, .12); }
 .card [data-edit]:focus { box-shadow: 0 0 0 2px var(--accent); }
 .card p { position: relative; margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-.card small { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
-.card.cap { background: var(--c); color: var(--t); padding-right: 28px; }
-.card.cap p { color: inherit; }
+#deckSearch { margin: 10px 10px 0; padding: 0 12px; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 14px; }
+#deckSearch:focus { outline: 2px solid var(--accent); outline-offset: 0; } #deck.writing #deckSearch { display: none; }
 .card.std { --cat: var(--ink-2); padding: 0 0 12px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--cat) 28%, #fff);
   background: #fff repeating-linear-gradient(transparent 0 20px, color-mix(in srgb, var(--cat) 9%, transparent) 20px 21px) 0 30px / 100% calc(100% - 30px) no-repeat; }
-.card.std .cat { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 32px 0 10px; background: var(--cat); color: #fff;
+.card.std .cat { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 32px 0 10px; background: var(--cat); color: var(--t, #fff);
   font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .card.std .cat svg { flex: none; width: 15px; height: 15px; }
 .card.std strong, .card.std p { padding: 0 12px; } .card.std strong { margin-top: 8px; }
@@ -112,7 +110,7 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .card[data-cat="friction"] { --cat: #be123c; } .card[data-cat="role"] { --cat: #0369a1; } .card[data-cat="resource"] { --cat: #b45309; }
 .card[data-cat="value"] { --cat: #047857; } .card[data-cat="output"] { --cat: #6d28d9; } .card[data-cat="ethics"] { --cat: #235272; }
 .card .x { position: absolute; top: 0; right: 0; min-width: 30px; min-height: 30px; font-size: 18px; line-height: 1; color: inherit; opacity: .75; }
-.card.std .x { color: #fff; } .card .x:hover { opacity: 1; background: rgba(0, 0, 0, .12); }
+.card.std .x { color: var(--t, #fff); } .card .x:hover { opacity: 1; background: rgba(0, 0, 0, .12); }
 
 .step-row { display: flex; align-items: flex-start; gap: 6px; padding: 2px 2px 2px 10px; background: #fff;
   border-radius: var(--r-sm); box-shadow: 0 1px 2px rgba(16, 42, 60, .12); }
@@ -159,10 +157,13 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 #progress { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-align: right; }
 #deckStep strong { font-size: 15px; }
 #deckStep p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
-#deckCards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding: 10px;
+#deckCards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; grid-auto-rows: max-content; padding: 10px;
   overflow-y: auto; touch-action: pan-y; }
 #deckWrite { display: none; padding: 16px 14px; } #deckWrite p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 #deck.writing #deckWrite { display: block; } #deck.writing :is(#deckCards, #custom) { display: none; }
+#deckCards .own { display: grid; place-items: center; min-height: 72px; padding: 10px; border: 2px dashed var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--accent); font: inherit; font-weight: 700; text-align: center; cursor: pointer; }
+#deckCards .own:hover { border-color: var(--accent); background: var(--accent-soft); }
 #deckCards .card { cursor: grab; transition: transform .12s, box-shadow .12s; }
 #deckCards .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 #deckCards [data-placed] { outline: 3px solid var(--badge); outline-offset: -1px; }
@@ -246,9 +247,9 @@ dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right
   .deck-closed .zoom-bar { bottom: 8px; }
   #progress { display: none; }
   #deck { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 40vh; }
-  #deckCards { grid-auto-flow: column; grid-template-columns: none; grid-template-rows: 1fr; grid-auto-columns: 72%;
+  #deckCards { grid-auto-flow: column; grid-template-columns: none; grid-template-rows: 1fr; grid-auto-rows: auto; grid-auto-columns: 72%;
     overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scroll-snap-type: x mandatory; }
-  #deckCards .card { scroll-snap-align: start; overflow: hidden; }
+  #deckCards :is(.card, .own) { scroll-snap-align: start; overflow: hidden; }
   #deckStep p, #custom small { display: none; }
   body:has(#world textarea:focus, #world [data-edit]:focus) #deck { display: none; }
   body:has(#world textarea:focus, #world [data-edit]:focus) .zoom-bar { bottom: 8px; }

@@ -34,6 +34,12 @@ document.addEventListener('input', e => {
     S.zones[card.dataset.z][+card.dataset.i].title = target.textContent.slice(0, 200);
     typed();
   }
+  if (target === $('#deckSearch')) {
+    ui.query = target.value;
+    renderDeck();
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
   if (target === $('#customIn')) {
     const n = words(target.value).length, hint = $('#customHint');
     hint.className = n > 12 ? 'warn' : '';

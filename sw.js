@@ -12,7 +12,7 @@ const CASES = [
   'case_9_antipattern_ai_magic',
 ].map(name => `case_examples/${name}.json`);
 const FILES = [
-  './', 'index.html', 'canvas.html', 'examples.html', 'landing.css', 'app.css', 'favicon.svg',
+  './', 'index.html', 'canvas.html', 'examples.html', 'landing.css', 'app.css', 'favicon.svg', 'cards.js',
   'state.js', 'app.js', 'input.js', 'coach.js', 'canvas.js', 'facilitate.js', 'live.js', 'examples.js', 'case_examples/index.json', ...CASES,
 ];
 

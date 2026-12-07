@@ -169,3 +169,29 @@ test('with the deck closed, a compact bar still names the step and moves between
   await page.click('.stepper [data-d="1"]');
   await expect(page.locator('#stepLabel')).toHaveText('Step 5 of 11 · The AI intervention');
 });
+
+test('a team can add its own role card from the deck', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  await page.click('#steps [data-z="3"]');
+  await page.click('#deckCards .own');
+  await expect(page.locator('#customIn')).toBeFocused();
+  await expect(page.locator('#customIn')).toHaveAttribute('placeholder', 'Write your own role card…');
+  await page.keyboard.type('Union representative');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.zone[data-z="3"] .card[data-cat="role"]')).toContainText('Union representative');
+});
+
+test('the deck can be searched across sectors and AI cards read as cards', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  await page.click('#steps [data-z="3"]');
+  await page.fill('#deckSearch', 'nurse');
+  await expect(page.locator('#deckCards .card')).toHaveCount(1);
+  await expect(page.locator('#deckCards .card')).toContainText('Nurse');
+  await page.fill('#deckSearch', 'healthcare');
+  expect(await page.locator('#deckCards .card').count()).toBeGreaterThan(3);
+  await page.click('#steps [data-z="4"]');
+  await expect(page.locator('#deckSearch')).toHaveValue('');
+  const ai = page.locator('#deckCards .card.cap').first();
+  await expect(ai.locator('.cat')).toContainText('#1');
+  await expect(ai.locator('p')).toBeVisible();
+});

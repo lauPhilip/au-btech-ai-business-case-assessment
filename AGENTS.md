@@ -19,9 +19,10 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `index.html` | The landing page: what the tool is, how the method works and the ways in (continue, start, example, join a room) |
 | `landing.css` | Landing page styles |
 | `examples.html`, `examples.js` | The example-case gallery, kept apart from the canvas: lists the cases from `case_examples/index.json` and opens one on the canvas |
-| `canvas.html` | The canvas page: markup, the 33A worksheet frame, the dialogs and the deck data as JSON. Accepts `?case=<name>`, `?join` and `?room=<code>` |
+| `canvas.html` | The canvas page: markup, the 33A worksheet frame and the dialogs. Accepts `?case=<name>`, `?join` and `?room=<code>` |
 | `app.css` | Canvas page styles and design tokens |
 | `favicon.svg` | The mark, used as favicon and logo |
+| `cards.js` | The card library (data only): the 33A AI and ethics cards, and role, friction, resource, value and output cards for many sectors. Each card's `s` field lists its sectors for the deck search. Keep one card per line |
 | `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
 | `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions and start-up |
 | `input.js` | Keyboard and form input: shortcuts, typing into lines, notes, cards and fields, line reordering, the custom-card form, board files and joining a room |
@@ -61,7 +62,7 @@ The table below records the UX laws and standards that the design follows. Use i
 |---|---|
 | Jakob's law | Miro's layout conventions: board bar top-left, creation bar on the left, collaboration bar top-right, zoom controls bottom-right. |
 | Fitts's law and WCAG 2.2 SC 2.5.8 | Interactive targets are at least 24×24 CSS px (AA). Toolbar buttons are 40 px, or 44 px on touch screens. The deck sits next to the board, so drag distances stay short. |
-| Hick's law and Miller's law | The deck shows only the cards for the current step, at most 18. The friction zone accepts 1–3 cards and the AI capability zone exactly one. |
+| Hick's law and Miller's law | The deck shows only the cards for the current step, and a search box narrows a large deck to a few cards (by title, description or sector). The friction zone accepts 1–3 cards and the AI capability zone exactly one. |
 | Law of common region and proximity | Each step lives inside a coloured zone with its yellow step badge. The three columns read as before, how and after. |
 | Doherty threshold (<400 ms) | All interactions are local and render instantly. Sync messages are sent after rendering, never before. |
 | Goal-gradient and Zeigarnik effects | The step track in the deck panel groups the 11 steps as before, how, after and ethics, and shows which are filled and which are still open. |

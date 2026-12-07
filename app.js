@@ -20,14 +20,16 @@ const CATEGORIES = {
   friction: ['Friction', 'triangle-alert'], role: ['Role', 'user-round'], resource: ['Resource', 'database'],
   value: ['Value', 'trending-up'], output: ['Output', 'monitor'], ethics: ['Ethics principle'],
 };
+const SEARCH_HINT = { role: 'nurse', friction: 'downtime', resource: 'images', value: 'waste', capability: 'reads', ethics: 'privacy' };
 const ZONE_CATEGORY = { 2: 'friction', 3: 'role', 6: 'resource', 8: 'value', 9: 'output', 10: 'ethics' };
 function cardHTML(c, attrs, removable, z) {
   const remove = removable ? `<button class="x" data-act="del" ${attrs} aria-label="Remove ${esc(c.title)}">×</button>` : '';
   const editable = removable && c.id.startsWith('c-') ? ' contenteditable="plaintext-only" spellcheck="true" data-edit title="Tap to edit"' : '';
   const body = `<strong${editable}>${esc(c.title)}</strong>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}`;
   if (c.color) {
-    return `<div class="card cap" ${attrs} style="--c:${c.color};--t:${contrast(c.color)}">`
-      + `<small>#${esc(c.number)} · ${esc(c.complexity)}</small>${body}${remove}</div>`;
+    return `<div class="card std cap" ${attrs} style="--cat:${c.color};--t:${contrast(c.color)}">`
+      + `<div class="cat"><i data-lucide="sparkles"></i>#${esc(c.number)} · ${esc(c.complexity)}</div>${body}`
+      + `<i class="mark" data-lucide="sparkles"></i>${remove}</div>`;
   }
   const cat = c.icon ? 'ethics' : ZONE_CATEGORY[c.z || z] || 'value', [label, symbol] = CATEGORIES[cat], icon = esc(c.icon || symbol);
   return `<div class="card std" data-cat="${cat}" ${attrs}><div class="cat"><i data-lucide="${icon}"></i>${label}</div>`
@@ -52,14 +54,23 @@ function renderZone(z) {
 function renderDeck() {
   const z = ui.active, writing = ZONES[z].dataset.kind === 'steps';
   const placed = new Set(Object.values(S.zones).flat().map(c => c && c.id));
-  const fits = c => ui.tab !== 'value' || (c.z === 9) === (z === 9);
+  if (ui.shown !== z) { $('#deckCards').scrollTo(0, 0); ui.query = $('#deckSearch').value = ''; }
+  ui.shown = z;
+  const query = (ui.query || '').trim().toLowerCase();
+  const inStep = c => ui.tab !== 'value' || (c.z === 9) === (z === 9);
+  const fits = c => inStep(c) && (!query || `${c.title} ${c.desc} ${c.s || ''}`.toLowerCase().includes(query));
   $('#deck').classList.toggle('writing', writing);
   $('#deckWrite button').dataset.z = z;
   $('#deckNum').textContent = z;
   $('#deckTitle').textContent = `Step ${z} · ${$('h3', ZONES[z]).textContent}`;
   $('#deckSub').textContent = $('header p', ZONES[z]).textContent;
-  $('#deckCards').innerHTML = DECKS[ui.tab].map((c, i) => fits(c) ? cardHTML(c, `data-act="place" data-i="${i}" role="button" tabindex="0"`
-    + ` data-target="${c.z || z}"${placed.has(c.id) ? ' data-placed' : ''} aria-label="Place ${esc(c.title)}"`, false, z) : '').join('');
+  const kind = z === 4 ? 'AI' : (CATEGORIES[ZONE_CATEGORY[z]] || ['your'])[0].toLowerCase();
+  $('#customIn').placeholder = `Write your own ${kind} card…`;
+  $('#deckSearch').placeholder = `Search ${kind} cards, e.g. ${SEARCH_HINT[ui.tab] || 'a word'}`;
+  const deckCard = (c, i) => cardHTML(c, `data-act="place" data-i="${i}" role="button" tabindex="0" data-target="${c.z || z}"`
+    + `${placed.has(c.id) ? ' data-placed' : ''} aria-label="Place ${esc(c.title)}"`, false, z);
+  const own = `<button type="button" class="own" data-act="own">+ Add your own ${kind} card</button>`;
+  $('#deckCards').innerHTML = own + DECKS[ui.tab].map((c, i) => fits(c) ? deckCard(c, i) : '').join('');
 }
 const filled = z => (S.zones[z] || []).some(it => typeof it === 'string' ? it.trim() : it);
 const PHASES = [['Before', [1, 2, 3]], ['How', [4, 5, 6]], ['After', [7, 8, 9]], ['Ethics', [10, 11]]];
@@ -183,6 +194,7 @@ function addSticky() {
 }
 
 const ACT = {
+  own: () => $('#customIn').focus(),
   place: el => place(DECKS[ui.tab][el.dataset.i], +el.dataset.target),
   del: el => { S.zones[el.dataset.z].splice(+el.dataset.i, 1); commit(); },
   addLine: el => { S.zones[el.dataset.z].push(''); commit(); $$('textarea', ZONES[el.dataset.z]).pop().focus(); },
