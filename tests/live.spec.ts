@@ -15,6 +15,9 @@ test('two devices edit one board in real time', async ({ browser }) => {
   await expect(host.locator('#liveBtn span')).toHaveText('Hosting TEST1');
   const guest = await join('Anders', devices['Pixel 7']);
   await expect(host.locator('#liveBtn span')).toHaveText('2 live · TEST1');
+  await expect(host.locator('#liveBtn .who')).toHaveText('M A');
+  await expect(guest.locator('#liveBtn .who')).toHaveText('M A');
+  await expect(guest.locator('#liveBtn')).toHaveAttribute('title', 'Mette, Anders');
   await expect.poll(() => state(guest, 'S.title')).toContain('HR Candidate');
   await host.locator('#deckCards .card').first().click();
   await expect.poll(() => state(guest, 'S.zones[4][0].id')).toBe('ai-1');

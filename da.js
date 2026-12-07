@@ -238,6 +238,8 @@ const DA = {
   'Nothing to redo': 'Intet at gentage',
   'Present': 'Præsenter',
   'Copy report': 'Kopiér rapport',
+  'Host': 'Vært',
+  'Teammate': 'Holdkammerat',
   'Tap to edit': 'Tryk for at redigere',
   'Drag to reorder': 'Træk for at ændre rækkefølgen',
   'See example cases': 'Se eksempler',

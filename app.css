@@ -169,6 +169,7 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
 
 #liveBtn.on { color: var(--ok); }
+#liveBtn .who { font-weight: 800; font-size: 11px; letter-spacing: .04em; color: var(--ink-2); } #liveBtn .who:empty { display: none; }
 #liveBtn.on::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px #22c55e33; }
 .cursor { position: absolute; z-index: 30; padding: 3px 8px; border-radius: 4px 10px 10px 10px; color: #fff; font-size: 12px; font-weight: 600;
   white-space: nowrap; pointer-events: none; transform: scale(var(--inv, 1)); transform-origin: 0 0; transition: left .08s linear, top .08s linear; }
