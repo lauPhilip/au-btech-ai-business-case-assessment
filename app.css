@@ -33,6 +33,12 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .bar #score { padding: 0 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #score.ok { background: #e7f6ec; color: var(--ok); }
 #score.warn { background: #fff1e0; color: var(--warn); }
+#world.far .card p, #world.far .zone header p, #world.far .x, #world.far .add { display: none; }
+#world.far .zone h3 { font-size: 26px; }
+#world.far .card strong { font-size: 20px; padding-right: 0; }
+#world.far .card small { font-size: 14px; }
+#world.far .step-row textarea { font-size: 19px; }
+#world.far .empty { font-size: 18px; }
 .step-row.long { box-shadow: 0 0 0 2px #f59e0b; }
 .step-row.long::after { content: "> 15 words"; align-self: center; padding: 2px 6px; border-radius: 4px; background: #fff1e0;
   color: var(--warn); font-size: 11px; font-weight: 700; white-space: nowrap; }
@@ -96,7 +102,7 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .card.eth { border: 2px solid var(--ink); }
 .card.eth svg { float: left; width: 22px; height: 22px; margin: 0 8px 4px 0; }
 .card.eth strong { text-transform: uppercase; font-size: 13px; }
-.card .x { position: absolute; top: 3px; right: 3px; min-width: 28px; min-height: 28px; font-size: 18px; line-height: 1; color: inherit; opacity: .65; }
+.card .x { position: absolute; top: 2px; right: 2px; min-width: 30px; min-height: 30px; font-size: 18px; line-height: 1; color: inherit; opacity: .65; }
 .card .x:hover { opacity: 1; background: rgba(0, 0, 0, .08); }
 .zone[data-z="2"] { --accent-z: #e11d48; } .zone[data-z="3"] { --accent-z: #0284c7; } .zone[data-z="6"] { --accent-z: #d97706; }
 .zone[data-z="8"] { --accent-z: #059669; } .zone[data-z="9"] { --accent-z: #7c3aed; }

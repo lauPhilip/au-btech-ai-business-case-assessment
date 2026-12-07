@@ -26,6 +26,10 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 
 There is no build. Serve the folder over http, because the cases are loaded with `fetch`: run `python3 -m http.server 8000` and open `http://localhost:8000`. Before opening a pull request, check the app at a desktop (1440×900), tablet (iPad) and phone (iPhone) viewport with no console errors, and run `bash .claude/hooks/line-limit.sh`. Third-party libraries come from jsDelivr with a pinned version (Lucide icons, html-to-image for exports and PeerJS for live rooms) and must never be referenced as `@latest`.
 
+## Product principle
+
+Students and teachers must find the canvas simple. Every task has one obvious way to do it. New capabilities are opt-in and stay out of sight until someone needs them, and nothing is added to the default screen without merging or removing something else. When a feature and simplicity conflict, simplicity wins, and the trade-off is logged in `FEATURE_MAP.md`.
+
 ## Design rules
 
 The tool should feel like Miro: a dotted, infinite canvas with floating white toolbars in fixed corners, where the 33A worksheet is a frame on the board. The table below records the UX laws and standards that the design follows. Use it when you review a change.
@@ -39,6 +43,7 @@ The tool should feel like Miro: a dotted, infinite canvas with floating white to
 | Doherty threshold (<400 ms) | All interactions are local and render instantly. Sync messages are sent after rendering, never before. |
 | Goal-gradient and Zeigarnik effects | The step navigator shows which of the 11 steps are filled and which are still open. |
 | Contrast (WCAG 1.4.3) | Text is at least 4.5:1. Card text colour is computed from the 33A card colour's luminance, so the light cards get dark text. |
+| Semantic zoom | Below 85 % zoom the board switches to an overview: titles and process lines are drawn larger, and descriptions and edit buttons are hidden, so text stays readable and nothing tiny can be mis-tapped. |
 | Readability | Card titles aim for 12 words or fewer and process lines for 15 or fewer. The insights panel scores the board with LIX (Björnsson) and the Flesch–Kincaid grade. |
 
 ## Commits and pull requests

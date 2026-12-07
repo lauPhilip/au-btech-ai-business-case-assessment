@@ -4,12 +4,17 @@ const vp = $('#viewport');
 const cam = { x: 0, y: 0, z: 1 };
 const pts = new Map();
 const live = { conns: [], me: uid(), t: 0 };
+const FAR = 0.85;
 let last = null, moved = 0, gestureScale = 1, drag = null;
 
 function applyCam() {
   const world = $('#world');
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`;
   world.style.setProperty('--inv', 1 / cam.z);
+  if (world.classList.contains('far') !== cam.z < FAR) {
+    world.classList.toggle('far', cam.z < FAR);
+    $$('.step-row textarea').forEach(fit);
+  }
   vp.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
   vp.style.backgroundSize = `${24 * cam.z}px ${24 * cam.z}px`;
   $('#zoomPct').textContent = `${Math.round(cam.z * 100)}%`;
@@ -36,13 +41,16 @@ function focusRect(r, maxZoom = 1) {
 }
 function fitBoard() {
   const frame = $('#frame');
-  focusRect({ x: 0, y: -30, w: frame.offsetWidth, h: frame.offsetHeight + 30 });
+  for (let pass = 0; pass < 2; pass++) focusRect({ x: 0, y: -30, w: frame.offsetWidth, h: frame.offsetHeight + 30 });
 }
 function focusZone(z) {
   const el = ZONES[z];
   focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2);
 }
-function home() { visibleArea().w > 700 ? fitBoard() : focusZone(ui.active); }
+function home() {
+  if (visibleArea().w > 700) fitBoard();
+  if (visibleArea().w <= 700 || cam.z < 0.6) focusZone(ui.active);
+}
 function pinch() {
   const [a, b] = [...pts.values()];
   return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
