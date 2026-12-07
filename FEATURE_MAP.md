@@ -23,6 +23,7 @@ This file is the single place to see what the canvas does, where each feature li
 | Keyboard shortcuts: N sticky, C cards, F focus, 0 fit, + and − zoom, ← and → steps, ? help | Done | `app.js` `KEYS` | 6 |
 | Live readability score in the board bar (LIX band, Flesch–Kincaid grade on hover), lines over 15 words marked, and the score included in the Markdown report | Done | `app.js` `readability`, `renderScore` | 7 |
 | Focus and caret survive re-renders, so edits by a teammate or an undo do not interrupt typing | Done | `app.js` `renderAll` | 7 |
+| Export the worksheet as a 2× PNG (3000 px wide) or a scalable SVG, without × and "+ Add line" controls or the selection outline | Done | `app.js` `exportImage` | 8 |
 | Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `app.js` camera section, `.zoom-bar` | 2 |
 
 ## Decision log
@@ -60,3 +61,6 @@ This file is the single place to see what the canvas does, where each feature li
 | 29 | Score only the text the team wrote (process lines and custom cards), not the official 33A deck text. | The score should coach the team's own writing. Deck text is fixed and would dilute the signal. | Score everything on the board. |
 | 30 | Use the standard five-band LIX scale (under 25 very easy, 25–34 easy, 35–44 medium, 45–54 hard, 55+ very hard), and warn at 55+ or when any line is over 15 words. | Concise English business phrases score in the high 40s because of long technical words. Warning there would teach teams to ignore the chip. | Warn from 40 (constant warnings in English). |
 | 31 | Mark long lines with an orange outline and a "> 15 words" label, not with a blocking validation. | Von Restorff effect: one salient outlier draws attention without stopping the team's flow. | Prevent saving (hostile in a workshop). |
+| 32 | Export images with html-to-image (pinned 1.11.11), loaded lazily on the first export. | The old 330-line hand-written SVG generator duplicated the whole layout and was the code path that crashed. Rendering the real DOM keeps exports identical to the screen. Lazy loading keeps the first paint fast. | Keep the custom SVG generator (does not fit the line budget, and drifts from the UI); html2canvas (no SVG output). |
+| 33 | Export only the 33A frame, not stickies or toolbars. | The exported image goes into reports and slides, where the worksheet is the deliverable. Stickies are working material. | Export the whole viewport (includes chrome and clutter). |
+| 34 | Hide editing affordances during export with a filter and an `exporting` body class, not by re-rendering. | It is instant, cannot lose state, and avoids the CSS transition that still showed the outline in the first attempt. | Re-render without selection (slower, and the transition still shows). |

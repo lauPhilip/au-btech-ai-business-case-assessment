@@ -202,6 +202,17 @@ async function loadCase(name) {
 }
 const slug = () => S.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'board';
 function download(href, name) { Object.assign(document.createElement('a'), { href, download: name }).click(); setTimeout(() => URL.revokeObjectURL(href), 2000); }
+const lib = (name, src) => window[name] ? Promise.resolve() : new Promise((ok, no) =>
+  document.head.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: no })));
+async function exportImage(type) {
+  toast('Preparing image…'); document.body.classList.add('exporting');
+  try {
+    await lib('htmlToImage', 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js');
+    const opts = { pixelRatio: 2, backgroundColor: '#fff', filter: n => !(n.matches && n.matches('.x, .add')) };
+    download(await htmlToImage[type === 'svg' ? 'toSvg' : 'toPng']($('#frame'), opts), `${slug()}.${type}`);
+  } catch { toast('Image export failed. Check your connection and try again.', 1); }
+  document.body.classList.remove('exporting');
+}
 function markdown() {
   const line = (it, i) => typeof it === 'string' ? `${i + 1}. ${it}` : `- **${it.title}**${it.desc ? ` — ${it.desc}` : ''}`, r = readability();
   return `# ${S.title}\n\n${r ? `_Readability: LIX ${r.lix}, Flesch–Kincaid grade ${r.grade}_\n\n` : ''}` + STEPS.map(z => `## Step ${z}. `
@@ -216,6 +227,7 @@ const ACT = {
   md: () => navigator.clipboard.writeText(markdown()).then(() => toast('Report copied as Markdown'), () => toast('Clipboard blocked by the browser', 1)),
   save: () => { download(URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })), `${slug()}.aicanvas.json`); toast('Board saved'); },
   open: () => $('#fileIn').click(),
+  image: el => exportImage(el.dataset.type),
   zoom: el => zoomAt(+el.dataset.f),
   fit: fitBoard,
   undo: el => undo(+el.dataset.d),
