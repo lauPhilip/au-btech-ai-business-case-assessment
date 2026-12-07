@@ -125,3 +125,16 @@ test('process lines can be reordered by dragging their number or with Alt + arro
   expect(await lines()).toEqual([before[0], before[2], before[1]]);
   await expect(page.locator('[data-z="1"] textarea').nth(1)).toBeFocused();
 });
+
+test('on phones the deck steps aside while typing on the board, but not in the custom-card form', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout only');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.click('#steps [data-z="1"]');
+  await expect(page.locator('#deck')).toBeVisible();
+  await page.locator('[data-z="1"] textarea').first().focus();
+  await expect(page.locator('#deck')).toBeHidden();
+  await page.locator('[data-z="1"] textarea').first().blur();
+  await expect(page.locator('#deck')).toBeVisible();
+  await page.locator('#customIn').focus();
+  await expect(page.locator('#deck')).toBeVisible();
+});

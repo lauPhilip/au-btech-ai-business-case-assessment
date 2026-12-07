@@ -238,5 +238,7 @@ dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right
     overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scroll-snap-type: x mandatory; }
   #deckCards .card { scroll-snap-align: start; overflow: hidden; }
   #deckStep p, #custom small { display: none; }
+  body:has(#world textarea:focus, #world [data-edit]:focus) #deck { display: none; }
+  body:has(#world textarea:focus, #world [data-edit]:focus) :is(.stepper, .zoom-bar) { bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
