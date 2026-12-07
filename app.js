@@ -7,7 +7,7 @@ const KEY = 'au_btech_canvas_v3', DECKS = JSON.parse($('#decks').textContent);
 const ZONES = Object.fromEntries($$('.zone').map(el => [el.dataset.z, el])), STEPS = Object.keys(ZONES).map(Number).sort((a, b) => a - b);
 const blank = () => ({ title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [] });
 const ui = { active: 4, tab: 'capability' }, cam = { x: 0, y: 0, z: 1 }, pts = new Map(), vp = $('#viewport');
-let last = null, moved = 0, gs = 1;
+let last = null, moved = 0, gs = 1, drag = null;
 let S = normalise(read());
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
@@ -95,7 +95,7 @@ function pinch() {
   return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
 }
 vp.addEventListener('pointerdown', e => {
-  if (e.button > 0 || e.target.closest('button, textarea, input, [data-drag]')) return;
+  if (e.button > 0 || e.target.closest('button, textarea, input, .card')) return;
   if (!pts.size) moved = 0;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = pinch(); vp.classList.add('panning');
 });
@@ -126,8 +126,44 @@ function place(card, z) {
   else if (max === 1) S.zones[z] = [clone(card)];
   else if (list.length >= max) return toast(`Step ${z} takes at most ${max} cards. Remove one first.`, 1);
   else list.push(clone(card));
-  ui.active = z; commit();
+  ui.active = z; commit(); return true;
 }
+function dropTarget(x, y) {
+  const el = document.elementFromPoint(x, y);
+  return { zone: el && el.closest('.zone'), deck: el && el.closest('#deck') };
+}
+function drop(src, { zone, deck }) {
+  const from = src.dataset.z, i = +src.dataset.i, card = from ? S.zones[from][i] : DECKS[ui.tab][i], z = zone && +zone.dataset.z;
+  if (!zone) return from && deck && (S.zones[from].splice(i, 1), commit(), toast('Card removed from the board'));
+  if (+from === z) return;
+  if (zone.dataset.kind !== 'steps' && card.color && z !== 4) return toast('AI capability cards belong in step 4', 1);
+  if (zone.dataset.kind !== 'steps' && card.icon && z !== 10) return toast('Ethics cards belong in step 10', 1);
+  if (from) S.zones[from].splice(i, 1);
+  if (!place(card, z) && from) { S.zones[from].splice(i, 0, card); commit(); }
+}
+document.addEventListener('pointerdown', e => {
+  const src = e.target.closest('.card'); moved = 0;
+  if (src && e.button < 1 && !e.target.closest('button')) drag = { src, id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.ghost) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    const r = drag.src.getBoundingClientRect(), k = drag.k = drag.src.closest('#world') ? cam.z : 1;
+    drag.ghost = Object.assign(drag.src.cloneNode(true), { className: `${drag.src.className} ghost` });
+    drag.ghost.style.width = `${drag.src.offsetWidth}px`; drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
+    document.body.append(drag.ghost); moved = 99;
+  }
+  drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px,${e.clientY - drag.dy}px) scale(${drag.k}) rotate(2deg)`;
+  const t = dropTarget(e.clientX, e.clientY);
+  $$('.zone.over').forEach(z => z !== t.zone && z.classList.remove('over')); t.zone && t.zone.classList.add('over');
+});
+['pointerup', 'pointercancel'].forEach(type => addEventListener(type, e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null; $$('.zone.over').forEach(z => z.classList.remove('over'));
+  if (d.ghost) { d.ghost.remove(); if (type === 'pointerup') drop(d.src, dropTarget(e.clientX, e.clientY)); }
+}));
+
 function replace(next, label) { S = normalise(next); commit(); home(); toast(`Loaded “${label || S.title}”`); }
 async function loadCase(name) {
   if (name === 'blank') return replace(blank(), 'Blank board');

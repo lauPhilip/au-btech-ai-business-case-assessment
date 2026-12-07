@@ -16,6 +16,8 @@ This file is the single place to see what the canvas does, where each feature li
 | Miro chrome: board bar, creation bar, collaboration bar, zoom bar and a collapsible card deck | Done | `index.html` `.bar`, `app.css` | 3 |
 | Step navigator for steps 1–11 that marks filled steps, with previous/next and zoom to the step | Done | `app.js` `renderSteps` | 3 |
 | Phone layout: the deck becomes a horizontal bottom sheet and the camera opens on the active step | Done | `app.css` media query, `app.js` `home` | 3 |
+| Drag and drop with mouse, pen or touch: deck to zone, zone to zone, and zone back to the deck to remove | Done | `app.js` `drop` and drag handlers | 4 |
+| Placement rules: AI capability cards only in step 4, ethics cards only in step 10, other cards anywhere; process zones accept any card as a text line | Done | `app.js` `drop` | 4 |
 | Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `app.js` camera section, `.zoom-bar` | 2 |
 
 ## Decision log
@@ -38,3 +40,7 @@ This file is the single place to see what the canvas does, where each feature li
 | 14 | Add a step navigator that shows filled steps in yellow and counts progress ("6 of 11 steps"). | Goal-gradient and Zeigarnik effects: visible progress pulls teams through the open steps. It also gives phones one-tap navigation between zones. | A minimap (shows location but not progress, and costs more lines). |
 | 15 | On phones, open on the active step instead of fitting the whole board. | A 1,500-px frame fitted to a 390-px screen gives unreadable text at about 17 % zoom. | Reflowing the frame into one column (would break the spatial before, how, after model of the worksheet). |
 | 16 | Make the deck a horizontal, snap-scrolling bottom sheet on phones with `touch-action: pan-x`. | Vertical swipes on a card are free to become drags towards the board in commit 4, and horizontal swipes browse the deck. | A vertical list (scrolling and dragging would fight over the same gesture). |
+| 17 | Build drag and drop on Pointer Events with a floating ghost, not the HTML5 drag-and-drop API. | HTML5 `dragstart` does not fire on iOS or Android touch, and the old app could not place cards by drag on tablets. A single pointer path covers mouse, pen and touch. | A touch polyfill (an extra dependency for a partial fix). |
+| 18 | Start a drag only after 6 px of movement, and otherwise treat the gesture as a tap that places the card in the selected zone. | Fitts's law: tap-to-place needs no precise travel on small screens. The threshold stops jittery taps from becoming drags. | Long-press to drag (slow, and hard to discover). |
+| 19 | Remove a placed card by dragging it back onto the deck, in addition to its × button. | It mirrors the physical 33A deck (put the card back) and gives a large drop target. | × only (a small target on touch screens). |
+| 20 | Validate a move before taking the card out of its source zone, and restore it if the target rejects it. | No card is lost when a zone is full (friction max 3) or of the wrong type. | Move first, then report the error (loses data). |
