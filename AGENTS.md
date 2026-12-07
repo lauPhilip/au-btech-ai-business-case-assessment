@@ -83,4 +83,4 @@ Every commit subject starts with a tag in parentheses, a colon and a space, foll
 | `(test)` | Tests only |
 | `(chore)` | Tooling, CI and configuration |
 
- Every commit made on Philip Lau's behalf ends with the trailer `Co-authored-by: Philip Lau <philip15@live.dk>`. Record every product or technical decision in `FEATURE_MAP.md` in the same commit that implements it.
+Every commit made on Philip Lau's behalf ends with the trailer `Co-authored-by: Philip Lau <philip15@live.dk>`. Record every product or technical decision in `FEATURE_MAP.md` in the same commit that implements it.

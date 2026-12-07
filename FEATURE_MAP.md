@@ -47,6 +47,7 @@ This file is the single place to see what the canvas does, where each feature li
 | Facilitate panel: a 3/5/10/15-minute step timer shown to the whole live room, present mode (tools hidden, ← → through steps 1–11, Esc to stop) and dot-voting on sticky notes | Done | `facilitate.js`, `canvas.html` `#facDlg` | 23 |
 | Danish interface: chosen automatically for Danish browsers or with the "På dansk / In English" switch on the landing page and in Help; covers both pages, messages, Case check tips and the Markdown report | Done | `da.js`, `i18n.js` | 24 |
 | Offline classroom mode: after one visit, both pages, every case and the pinned libraries load without a connection (live rooms still need one) | Done | `sw.js` | 25 |
+| README for GitHub visitors: what the tool is, who it serves, how to run, deploy, self-host a broker and test it, and how the repository's rules work | Done | `README.md` | 26 |
 | Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `canvas.js` camera section, `.zoom-bar` | 2 |
 
 ## Decision log
