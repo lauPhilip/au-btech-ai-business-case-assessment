@@ -19,6 +19,8 @@ This file is the single place to see what the canvas does, where each feature li
 | Drag and drop with mouse, pen or touch: deck to zone, zone to zone, and zone back to the deck to remove | Done | `app.js` `drop` and drag handlers | 4 |
 | Placement rules: AI capability cards only in step 4, ethics cards only in step 10, other cards anywhere; process zones accept any card as a text line | Done | `app.js` `drop` | 4 |
 | Sticky notes on the canvas: add, type, recolour by rotation, move by the grip, delete, and drop into a zone to turn into a card or process line | Done | `app.js` `renderStickies`, `dropSticky` | 5 |
+| Undo and redo (100 steps) from the creation bar, Ctrl/⌘+Z and Ctrl/⌘+Shift+Z or Ctrl+Y | Done | `app.js` `record`, `undo` | 6 |
+| Keyboard shortcuts: N sticky, C cards, F focus, 0 fit, + and − zoom, ← and → steps, ? help | Done | `app.js` `KEYS` | 6 |
 | Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `app.js` camera section, `.zoom-bar` | 2 |
 
 ## Decision log
@@ -48,3 +50,7 @@ This file is the single place to see what the canvas does, where each feature li
 | 21 | Make sticky notes free-floating on the board (outside the 33A structure) and let teams promote them by dropping them into a zone. | This mirrors how 33A sprints use real sticky notes: brainstorm first, then commit ideas to the worksheet. It is the core Miro gesture. | Stickies only inside zones (no room to brainstorm); a separate brainstorm panel (adds chrome). |
 | 22 | Move stickies by a 28-px grip strip, not by dragging the whole note. | The text area fills the note, so tapping it must edit rather than drag. The grip is a clear, Fitts-friendly handle that also works on touch screens. | Double-click or tap to edit, as in Miro (hard to discover on touch). |
 | 23 | Refuse stickies in steps 4 and 10. | Those steps must use the official 33A AI capability and ethics cards. A custom card with a clear label is still available from the deck. | Allow anything (weakens the method). |
+| 24 | Implement undo as whole-board JSON snapshots, keeping 100. | A board is a few kilobytes, so snapshots are cheap and impossible to get wrong, unlike per-operation inverse commands. The same snapshot string later tells sync what changed. | A command pattern (more code, and every new action needs an inverse). |
+| 25 | Batch typing into one undo step after 600 ms of rest, while still saving every keystroke to the browser. | Undo then removes a whole edit instead of single letters, and nothing is lost if the tab closes. | A snapshot per keystroke (floods the history); no typing undo (surprising). |
+| 26 | Use single-key shortcuts without modifiers, and ignore them while a field has focus. | This follows Miro's conventions (N for a sticky note) and does not collide with typing. Every shortcut also has a visible button, so touch users lose nothing. | Modifier-only shortcuts (clash with browser shortcuts). |
+| 27 | Hide the keyboard-help button on phones and touch screens. | It is useless without a keyboard, and it frees space for the step navigator (Hick's law). | Always show it. |

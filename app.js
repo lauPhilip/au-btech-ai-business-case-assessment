@@ -7,8 +7,9 @@ const COLORS = ['#fff9b1', '#d5f692', '#c9dffb', '#fdd0e3', '#ffd8b0'], KEY = 'a
 const ZONES = Object.fromEntries($$('.zone').map(el => [el.dataset.z, el])), STEPS = Object.keys(ZONES).map(Number).sort((a, b) => a - b);
 const blank = () => ({ title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [] });
 const ui = { active: 4, tab: 'capability' }, cam = { x: 0, y: 0, z: 1 }, pts = new Map(), vp = $('#viewport');
-let last = null, moved = 0, gs = 1, drag = null;
-let S = normalise(read());
+const hist = { past: [], future: [] }, KEYS = { n: ['sticky'], c: ['deck'], f: ['focus'], 0: ['fit'], '?': ['help'],
+  '+': ['zoom', { f: 1.25 }], '=': ['zoom', { f: 1.25 }], '-': ['zoom', { f: .8 }], ArrowLeft: ['go', { d: -1 }], ArrowRight: ['go', { d: 1 }] };
+let last = null, moved = 0, gs = 1, drag = null, snap = '', S = normalise(read());
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 function normalise(d) {
@@ -16,7 +17,18 @@ function normalise(d) {
   return { title: d.title || d.projectTitle || b.title, zones: { ...b.zones, ...d.zones }, stickies: d.stickies || [] };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Browser storage is full or blocked', 1); } }
-function commit() { save(); renderAll(); }
+function record() {
+  const now = JSON.stringify(S);
+  if (snap && now !== snap) { hist.past.push(snap); hist.past.splice(0, hist.past.length - 100); hist.future = []; }
+  snap = now; save();
+}
+function commit() { record(); renderAll(); }
+function typed() { save(); clearTimeout(ui.typing); ui.typing = setTimeout(record, 600); }
+function undo(dir) {
+  const [from, to] = dir < 0 ? [hist.past, hist.future] : [hist.future, hist.past];
+  if (!from.length) return toast(`Nothing to ${dir < 0 ? 'undo' : 'redo'}`, 1);
+  to.push(snap); snap = from.pop(); S = JSON.parse(snap); save(); renderAll();
+}
 function toast(msg, warn) {
   const el = Object.assign(document.createElement('div'), { className: `toast${warn ? ' warn' : ''}`, textContent: msg });
   $('#toasts').append(el); setTimeout(() => el.remove(), 2800);
@@ -95,10 +107,7 @@ function focusRect(r, maxZ = 1) {
 const fitBoard = () => focusRect({ x: 0, y: -30, w: $('#frame').offsetWidth, h: $('#frame').offsetHeight + 30 });
 const home = () => innerWidth > 760 ? fitBoard() : focusZone(ui.active);
 const focusZone = z => { const el = ZONES[z]; focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2); };
-function pinch() {
-  const [a, b] = [...pts.values()];
-  return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
-}
+const pinch = ([a, b] = [...pts.values()]) => b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
 vp.addEventListener('pointerdown', e => {
   if (e.button > 0 || e.target.closest('button, textarea, input, .card, .sticky')) return;
   if (!pts.size) moved = 0;
@@ -133,10 +142,7 @@ function place(card, z) {
   else list.push(clone(card));
   ui.active = z; commit(); return true;
 }
-function dropTarget(x, y) {
-  const el = document.elementFromPoint(x, y);
-  return { zone: el && el.closest('.zone'), deck: el && el.closest('#deck') };
-}
+const dropTarget = (x, y, el = document.elementFromPoint(x, y)) => ({ zone: el && el.closest('.zone'), deck: el && el.closest('#deck') });
 function drop(src, { zone, deck }) {
   const from = src.dataset.z, i = +src.dataset.i, card = from ? S.zones[from][i] : DECKS[ui.tab][i], z = zone && +zone.dataset.z;
   if (!zone) return from && deck && (S.zones[from].splice(i, 1), commit(), toast('Card removed from the board'));
@@ -206,6 +212,8 @@ const ACT = {
   open: () => $('#fileIn').click(),
   zoom: el => zoomAt(+el.dataset.f),
   fit: fitBoard,
+  undo: el => undo(+el.dataset.d),
+  help: () => toast('Shortcuts: N sticky · C cards · F focus · 0 fit · + − zoom · ← → steps · ⌘/Ctrl+Z undo, ⇧ to redo'),
   step: el => { select(+el.dataset.z); focusZone(ui.active); },
   go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
   focus: () => focusZone(ui.active),
@@ -225,13 +233,16 @@ document.addEventListener('click', e => {
   if (z && !e.target.closest('textarea, .sticky')) select(+z.dataset.z);
 });
 document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); return e.target.click(); }
+  const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select'), k = KEYS[e.key];
+  if (mod && !typing && /^[zy]$/i.test(e.key)) { e.preventDefault(); return undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); }
+  if (k && !mod && !typing && !e.altKey) { e.preventDefault(); ACT[k[0]]({ dataset: k[1] || {} }); }
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); save(); }
-  if (t.matches('.sticky textarea')) { S.stickies.find(n => n.id === t.dataset.s).t = t.value; save(); }
-  if (t === $('#title')) { S.title = t.value; save(); }
+  if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); typed(); }
+  if (t.matches('.sticky textarea')) { S.stickies.find(n => n.id === t.dataset.s).t = t.value; typed(); }
+  if (t === $('#title')) { S.title = t.value; typed(); }
   if (t === $('#customIn')) {
     const n = t.value.trim().split(/\s+/).filter(Boolean).length, hint = $('#customHint');
     hint.textContent = n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`;
@@ -252,5 +263,6 @@ $('#fileIn').addEventListener('change', async e => {
   try { const d = JSON.parse(await f.text()); if (!d.zones) throw 0; replace(d); } catch { toast('That file is not a saved board', 1); }
 });
 
-renderAll(); home();
-if (!read()) loadCase('case_1_hr_cv_screening');
+const firstVisit = !read();
+record(); renderAll(); home();
+if (firstVisit) loadCase('case_1_hr_cv_screening');
