@@ -100,3 +100,11 @@ test('the team edits its own cards in place, but official cards stay locked', as
   expect((await board(page)).zones[3].map((c: any) => c.title)).not.toContain('');
   expect(await zoneIds(page, 3)).toHaveLength(2);
 });
+
+test('the fitted board never hides under the card deck', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'on phones the deck is a bottom sheet and the board opens on one step');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await page.click('[data-act=fit]');
+  const frame = await page.locator('#frame').boundingBox(), deck = await page.locator('#deck').boundingBox();
+  expect(frame!.x + frame!.width).toBeLessThanOrEqual(deck!.x);
+});

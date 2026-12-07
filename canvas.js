@@ -26,7 +26,7 @@ function zoomAt(factor, cx = innerWidth / 2, cy = innerHeight / 2) {
   applyCam();
 }
 function visibleArea() {
-  const closed = document.body.classList.contains('deck-closed') || !$('#deck').offsetParent;
+  const closed = document.body.classList.contains('deck-closed') || !$('#deck').getClientRects().length;
   const deck = closed ? { left: innerWidth, top: innerHeight } : $('#deck').getBoundingClientRect();
   const sheet = deck.top > innerHeight / 2, x = innerWidth > 760 ? 84 : 16, y = innerWidth > 760 ? 72 : 124;
   return { x, y, w: (sheet ? innerWidth : deck.left) - x - 16, h: (sheet ? deck.top : innerHeight) - y - 64 };
