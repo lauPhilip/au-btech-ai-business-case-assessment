@@ -28,3 +28,24 @@ test('two devices edit one board in real time', async ({ browser }) => {
   await host.keyboard.press('Control+z');
   await expect.poll(() => state(guest, 'S.zones[4][0].id')).toBe('ai-6');
 });
+
+test('a room password keeps strangers out', async ({ browser }) => {
+  const open = async (name: string, password: string) => {
+    const page = await (await browser.newContext()).newPage();
+    await page.addInitScript(() => localStorage.setItem('au_btech_canvas_v3_seen_help', '1'));
+    await page.goto('/canvas.html?broker=127.0.0.1:9000&room=LOCKED1');
+    await page.fill('#nameIn', name);
+    await page.fill('#passIn', password);
+    await page.click('#liveDlg .primary');
+    return page;
+  };
+  const host = await open('Teacher', 'tulip');
+  await expect(host.locator('#liveBtn span')).toHaveText('Hosting LOCKED1');
+  const stranger = await open('Stranger', 'wrong');
+  await expect(stranger.locator('.toast', { hasText: 'Wrong room password' })).toBeVisible();
+  await host.waitForTimeout(800);
+  await expect(host.locator('#liveBtn span')).toHaveText('Hosting LOCKED1');
+  const student = await open('Student', 'tulip');
+  await expect(host.locator('#liveBtn span')).toHaveText('2 live · LOCKED1');
+  await expect(student.locator('#liveBtn span')).toHaveText('Live · LOCKED1');
+});

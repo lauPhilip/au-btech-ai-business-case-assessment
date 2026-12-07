@@ -14,6 +14,7 @@
 <script src="app.js" defer></script>
 <script src="coach.js" defer></script>
 <script src="canvas.js" defer></script>
+<script src="live.js" defer></script>
 </head>
 <body>
 <header class="bar board-bar">
@@ -166,8 +167,10 @@
   <form method="dialog">
     <h2 id="liveH">Work live with your team</h2>
     <p>Everyone who opens the same room edits this board together in real time, on any device. The board travels directly between your browsers. The first person in a room shares their board. If you join a room that already has a board, yours is kept as “My previous board” in Cases.</p>
-    <label>Room code <input id="roomIn" required pattern="[A-Za-z0-9]{3,16}" autocomplete="off" autocapitalize="characters"></label>
+    <label>Room code <input id="roomIn" required pattern="[A-Za-z0-9]{4,16}" autocomplete="off" autocapitalize="characters"></label>
     <label>Your name <input id="nameIn" required maxlength="24" autocomplete="nickname"></label>
+    <label>Room password <small>(optional; everyone in the room types the same one)</small><input id="passIn" type="password" maxlength="40" autocomplete="off"></label>
+    <p class="fine">Your browsers connect directly and encrypted. A free PeerJS server only introduces them and sees your IP address, as a video call would.</p>
     <div class="row">
       <button type="button" class="link" data-act="copyLink"><i data-lucide="link"></i> Copy invite link</button>
       <button value="cancel" formnovalidate>Cancel</button>

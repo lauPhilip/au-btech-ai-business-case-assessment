@@ -157,7 +157,7 @@ const ACT = {
   open: () => $('#fileIn').click(),
   share: () => $('#shareDlg').showModal(),
   image: el => exportImage(el.dataset.type),
-  live: () => { $('#roomIn').value ||= live.room || uid().slice(0, 5).toUpperCase(); $('#liveDlg').showModal(); },
+  live: () => { $('#roomIn').value ||= live.room || (uid() + uid()).slice(0, 8).toUpperCase(); $('#liveDlg').showModal(); },
   copyLink: () => navigator.clipboard.writeText(invite()).then(() => toast('Invite link copied'), () => toast(invite())),
   zoom: el => zoomAt(+el.dataset.f),
   fit: () => fitBoard(),
@@ -233,7 +233,7 @@ $('#fileIn').addEventListener('change', async e => {
 $('#liveDlg').addEventListener('close', () => {
   if ($('#liveDlg').returnValue !== 'join') return;
   history.replaceState(null, '', invite());
-  goLive($('#roomIn').value.toUpperCase(), $('#nameIn').value.trim());
+  goLive($('#roomIn').value.toUpperCase(), $('#nameIn').value.trim(), $('#passIn').value);
 });
 
 addEventListener('DOMContentLoaded', () => {
