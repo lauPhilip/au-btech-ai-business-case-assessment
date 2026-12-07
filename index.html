@@ -1,194 +1,95 @@
 <!DOCTYPE html>
-<!-- AU BTECH AI Business Case Canvas: markup, the 33A worksheet frame and the card deck data. Max 300 lines, comments only here (see AGENTS.md). -->
+<!-- AU BTECH AI Business Case Canvas, landing page: what the tool is, how the 33A method works, and the ways in (continue, start, example, join a room). One screen on desktop, like TraceableAI's layout, with the canvas's own identity. Styles in landing.css; the tool itself is canvas.html (see AGENTS.md). -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f5f7">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="Team-based AI business case assessment on the 33A AI Design Sprint canvas.">
+<meta name="description" content="Build an AI business case in eleven clear steps with the 33A AI Design Sprint and AI Cards. Free, no account, on any device.">
 <title>AI Business Case Canvas · AU BTECH</title>
-<link rel="stylesheet" href="app.css">
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
-<script src="state.js" defer></script>
-<script src="app.js" defer></script>
-<script src="canvas.js" defer></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="landing.css">
+<script>
+  if (/[?&]room=/.test(location.search)) location.replace(`canvas.html${location.search}`);
+</script>
 </head>
 <body>
-<header class="bar board-bar">
-  <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f5a80"/><rect x="6" y="7" width="5.5" height="13" rx="1.5" fill="#fff" fill-opacity=".45"/><rect x="13.25" y="7" width="5.5" height="13" rx="1.5" fill="#fff"/><rect x="20.5" y="7" width="5.5" height="13" rx="1.5" fill="#fff" fill-opacity=".45"/><rect x="6" y="22" width="20" height="3.5" rx="1.5" fill="#8fc3e8"/><rect x="21" y="17" width="7" height="7" rx="1.75" fill="#ffe500" stroke="#1f5a80" stroke-width="1.5"/></svg><b>AU BTECH</b></span>
-  <input id="title" class="title" aria-label="Board name" maxlength="80" spellcheck="true">
-  <button id="score" data-act="score" aria-live="polite">LIX –</button>
-  <select id="caseSelect" aria-label="Load a case">
-    <option value="">Cases…</option>
-    <option value="case_1_hr_cv_screening">1 · HR CV screening</option>
-    <option value="case_2_healthcare_triage">2 · Healthcare triage</option>
-    <option value="case_3_supply_chain_fraud">3 · Supply chain fraud</option>
-    <option value="case_4_returns_chatbot">4 · Returns chatbot</option>
-    <option value="case_5_smart_factory">5 · Smart factory</option>
-    <option value="case_6_insurance_claims">6 · Insurance claims</option>
-    <option value="case_7_diary_supply_chain">7 · Dairy demand forecast</option>
-    <option value="case_8_spare_parts_rag">8 · Spare parts RAG assistant</option>
-    <option value="case_9_antipattern_ai_magic">✗ Anti-pattern: “AI magic”</option>
-    <option value="blank">Blank board</option>
-    <option value="backup">↩ My board before joining a room</option>
-  </select>
+<header class="site">
+  <a class="brand" href="./">
+    <img src="favicon.svg" alt="" width="34" height="34">
+    <span>AI Business Case Canvas</span>
+  </a>
+  <a class="header-link" href="canvas.html">Open the canvas</a>
 </header>
 
-<div class="bar collab-bar">
-  <button id="liveBtn" data-act="live" title="Work on this board together in real time"><i data-lucide="users"></i><span>Live</span></button>
-  <button data-act="md" title="Copy the 11-step report as Markdown"><i data-lucide="clipboard-copy"></i><span>Report</span></button>
-  <button data-act="image" data-type="png" title="Download the worksheet as a 2× PNG image"><i data-lucide="image"></i><span>PNG</span></button>
-  <button data-act="image" data-type="svg" title="Download the worksheet as a scalable SVG"><i data-lucide="file-code-2"></i><span>SVG</span></button>
-  <button data-act="save" title="Save board as .json"><i data-lucide="hard-drive-download"></i><span>Save</span></button>
-  <button data-act="open" title="Open a saved .json board"><i data-lucide="folder-open"></i><span>Open</span></button>
-  <input id="fileIn" type="file" accept=".json,application/json" hidden>
-</div>
-
-<nav class="bar creation-bar" aria-label="Tools">
-  <button data-act="deck" id="deckBtn" aria-pressed="true" title="Show or hide the card deck (C)"><i data-lucide="layers"></i><span>Cards</span></button>
-  <button data-act="sticky" title="Add a sticky note (N)"><i data-lucide="sticky-note"></i><span>Sticky</span></button>
-  <button data-act="undo" data-d="-1" title="Undo (Ctrl/⌘+Z)"><i data-lucide="undo-2"></i><span>Undo</span></button>
-  <button data-act="undo" data-d="1" title="Redo (Ctrl/⌘+Shift+Z)"><i data-lucide="redo-2"></i><span>Redo</span></button>
-  <button data-act="focus" title="Zoom to the selected step (F)"><i data-lucide="scan"></i><span>Focus</span></button>
-  <button data-act="help" title="Keyboard shortcuts (?)"><i data-lucide="keyboard"></i><span>Keys</span></button>
-</nav>
-
-<main id="viewport" aria-label="Board canvas">
-  <div id="world">
-    <div id="frame" aria-label="33A AI business case worksheet">
-      <div class="col-h">AS-IS<small>Before</small></div>
-      <div class="col-h">The transformation<small>How</small></div>
-      <div class="col-h">The vision<small>After</small></div>
-
-      <section class="zone r1" data-z="3" data-deck="role"><header><h3>Role cards</h3><p>Who is or could be involved here</p><b class="step">3</b></header><div class="items"></div></section>
-      <section class="zone r1" data-z="6" data-deck="resource"><header><h3>Resource cards</h3><p>Data and tools available here</p><b class="step">6</b></header><div class="items"></div></section>
-      <section class="zone r1" data-z="8" data-deck="value"><header><h3>Value cards</h3><p>The gains in time and quality</p><b class="step">8</b></header><div class="items"></div></section>
-
-      <section class="zone r2" data-z="2" data-deck="friction" data-max="3"><header><h3>Friction cards</h3><p>Place 1–3 cards showing the pain points</p><b class="step">2</b></header><div class="items"></div></section>
-      <section class="zone r2 hero" data-z="4" data-deck="capability" data-max="1"><header><h3>AI capability card</h3><p>Place the ONE card that represents the AI solution</p><b class="step">4</b></header><div class="items"></div></section>
-      <section class="zone r2" data-z="9" data-deck="value"><header><h3>Output map</h3><p>Visualise the final result people will see</p><b class="step">9</b></header><div class="items"></div></section>
-
-      <section class="zone r3" data-z="1" data-deck="friction" data-kind="steps"><header><h3>Current manual process</h3><p>List the manual steps before AI</p><b class="step">1</b></header><div class="items"></div></section>
-      <section class="zone r3" data-z="5" data-deck="capability" data-kind="steps"><header><h3>The AI intervention</h3><p>How AI handles the data, then the human–AI handoff</p><b class="step">5</b></header><div class="items"></div></section>
-      <section class="zone r3" data-z="7" data-deck="value" data-kind="steps"><header><h3>The optimised process</h3><p>List the new 1–3 steps after the transformation</p><b class="step">7</b></header><div class="items"></div></section>
-
-      <div class="ethics">
-        <div class="eth-h">Ethics cards</div><div class="eth-h">Ethical guardrails</div>
-        <section class="zone eth" data-z="10" data-deck="ethics"><header><h3>Ethics cards</h3><p>The global principles this case must respect</p><b class="step">10</b></header><div class="items"></div></section>
-        <section class="zone eth" data-z="11" data-deck="ethics" data-kind="steps"><header><h3>Ethical guardrails</h3><p>2–3 concrete rules, e.g. “A human verifies all generated text before sending”</p><b class="step">11</b></header><div class="items"></div></section>
+<main>
+  <section class="hero">
+    <div class="pitch">
+      <p class="eyebrow">Made at Aarhus University · 33A AI Design Sprint</p>
+      <h1>Build an AI business case in eleven clear steps</h1>
+      <p class="lead">Map today's process, pick the AI that fits, and show the gain and the guardrails. Together, on any device.</p>
+      <div class="actions">
+        <a id="primary" class="btn primary" href="canvas.html?case=blank">Start a canvas
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10.3 4.3a1 1 0 011.4 0l5 5a1 1 0 010 1.4l-5 5a1 1 0 01-1.4-1.4l3.3-3.3H4a1 1 0 110-2h9.6l-3.3-3.3a1 1 0 010-1.4z"/></svg>
+        </a>
+        <a id="secondary" class="btn" href="canvas.html?case=case_1_hr_cv_screening">Try an example</a>
       </div>
+      <p class="note"><a href="canvas.html?join">Join your team's room</a> · Free and open source · No account needed</p>
     </div>
-    <div id="stickies"></div>
-  </div>
+
+    <figure class="demo" aria-label="Example: a team fills the canvas step by step">
+      <div class="sheet" aria-hidden="true">
+        <div class="cols"><span>Before</span><span>How</span><span>After</span></div>
+        <div class="grid">
+          <div class="cell"><b class="badge s1">2</b><small>Friction</small><div class="chip fric c1">Reading 250 CVs takes 14 hours</div></div>
+          <div class="cell"><b class="badge s2">4</b><small>AI capability</small><div class="chip cap c2">#6 · AI reads</div></div>
+          <div class="cell"><b class="badge s3">8</b><small>Value</small><div class="chip val c3">70 % faster first screening</div></div>
+        </div>
+        <div class="eth"><b class="badge s4">11</b><small>Ethical guardrail</small><div class="chip guard c4">A recruiter approves every rejection</div></div>
+      </div>
+      <figcaption>
+        <p>A team builds the HR screening case: the pain, the AI, the gain and the guardrail.</p>
+        <button type="button" id="loopToggle" aria-pressed="false">Pause the example</button>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">How it works</h2>
+    <ol>
+      <li><b>Before</b><span>Write today's manual process, the pain points and who is involved. <em>Steps 1–3</em></span></li>
+      <li><b>How</b><span>Choose one of the 13 AI Cards, describe the human–AI handoff and the data it needs. <em>Steps 4–6</em></span></li>
+      <li><b>After</b><span>Show the new process, the gain and the output, then set ethical guardrails. <em>Steps 7–11</em></span></li>
+    </ol>
+    <p class="teachers">For teachers: nine ready cases, live team rooms by code, and exports to PNG, SVG and a Markdown report.</p>
+  </section>
 </main>
 
-<aside id="deck" aria-label="Card deck">
-  <div id="deckStep"><b class="step" id="deckNum">4</b><div><strong id="deckTitle"></strong><p id="deckSub"></p></div></div>
-  <div class="tabs" role="tablist" aria-label="Decks">
-    <button role="tab" data-act="tab" data-tab="capability" data-z="4">AI cards</button>
-    <button role="tab" data-act="tab" data-tab="ethics" data-z="10">Ethics</button>
-    <button role="tab" data-act="tab" data-tab="friction" data-z="2">Friction</button>
-    <button role="tab" data-act="tab" data-tab="role" data-z="3">Roles</button>
-    <button role="tab" data-act="tab" data-tab="resource" data-z="6">Resources</button>
-    <button role="tab" data-act="tab" data-tab="value" data-z="8">Value &amp; output</button>
-  </div>
-  <div id="deckCards" role="tabpanel"></div>
-  <form id="custom" autocomplete="off">
-    <input id="customIn" placeholder="Write your own card…" aria-label="Custom card text" aria-describedby="customHint">
-    <button class="primary">Add</button>
-    <small id="customHint">Aim for 12 words or fewer.</small>
-  </form>
-</aside>
+<footer class="site">
+  <span>AU BTECH · Department of Business Development and Technology, Aarhus University</span>
+  <span>Built on the 33A AI Design Sprint and AI Cards · <a href="https://github.com/lauPhilip/au-btech-ai-business-case-assessment">Source on GitHub</a></span>
+</footer>
 
-<nav class="bar stepper" aria-label="11 steps of the business case">
-  <button data-act="go" data-d="-1" aria-label="Previous step"><i data-lucide="chevron-left"></i></button>
-  <ol id="steps"></ol>
-  <span id="progress" aria-live="polite"></span>
-  <button data-act="go" data-d="1" aria-label="Next step"><i data-lucide="chevron-right"></i></button>
-</nav>
-
-<section class="bar zoom-bar" aria-label="Zoom">
-  <button data-act="zoom" data-f="0.8" aria-label="Zoom out" title="Zoom out (−)"><i data-lucide="minus"></i></button>
-  <button data-act="fit" id="zoomPct" title="Fit board to screen (0)">100%</button>
-  <button data-act="zoom" data-f="1.25" aria-label="Zoom in" title="Zoom in (+)"><i data-lucide="plus"></i></button>
-</section>
-
-<dialog id="liveDlg" aria-labelledby="liveH">
-  <form method="dialog">
-    <h2 id="liveH">Work live with your team</h2>
-    <p>Everyone who opens the same room edits this board together in real time, on any device. The board travels directly between your browsers. The first person in a room shares their board. If you join a room that already has a board, yours is kept, and you can get it back from Cases.</p>
-    <label>Room code <input id="roomIn" required pattern="[A-Za-z0-9]{3,16}" autocomplete="off" autocapitalize="characters"></label>
-    <label>Your name <input id="nameIn" required maxlength="24" autocomplete="nickname"></label>
-    <div class="row">
-      <button type="button" class="link" data-act="copyLink"><i data-lucide="link"></i> Copy invite link</button>
-      <button value="cancel" formnovalidate>Cancel</button>
-      <button class="primary" value="join">Join room</button>
-    </div>
-  </form>
-</dialog>
-
-<div id="toasts" role="status" aria-live="polite"></div>
-
-<script type="application/json" id="decks">{
-"capability": [
-{"id":"ai-1","number":1,"title":"AI finds and organizes information","color":"#d4a72c","complexity":"Rather simple","desc":"Clusters, tags, or retrieves relevant documents and records."},
-{"id":"ai-2","number":2,"title":"AI gains insights from big data and understands the past and present","color":"#d97538","complexity":"Rather simple","desc":"Detects patterns and anomalies across large historical datasets."},
-{"id":"ai-3","number":3,"title":"AI performs simple tasks","color":"#c9242b","complexity":"Simple","desc":"Automates repetitive rule-based and routine administrative steps."},
-{"id":"ai-4","number":4,"title":"AI makes decisions and recommendations","color":"#c82373","complexity":"Moderate","desc":"Ranks options, scores candidates, or suggests next-best actions."},
-{"id":"ai-5","number":5,"title":"AI sees","color":"#7a1e67","complexity":"Moderate","desc":"Recognizes objects, defects, faces, or visual layouts in images and video."},
-{"id":"ai-6","number":6,"title":"AI reads","color":"#643a82","complexity":"Moderate","desc":"Extracts meaning, entities, and sentiment from written text and PDFs."},
-{"id":"ai-7","number":7,"title":"AI chats and talks","color":"#524385","complexity":"Moderate","desc":"Holds natural conversational dialogue with users or customers."},
-{"id":"ai-8","number":8,"title":"AI hears and understands speech","color":"#565b99","complexity":"Moderate-high","desc":"Transcribes voice audio and detects spoken intent or tone."},
-{"id":"ai-9","number":9,"title":"AI senses the environment","color":"#2f6ea8","complexity":"Complex","desc":"Processes IoT telemetry, radar, temperature, or vibration streams."},
-{"id":"ai-10","number":10,"title":"AI creates","color":"#3e7d8c","complexity":"Complex","desc":"Generates new text drafts, code, summaries, or visual designs."},
-{"id":"ai-11","number":11,"title":"AI optimizes complex processes","color":"#48ada6","complexity":"Complex","desc":"Balances multi-variable schedules, routing, or supply chains."},
-{"id":"ai-12","number":12,"title":"AI forecasts","color":"#4dad69","complexity":"Rather complex","desc":"Predicts future demand, equipment failure, or market trends."},
-{"id":"ai-13","number":13,"title":"AI controls machines and robots","color":"#7ec242","complexity":"Rather complex","desc":"Steers autonomous vehicles, drones, or physical factory actuators."}],
-"ethics": [
-{"id":"eth-1","title":"Fairness","icon":"scale","desc":"All people are treated fairly without racial, gender, or other bias."},
-{"id":"eth-2","title":"Data & system security","icon":"database","desc":"Data is protected and systems operate in a secure, resilient way."},
-{"id":"eth-3","title":"Privacy","icon":"lock","desc":"People have the right to privacy and control over their personal data."},
-{"id":"eth-4","title":"Preserve human dominance","icon":"user-check","desc":"Humans stay more powerful and remain in control of the AI."},
-{"id":"eth-5","title":"Green","icon":"leaf","desc":"Having a neutral or positive effect on nature and energy use."},
-{"id":"eth-6","title":"Dignity","icon":"heart-handshake","desc":"People are always treated respectfully with human dignity."},
-{"id":"eth-7","title":"People's relationships","icon":"users","desc":"Enhancing, not distracting from, genuine human relationships."},
-{"id":"eth-8","title":"No misuse","icon":"triangle-alert","desc":"Prevent harmful use or extreme overuse outside intended purpose."},
-{"id":"eth-9","title":"Empowering underserved ones","icon":"hand-helping","desc":"Positive impact on people who might otherwise be left behind."},
-{"id":"eth-10","title":"Beneficial","icon":"sparkles","desc":"The common good is promoted for users and society."},
-{"id":"eth-11","title":"People's safety","icon":"shield-check","desc":"People are physically and mentally safe when using the system."},
-{"id":"eth-12","title":"Right incentives","icon":"award","desc":"No perverse incentives that trigger poor human or AI behaviour."},
-{"id":"eth-13","title":"Accountability","icon":"user-cog","desc":"Clear which person is responsible for every action and AI decision."},
-{"id":"eth-14","title":"Displacement strategy","icon":"refresh-cw","desc":"Employees whose tasks change receive training for better work."},
-{"id":"eth-15","title":"Human augmentation, human control","icon":"hand","desc":"Human-in-the-loop review to approve or override AI decisions."},
-{"id":"eth-16","title":"Check, governance","icon":"landmark","desc":"Regular auditing and a clear mechanism of redress if harmed."},
-{"id":"eth-17","title":"Explainability, transparency","icon":"search-check","desc":"Explains how AI makes a decision in plain human language."},
-{"id":"eth-18","title":"Identity","icon":"id-card","desc":"AI that communicates with humans clearly identifies itself as AI."}],
-"role": [
-{"id":"role-1","title":"HR recruiter","desc":"Screens incoming applications and schedules interviews."},
-{"id":"role-2","title":"Job applicant","desc":"Submits CV and cover letter hoping for fair evaluation."},
-{"id":"role-3","title":"Hiring manager","desc":"Reviews final shortlist and conducts in-person interviews."},
-{"id":"role-4","title":"Support engineer","desc":"Answers technical troubleshooting tickets for customers."},
-{"id":"role-5","title":"Data / IT owner","desc":"Maintains data access and security compliance."},
-{"id":"role-6","title":"Operations lead","desc":"Monitors team KPIs, quality, and process bottlenecks."}],
-"friction": [
-{"id":"fric-1","title":"Manual bottleneck","desc":"Skilled people spend hours on repetitive reading or typing."},
-{"id":"fric-2","title":"Inconsistent decisions","desc":"Tired reviewers apply different standards to the same case."},
-{"id":"fric-3","title":"Slow response","desc":"Customers or candidates wait days for a first answer."},
-{"id":"fric-4","title":"Hard-to-find knowledge","desc":"Answers are buried in long manuals and old tickets."},
-{"id":"fric-5","title":"High error and rework rate","desc":"Manual hand-offs cause wrong orders and repeated work."}],
-"resource": [
-{"id":"res-1","title":"Documents and PDFs","desc":"Manuals, CVs, contracts, or reports the AI can read."},
-{"id":"res-2","title":"Rules and rubrics","desc":"Structured criteria that define a good outcome."},
-{"id":"res-3","title":"Existing business system","desc":"ERP, CRM, or ATS data the workflow already uses."},
-{"id":"res-4","title":"Historical records","desc":"Past tickets, orders, or decisions with known results."},
-{"id":"res-5","title":"Sensor or log data","desc":"Machine telemetry, events, or usage logs."}],
-"value": [
-{"id":"val-1","title":"Faster throughput","desc":"Cuts handling time so people focus on judgement work."},
-{"id":"val-2","title":"Higher quality","desc":"Consistent criteria reduce errors and rework."},
-{"id":"val-3","title":"Better experience","desc":"Customers or candidates get timely, clear feedback."},
-{"id":"out-1","title":"Ranked dashboard","desc":"A table of top results with the evidence behind each.","z":9},
-{"id":"out-2","title":"Cited answer draft","desc":"A suggested answer with a link to its source page.","z":9}]
-}</script>
+<script>
+  try {
+    const board = JSON.parse(localStorage.getItem('au_btech_canvas_v3'));
+    const started = board && Object.values(board.zones || {}).some(items => items.some(item => item && (item.title || String(item).trim())));
+    if (started) {
+      const primary = document.getElementById('primary'), secondary = document.getElementById('secondary');
+      primary.firstChild.textContent = `Continue “${String(board.title || 'my board').slice(0, 40)}” `;
+      primary.href = 'canvas.html';
+      secondary.textContent = 'Start a new canvas';
+      secondary.href = 'canvas.html?case=blank';
+    }
+  } catch {}
+  const loop = document.querySelector('.demo'), toggle = document.getElementById('loopToggle');
+  const setPaused = paused => {
+    loop.classList.toggle('paused', paused);
+    toggle.setAttribute('aria-pressed', paused);
+    toggle.textContent = paused ? 'Play the example' : 'Pause the example';
+  };
+  setPaused(matchMedia('(prefers-reduced-motion: reduce)').matches);
+  toggle.addEventListener('click', () => setPaused(!loop.classList.contains('paused')));
+</script>
 </body>
 </html>

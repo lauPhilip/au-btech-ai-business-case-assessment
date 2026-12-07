@@ -16,8 +16,11 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 
 | File | Purpose |
 |---|---|
-| `index.html` | Markup, the 33A worksheet frame, the dialogs and the deck data as JSON |
-| `app.css` | All styles and design tokens |
+| `index.html` | The landing page: what the tool is, how the method works and the ways in (continue, start, example, join a room) |
+| `landing.css` | Landing page styles |
+| `canvas.html` | The canvas page: markup, the 33A worksheet frame, the dialogs and the deck data as JSON. Accepts `?case=<name>`, `?join` and `?room=<code>` |
+| `app.css` | Canvas page styles and design tokens |
+| `favicon.svg` | The mark, used as favicon and logo |
 | `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
 | `app.js` | The board interface: rendering, the readability chip, 33A placement rules, cases and files, actions, input handling and start-up |
 | `canvas.js` | The canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms |
@@ -25,7 +28,7 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 
 ## Running and testing
 
-There is no build. Serve the folder over http, because the cases are loaded with `fetch`: run `python3 -m http.server 8000` and open `http://localhost:8000`. Before opening a pull request, check the app at a desktop (1440×900), tablet (iPad) and phone (iPhone) viewport with no console errors, and run `bash .claude/hooks/line-limit.sh`. Third-party libraries come from jsDelivr with a pinned version (Lucide icons, html-to-image for exports and PeerJS for live rooms) and must never be referenced as `@latest`.
+There is no build. Serve the folder over http, because the cases are loaded with `fetch`: run `python3 -m http.server 8000` and open `http://localhost:8000` (the landing page) or `http://localhost:8000/canvas.html` (the canvas). Before opening a pull request, check the app at a desktop (1440×900), tablet (iPad) and phone (iPhone) viewport with no console errors, and run `bash .claude/hooks/line-limit.sh`. Third-party libraries come from jsDelivr with a pinned version (Lucide icons, html-to-image for exports and PeerJS for live rooms) and must never be referenced as `@latest`.
 
 ## Product principle
 

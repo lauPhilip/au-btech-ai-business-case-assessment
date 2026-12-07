@@ -1,4 +1,4 @@
-/* AU BTECH AI Business Case Canvas styles. Miro-like floating chrome, 33A worksheet frame, cards. Max 300 lines, comments only here (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, canvas page styles. Miro-like floating chrome, 33A worksheet frame, cards. Max 300 lines, comments only here (see AGENTS.md). */
 :root {
   --ink: #102a3c; --ink-2: #3a5163; --muted: #566b7b; --line: #dfe5ea; --bg: #f3f5f7; --panel: #fff;
   --accent: #1f5a80; --accent-2: #174564; --accent-soft: #e5eef5; --warn: #b45309; --ok: #15803d;

@@ -104,17 +104,22 @@ function place(card, z) {
   commit();
   return true;
 }
+function keepPrevious() {
+  if (STEPS.some(filled)) localStorage.setItem(BACKUP_KEY, JSON.stringify(S));
+}
 function replace(next, label) {
+  if (label !== 'previous') keepPrevious();
   S = normalise(next);
   commit();
   home();
-  toast(`Loaded “${label || S.title}”`);
+  toast(`Loaded “${label && label !== 'previous' ? label : S.title}”`);
 }
 async function loadCase(name) {
+  if (!/^[\w-]{1,60}$/.test(name)) return toast('That case does not exist', 1);
   if (name === 'blank') return replace(blank(), 'Blank board');
   if (name === 'backup') {
     const backup = localStorage.getItem(BACKUP_KEY);
-    return backup ? replace(JSON.parse(backup)) : toast('There is no board saved from before a room', 1);
+    return backup ? replace(JSON.parse(backup), 'previous') : toast('There is no previous board yet', 1);
   }
   try { replace(await (await fetch(`case_examples/${name}.json`)).json()); }
   catch { toast('Could not load the case. Serve the folder over http (see AGENTS.md).', 1); }
@@ -216,10 +221,12 @@ $('#liveDlg').addEventListener('close', () => {
 });
 
 addEventListener('DOMContentLoaded', () => {
-  const firstVisit = !read(), room = new URLSearchParams(location.search).get('room');
+  const params = new URLSearchParams(location.search), room = params.get('room'), firstVisit = !read();
   record();
   renderAll();
   home();
-  if (firstVisit && !room) loadCase('case_1_hr_cv_screening');
-  if (room) { $('#roomIn').value = room; $('#liveDlg').showModal(); }
+  if (params.has('case')) loadCase(params.get('case'));
+  else if (firstVisit && !room) loadCase('case_1_hr_cv_screening');
+  if (room || params.has('join')) { $('#roomIn').value = room || ''; ACT.live(); }
+  if (params.has('case') || params.has('join')) history.replaceState(null, '', location.pathname);
 });
