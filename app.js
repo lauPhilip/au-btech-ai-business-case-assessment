@@ -3,7 +3,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const uid = () => Math.random().toString(36).slice(2, 9), clone = o => JSON.parse(JSON.stringify(o));
-const KEY = 'au_btech_canvas_v3', DECKS = JSON.parse($('#decks').textContent);
+const COLORS = ['#fff9b1', '#d5f692', '#c9dffb', '#fdd0e3', '#ffd8b0'], KEY = 'au_btech_canvas_v3', DECKS = JSON.parse($('#decks').textContent);
 const ZONES = Object.fromEntries($$('.zone').map(el => [el.dataset.z, el])), STEPS = Object.keys(ZONES).map(Number).sort((a, b) => a - b);
 const blank = () => ({ title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [] });
 const ui = { active: 4, tab: 'capability' }, cam = { x: 0, y: 0, z: 1 }, pts = new Map(), vp = $('#viewport');
@@ -61,8 +61,13 @@ function renderSteps() {
   $('#progress').textContent = `${STEPS.filter(filled).length} of ${STEPS.length} steps`;
   $('#steps [aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
+function renderStickies() {
+  $('#stickies').innerHTML = S.stickies.map(n => `<div class="sticky" data-s="${n.id}" style="left:${n.x}px;top:${n.y}px;--s:${n.c}">`
+    + `<div class="grip" title="Drag to move, or drop into a zone"><button class="x" data-act="unstick" data-s="${n.id}" aria-label="Delete note">×</button></div>`
+    + `<textarea data-s="${n.id}" aria-label="Sticky note" placeholder="Type an idea…">${esc(n.t)}</textarea></div>`).join('');
+}
 function renderAll() {
-  STEPS.forEach(renderZone); renderDeck(); renderSteps();
+  STEPS.forEach(renderZone); renderDeck(); renderSteps(); renderStickies();
   if (document.activeElement !== $('#title')) $('#title').value = S.title;
   $$('.step-row textarea').forEach(fit); window.lucide && lucide.createIcons();
 }
@@ -95,7 +100,7 @@ function pinch() {
   return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
 }
 vp.addEventListener('pointerdown', e => {
-  if (e.button > 0 || e.target.closest('button, textarea, input, .card')) return;
+  if (e.button > 0 || e.target.closest('button, textarea, input, .card, .sticky')) return;
   if (!pts.size) moved = 0;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = pinch(); vp.classList.add('panning');
 });
@@ -141,27 +146,37 @@ function drop(src, { zone, deck }) {
   if (from) S.zones[from].splice(i, 1);
   if (!place(card, z) && from) { S.zones[from].splice(i, 0, card); commit(); }
 }
+function dropSticky(el, { zone }) {
+  const n = S.stickies.find(s => s.id === el.dataset.s), z = zone && +zone.dataset.z;
+  if (z === 4 || z === 10) { renderStickies(); return toast(`Step ${z} only takes cards from the deck`, 1); }
+  if (z) return place({ id: `c-${uid()}`, title: n.t.trim() || 'Untitled note', desc: '' }, z) && (ACT.unstick(el), toast(`Note added to step ${z}`));
+  n.x = parseFloat(el.style.left); n.y = parseFloat(el.style.top); commit();
+}
 document.addEventListener('pointerdown', e => {
-  const src = e.target.closest('.card'); moved = 0;
-  if (src && e.button < 1 && !e.target.closest('button')) drag = { src, id: e.pointerId, x: e.clientX, y: e.clientY };
+  const src = e.target.closest('.card, .grip'); moved = 0;
+  if (src && e.button < 1 && !e.target.closest('button')) drag = { src: src.closest('.card, .sticky'), id: e.pointerId, x: e.clientX, y: e.clientY };
 });
+function startDrag() {
+  const s = drag.src; drag.on = true; moved = 99; drag.sticky = !!s.dataset.s;
+  if (drag.sticky) { drag.ox = parseFloat(s.style.left); drag.oy = parseFloat(s.style.top); return s.classList.add('dragging'); }
+  drag.r = s.getBoundingClientRect(); drag.k = s.closest('#world') ? cam.z : 1;
+  drag.ghost = Object.assign(s.cloneNode(true), { className: `${s.className} ghost` });
+  drag.ghost.style.width = `${s.offsetWidth}px`; document.body.append(drag.ghost);
+}
 addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
-  if (!drag.ghost) {
-    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
-    const r = drag.src.getBoundingClientRect(), k = drag.k = drag.src.closest('#world') ? cam.z : 1;
-    drag.ghost = Object.assign(drag.src.cloneNode(true), { className: `${drag.src.className} ghost` });
-    drag.ghost.style.width = `${drag.src.offsetWidth}px`; drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
-    document.body.append(drag.ghost); moved = 99;
-  }
-  drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px,${e.clientY - drag.dy}px) scale(${drag.k}) rotate(2deg)`;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on) { if (Math.hypot(dx, dy) < 6) return; startDrag(); }
+  if (drag.sticky) Object.assign(drag.src.style, { left: `${drag.ox + dx / cam.z}px`, top: `${drag.oy + dy / cam.z}px` });
+  else drag.ghost.style.transform = `translate(${drag.r.left + dx}px,${drag.r.top + dy}px) scale(${drag.k}) rotate(2deg)`;
   const t = dropTarget(e.clientX, e.clientY);
   $$('.zone.over').forEach(z => z !== t.zone && z.classList.remove('over')); t.zone && t.zone.classList.add('over');
 });
 ['pointerup', 'pointercancel'].forEach(type => addEventListener(type, e => {
   if (!drag || e.pointerId !== drag.id) return;
-  const d = drag; drag = null; $$('.zone.over').forEach(z => z.classList.remove('over'));
-  if (d.ghost) { d.ghost.remove(); if (type === 'pointerup') drop(d.src, dropTarget(e.clientX, e.clientY)); }
+  const d = drag, t = dropTarget(e.clientX, e.clientY); drag = null; $$('.zone.over').forEach(z => z.classList.remove('over'));
+  if (d.sticky) { d.src.classList.remove('dragging'); dropSticky(d.src, type === 'pointerup' ? t : {}); }
+  else if (d.on) { d.ghost.remove(); if (type === 'pointerup') drop(d.src, t); }
 }));
 
 function replace(next, label) { S = normalise(next); commit(); home(); toast(`Loaded “${label || S.title}”`); }
@@ -194,13 +209,20 @@ const ACT = {
   step: el => { select(+el.dataset.z); focusZone(ui.active); },
   go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
   focus: () => focusZone(ui.active),
+  sticky: () => {
+    const a = visibleArea(), id = uid();
+    S.stickies.push({ id, t: '', c: COLORS[S.stickies.length % COLORS.length],
+      x: Math.round((a.x + a.w / 2 - cam.x) / cam.z - 100 + Math.random() * 40), y: Math.round((a.y + a.h / 2 - cam.y) / cam.z - 80) });
+    commit(); $(`textarea[data-s="${id}"]`).focus();
+  },
+  unstick: el => { S.stickies = S.stickies.filter(n => n.id !== el.dataset.s); commit(); },
   deck: () => { const closed = document.body.classList.toggle('deck-closed'); $('#deckBtn').setAttribute('aria-pressed', !closed); },
 };
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a) { e.stopPropagation(); return ACT[a.dataset.act](a); }
   const z = e.target.closest('.zone');
-  if (z && !e.target.closest('textarea')) select(+z.dataset.z);
+  if (z && !e.target.closest('textarea, .sticky')) select(+z.dataset.z);
 });
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
@@ -208,6 +230,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); save(); }
+  if (t.matches('.sticky textarea')) { S.stickies.find(n => n.id === t.dataset.s).t = t.value; save(); }
   if (t === $('#title')) { S.title = t.value; save(); }
   if (t === $('#customIn')) {
     const n = t.value.trim().split(/\s+/).filter(Boolean).length, hint = $('#customHint');
