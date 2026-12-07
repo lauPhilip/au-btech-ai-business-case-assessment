@@ -18,7 +18,8 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 |---|---|
 | `index.html` | Markup, the 33A worksheet frame, the dialogs and the deck data as JSON |
 | `app.css` | All styles and design tokens |
-| `app.js` | The board: state, history, readability, rendering, 33A placement rules, actions and start-up |
+| `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
+| `app.js` | The board interface: rendering, the readability chip, 33A placement rules, cases and files, actions, input handling and start-up |
 | `canvas.js` | The canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms |
 | `case_examples/*.json` | Teaching cases loaded by the case menu |
 
@@ -48,4 +49,17 @@ The tool should feel like Miro: a dotted, infinite canvas with floating white to
 
 ## Commits and pull requests
 
-Keep commits focused and write messages in the imperative mood. Every commit made on Philip Lau's behalf ends with the trailer `Co-authored-by: Philip Lau <philip15@live.dk>`. Record every product or technical decision in `FEATURE_MAP.md` in the same commit that implements it.
+Every commit subject starts with a tag in parentheses, a colon and a space, followed by an imperative summary, for example `(add): sticky notes that drop into zones`. CI checks the subjects of every commit in a pull request. Keep commits focused.
+
+| Tag | Use it for |
+|---|---|
+| `(add)` | A new feature, file or case |
+| `(fix)` | A bug fix |
+| `(update)` | A change to existing behaviour, content or design |
+| `(refactor)` | Restructuring with no change in behaviour, such as a file split |
+| `(remove)` | Deleting a feature, file or content |
+| `(docs)` | Documentation only, such as `AGENTS.md` or `FEATURE_MAP.md` |
+| `(test)` | Tests only |
+| `(chore)` | Tooling, CI and configuration |
+
+ Every commit made on Philip Lau's behalf ends with the trailer `Co-authored-by: Philip Lau <philip15@live.dk>`. Record every product or technical decision in `FEATURE_MAP.md` in the same commit that implements it.

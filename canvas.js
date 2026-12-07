@@ -1,4 +1,4 @@
-/* AU BTECH AI Business Case Canvas, canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms. Loaded after app.js, whose helpers and state it uses (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms. Loaded last; uses the helpers and state from state.js and app.js (see AGENTS.md). */
 'use strict';
 const vp = $('#viewport');
 const cam = { x: 0, y: 0, z: 1 };
@@ -236,7 +236,7 @@ function wire(conn) {
   });
   conn.on('data', message => {
     if (live.host) send(message, conn);
-    if (message.cur) cursor(message.cur); else apply(message);
+    if (message && message.cur) cursor(message.cur); else apply(message);
   });
   conn.on('close', () => {
     live.conns = live.conns.filter(c => c !== conn);
@@ -244,8 +244,11 @@ function wire(conn) {
     if (!live.host) setTimeout(() => goLive(live.room, live.name), 1500);
   });
 }
-function apply({ full, patch }) {
-  S = full ? normalise(full) : { ...S, ...patch, zones: { ...S.zones, ...patch.zones } };
+function apply(message) {
+  const { full, patch } = message || {};
+  if (!full && !(patch && typeof patch === 'object')) return;
+  const stickies = full || Array.isArray(patch.stickies) ? undefined : S.stickies;
+  S = normalise(full || { ...S, ...patch, zones: { ...S.zones, ...patch.zones }, ...(stickies && { stickies }) });
   snap = JSON.stringify(S);
   save();
   renderAll();
@@ -255,9 +258,10 @@ function status(text) {
   $('#liveBtn span').textContent = text || (live.host ? `${live.conns.length + 1} live · ${live.room}` : `Live · ${live.room}`);
 }
 function cursor({ id, n, x, y }) {
+  if (!matches(/^[a-z0-9]{1,12}$/, id) || !Number.isFinite(x) || !Number.isFinite(y)) return;
   const el = $(`.cursor[data-id="${id}"]`) || $('#world').appendChild(make('div', { className: 'cursor' }));
   el.dataset.id = id;
-  el.textContent = n;
+  el.textContent = text(n, 24) || 'Teammate';
   Object.assign(el.style, { left: `${x}px`, top: `${y}px`, background: `hsl(${parseInt(id, 36) % 360} 65% 40%)` });
   clearTimeout(el.timer);
   el.timer = setTimeout(() => el.remove(), 6000);
