@@ -257,4 +257,5 @@ addEventListener('DOMContentLoaded', () => {
   if (room || params.has('join')) { $('#roomIn').value = room || ''; ACT.live(); }
   else if (!localStorage.getItem(`${KEY}_seen_help`)) ACT.help();
   if (params.has('case') || params.has('join')) history.replaceState(null, '', location.pathname);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 });

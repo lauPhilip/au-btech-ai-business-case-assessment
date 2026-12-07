@@ -46,6 +46,7 @@ This file is the single place to see what the canvas does, where each feature li
 | Room security: 8-character generated codes, an optional room password checked by the host (SHA-256 of room and password) before any board data is sent, and a privacy note in the join dialog | Done | `live.js` `roomKey`, `wire` | 22 |
 | Facilitate panel: a 3/5/10/15-minute step timer shown to the whole live room, present mode (tools hidden, ← → through steps 1–11, Esc to stop) and dot-voting on sticky notes | Done | `facilitate.js`, `canvas.html` `#facDlg` | 23 |
 | Danish interface: chosen automatically for Danish browsers or with the "På dansk / In English" switch on the landing page and in Help; covers both pages, messages, Case check tips and the Markdown report | Done | `da.js`, `i18n.js` | 24 |
+| Offline classroom mode: after one visit, both pages, every case and the pinned libraries load without a connection (live rooms still need one) | Done | `sw.js` | 25 |
 | Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `canvas.js` camera section, `.zoom-bar` | 2 |
 
 ## Decision log
@@ -131,3 +132,4 @@ This file is the single place to see what the canvas does, where each feature li
 | 77 | Keep the 33A deck cards, case content and the teams' own text in their original language. | The AI Cards are the official English deck that teachers hand out on paper. Team text belongs to the team. Translation covers the interface and coaching only. | Translating the cards (diverges from the printed deck). |
 | 78 | Switch language by reloading the page. | The DOM is translated in place from English, so a reload is the simplest correct way back to English and costs about 100 ms on a static site. | Keeping originals to restore in place (more code for a once-per-user action). |
 | 79 | Say Brightspace, not Moodle, in the PNG option. | Aarhus University's learning platform is Brightspace. | — |
+| 80 | Use a service worker with stale-while-revalidate, precaching the app files atomically and the CDN libraries best-effort. | Lecture-hall Wi-Fi fails at the worst moment. The app is static, so caching it is safe. Updates still arrive one visit later without a version bump, and a blocked CDN cannot stop the app itself from installing offline. | Vendoring the libraries (third-party files would break the 300-line rule); network-first (slow on bad Wi-Fi, which is exactly when offline matters). |

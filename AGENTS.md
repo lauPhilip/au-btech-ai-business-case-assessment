@@ -29,12 +29,13 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `canvas.js` | The canvas surface: camera, pan and zoom gestures, drag and drop, and image export |
 | `facilitate.js` | Teacher tools: the step timer shared with the room, present mode and dot-voting on sticky notes |
 | `live.js` | Live rooms: peer-to-peer sync with PeerJS, the optional room password, patches, cursors and announcements |
+| `sw.js` | Offline support: precaches the app, cases and pinned libraries, and serves them stale-while-revalidate. Add new app files and cases to its lists |
 | `case_examples/*.json` | Teaching cases loaded by the case menu |
 | `tests/`, `playwright.config.ts`, `package.json` | Browser tests only. The app never depends on them. |
 
 ## Running and testing
 
-There is no build. Serve the folder over http, because the cases are loaded with `fetch`: run `python3 -m http.server 8000` and open `http://localhost:8000` (the landing page) or `http://localhost:8000/canvas.html` (the canvas). Before opening a pull request, run `npm install` once, then `npm test` (Playwright tests on desktop and phone sizes: landing flows, board interactions, validation, export, a two-device live room on a local broker, and an axe-core WCAG 2.2 AA scan), and `bash .claude/hooks/line-limit.sh`. CI runs both. Locally you can point the tests at an installed Chrome with `CHROME_PATH=/path/to/chrome npm test`. Every bug fix comes with a test that would have caught it. Third-party libraries come from jsDelivr with a pinned version (Lucide icons, html-to-image for exports and PeerJS for live rooms) and must never be referenced as `@latest`.
+There is no build. Serve the folder over http, because the cases are loaded with `fetch`: run `python3 -m http.server 8000` and open `http://localhost:8000` (the landing page) or `http://localhost:8000/canvas.html` (the canvas). Before opening a pull request, run `npm install` once, then `npm test` (Playwright tests on desktop and phone sizes: landing flows, board interactions, validation, export, a two-device live room on a local broker, and an axe-core WCAG 2.2 AA scan), and `bash .claude/hooks/line-limit.sh`. CI runs both. Locally you can point the tests at an installed Chrome with `CHROME_PATH=/path/to/chrome npm test`. Every bug fix comes with a test that would have caught it. The service worker serves cached files first, so during development use a hard reload or DevTools' "Bypass for network" to see your changes immediately. Third-party libraries come from jsDelivr with a pinned version (Lucide icons, html-to-image for exports and PeerJS for live rooms) and must never be referenced as `@latest`.
 
 ## Product principle
 

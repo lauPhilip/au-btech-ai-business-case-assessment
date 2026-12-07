@@ -93,6 +93,7 @@
   };
   setPaused(matchMedia('(prefers-reduced-motion: reduce)').matches);
   toggle.addEventListener('click', () => setPaused(!loop.classList.contains('paused')));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
