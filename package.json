@@ -1,0 +1,14 @@
+{
+  "name": "au-btech-ai-business-case-canvas",
+  "private": true,
+  "description": "Browser tests for the AI Business Case Canvas. The app itself has no build step and no dependencies.",
+  "scripts": {
+    "test": "playwright test",
+    "serve": "python3 -m http.server 8765"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "axe-core": "4.10.2",
+    "peer": "1.0.2"
+  }
+}

@@ -44,8 +44,11 @@ function renderCheck() {
   $('#checkList').innerHTML = tips.map(t => `<li><span>${esc(t.tip)}</span>`
     + `<button type="button" data-act="step" data-z="${t.z}" data-close>Step ${t.z}</button></li>`).join('')
     || '<li class="done"><span>Every step is filled in and no classic mistakes were found.</span></li>';
+  const long = r && r.long ? tf('{n} line(s) are over 15 words and marked in orange.', { n: r.long }) : t('No line is over 15 words.');
   $('#checkRead').textContent = r
-    ? `Readability: LIX ${r.lix} (${band}), Flesch–Kincaid grade ${r.grade}. ${r.long ? `${r.long} line(s) are over 15 words and marked in orange.` : 'No line is over 15 words.'} Aim for LIX under 45.`
-    : 'Readability: write some process lines to get a LIX score.';
-  $$('.step-row textarea').forEach(t => t.parentNode.classList.toggle('long', words(t.value).length > 15));
+    ? `${tf('Readability: LIX {lix} ({band}), Flesch–Kincaid grade {grade}.', { ...r, band: t(band) })} ${long} ${t('Aim for LIX under 45.')}`
+    : t('Readability: write some process lines to get a LIX score.');
+  $$('.step-row textarea').forEach(area => area.parentNode.classList.toggle('long', words(area.value).length > 15));
+  translatePage($('#checkDlg'));
+  translatePage($('.board-bar'));
 }

@@ -21,15 +21,21 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `canvas.html` | The canvas page: markup, the 33A worksheet frame, the dialogs and the deck data as JSON. Accepts `?case=<name>`, `?join` and `?room=<code>` |
 | `app.css` | Canvas page styles and design tokens |
 | `favicon.svg` | The mark, used as favicon and logo |
+| `da.js` | The Danish dictionary (data only): English interface text mapped to Danish |
+| `i18n.js` | Interface language: English or Danish, the in-place translation of text and attributes, and patterns for messages with numbers. New interface text must get a Danish entry in `da.js` |
 | `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
 | `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up |
 | `coach.js` | Coaching: the case health check rules and the Case check chip and panel, including the readability score |
-| `canvas.js` | The canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms |
+| `canvas.js` | The canvas surface: camera, pan and zoom gestures, drag and drop, and image export |
+| `facilitate.js` | Teacher tools: the step timer shared with the room, present mode and dot-voting on sticky notes |
+| `live.js` | Live rooms: peer-to-peer sync with PeerJS, the optional room password, patches, cursors and announcements |
+| `sw.js` | Offline support: precaches the app, cases and pinned libraries, and serves them stale-while-revalidate. Add new app files and cases to its lists |
 | `case_examples/*.json` | Teaching cases loaded by the case menu |
+| `tests/`, `playwright.config.ts`, `package.json` | Browser tests only. The app never depends on them. |
 
 ## Running and testing
 
-There is no build. Serve the folder over http, because the cases are loaded with `fetch`: run `python3 -m http.server 8000` and open `http://localhost:8000` (the landing page) or `http://localhost:8000/canvas.html` (the canvas). Before opening a pull request, check the app at a desktop (1440×900), tablet (iPad) and phone (iPhone) viewport with no console errors, and run `bash .claude/hooks/line-limit.sh`. Third-party libraries come from jsDelivr with a pinned version (Lucide icons, html-to-image for exports and PeerJS for live rooms) and must never be referenced as `@latest`.
+There is no build. Serve the folder over http, because the cases are loaded with `fetch`: run `python3 -m http.server 8000` and open `http://localhost:8000` (the landing page) or `http://localhost:8000/canvas.html` (the canvas). Before opening a pull request, run `npm install` once, then `npm test` (Playwright tests on desktop and phone sizes: landing flows, board interactions, validation, export, a two-device live room on a local broker, and an axe-core WCAG 2.2 AA scan), and `bash .claude/hooks/line-limit.sh`. CI runs both. Locally you can point the tests at an installed Chrome with `CHROME_PATH=/path/to/chrome npm test`. Every bug fix comes with a test that would have caught it. The service worker serves cached files first, so during development use a hard reload or DevTools' "Bypass for network" to see your changes immediately. Third-party libraries come from jsDelivr with a pinned version (Lucide icons, html-to-image for exports and PeerJS for live rooms) and must never be referenced as `@latest`.
 
 ## Product principle
 
@@ -77,4 +83,4 @@ Every commit subject starts with a tag in parentheses, a colon and a space, foll
 | `(test)` | Tests only |
 | `(chore)` | Tooling, CI and configuration |
 
- Every commit made on Philip Lau's behalf ends with the trailer `Co-authored-by: Philip Lau <philip15@live.dk>`. Record every product or technical decision in `FEATURE_MAP.md` in the same commit that implements it.
+Every commit made on Philip Lau's behalf ends with the trailer `Co-authored-by: Philip Lau <philip15@live.dk>`. Record every product or technical decision in `FEATURE_MAP.md` in the same commit that implements it.

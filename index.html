@@ -9,6 +9,8 @@
 <title>AI Business Case Canvas · AU BTECH</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="landing.css">
+<script src="da.js" defer></script>
+<script src="i18n.js" defer></script>
 <script>
   if (/[?&]room=/.test(location.search)) location.replace(`canvas.html${location.search}`);
 </script>
@@ -19,7 +21,8 @@
     <img src="favicon.svg" alt="" width="34" height="34">
     <span>AI Business Case Canvas</span>
   </a>
-  <a class="header-link" href="canvas.html">Open the canvas</a>
+  <span class="header-actions"><button type="button" class="header-link" data-lang-switch>På dansk</button>
+  <a class="header-link" href="canvas.html">Open the canvas</a></span>
 </header>
 
 <main>
@@ -86,10 +89,11 @@
   const setPaused = paused => {
     loop.classList.toggle('paused', paused);
     toggle.setAttribute('aria-pressed', paused);
-    toggle.textContent = paused ? 'Play the example' : 'Pause the example';
+    toggle.textContent = window.t ? t(paused ? 'Play the example' : 'Pause the example') : paused ? 'Play the example' : 'Pause the example';
   };
   setPaused(matchMedia('(prefers-reduced-motion: reduce)').matches);
   toggle.addEventListener('click', () => setPaused(!loop.classList.contains('paused')));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>

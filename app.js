@@ -7,7 +7,7 @@ const KEYS = {
 };
 
 function toast(msg, warn) {
-  const el = $('#toasts').appendChild(make('div', { className: `toast${warn ? ' warn' : ''}`, textContent: msg }));
+  const el = $('#toasts').appendChild(make('div', { className: `toast${warn ? ' warn' : ''}`, textContent: t(msg) }));
   setTimeout(() => el.remove(), 3200);
 }
 function contrast(hex) {
@@ -25,19 +25,19 @@ function cardHTML(c, attrs, removable) {
   return `<div class="card ${kind}" ${attrs}${style}>${badge}${icon}<strong>${esc(c.title)}</strong>`
     + `${c.desc ? `<p>${esc(c.desc)}</p>` : ''}${remove}</div>`;
 }
-function stepRowHTML(z, t, i) {
+function stepRowHTML(z, line, i) {
   return `<div class="step-row"><span>${i + 1}</span>`
-    + `<textarea rows="1" data-z="${z}" data-i="${i}" placeholder="Describe step ${i + 1}" aria-label="Step ${z}, line ${i + 1}">${esc(t)}</textarea>`
+    + `<textarea rows="1" data-z="${z}" data-i="${i}" placeholder="Describe step ${i + 1}" aria-label="Step ${z}, line ${i + 1}">${esc(line)}</textarea>`
     + `<button class="x" data-act="del" data-z="${z}" data-i="${i}" aria-label="Remove line ${i + 1}">×</button></div>`;
 }
 function renderZone(z) {
   const el = ZONES[z], items = S.zones[z] || [];
   el.classList.toggle('active', z === ui.active);
   if (el.dataset.kind === 'steps') {
-    $('.items', el).innerHTML = items.map((t, i) => stepRowHTML(z, t, i)).join('')
+    $('.items', el).innerHTML = items.map((line, i) => stepRowHTML(z, line, i)).join('')
       + `<button class="add" data-act="addLine" data-z="${z}">+ Add line</button>`;
   } else {
-    $('.items', el).innerHTML = items.map((c, i) => cardHTML(c, `data-z="${z}" data-i="${i}"`, true)).join('')
+    $('.items', el).innerHTML = items.map((c, i) => cardHTML(c, `data-z="${z}" data-i="${i}" tabindex="0"`, true)).join('')
       || '<p class="empty">Drag a card here, or select this zone and tap a card in the deck</p>';
   }
 }
@@ -63,7 +63,8 @@ function renderSteps() {
 }
 function renderStickies() {
   $('#stickies').innerHTML = S.stickies.map(n => `<div class="sticky" data-s="${n.id}" style="left:${n.x}px;top:${n.y}px;--s:${n.c}">`
-    + `<div class="grip" title="Drag to move, or drop into a zone"><button class="x" data-act="unstick" data-s="${n.id}" aria-label="Delete note">×</button></div>`
+    + `<div class="grip" title="Drag to move, or drop into a zone"><button class="vote${n.v ? ' has' : ''}" data-act="vote" data-s="${n.id}"`
+    + ` aria-label="Vote for this note, ${n.v || 0} votes">+1 · ${n.v || 0}</button><button class="x" data-act="unstick" data-s="${n.id}" aria-label="Delete note">×</button></div>`
     + `<textarea data-s="${n.id}" aria-label="Sticky note" placeholder="Type an idea…">${esc(n.t)}</textarea></div>`).join('');
 }
 function renderAll() {
@@ -75,13 +76,14 @@ function renderAll() {
   renderStickies();
   renderCheck();
   if (document.activeElement !== $('#title')) $('#title').value = S.title;
-  $$('#biz textarea').forEach(t => { if (document.activeElement !== t) t.value = S.business[t.dataset.b] || ''; });
+  $$('#biz textarea').forEach(area => { if (document.activeElement !== area) area.value = S.business[area.dataset.b] || ''; });
   $$('.step-row textarea').forEach(fit);
   if (window.lucide) lucide.createIcons();
-  const t = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
-  if (t) { t.focus({ preventScroll: true }); t.setSelectionRange(keep.at, keep.at); }
+  translatePage();
+  const field = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
+  if (field) { field.focus({ preventScroll: true }); field.setSelectionRange(keep.at, keep.at); }
 }
-function fit(t) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; }
+function fit(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
 
 function select(z) { ui.active = z; ui.tab = ZONES[z].dataset.deck; renderAll(); }
 function place(card, z) {
@@ -126,14 +128,17 @@ function summary() {
     ['AI capability', first(4) && first(4).title], ['Main pain point', first(2) && first(2).title],
     ['Main gain', first(8) && first(8).title], ['Today', b.today], ['With AI', b.target], ['Investment', b.invest],
     ['Running cost', b.running], ['Data and feasibility', b.data], ['Biggest risk', b.risk],
-    ['Guardrails', `${(S.zones[11] || []).filter(t => t.trim()).length} defined`], ['Case check', tips ? `${tips} open tip(s)` : 'complete'],
+    ['Guardrails', tf('{n} defined', { n: (S.zones[11] || []).filter(line => line.trim()).length })],
+    ['Case check', tips ? tf('{n} open tip(s)', { n: tips }) : t('complete')],
   ].filter(([, v]) => v);
-  return `## Executive summary\n\n${b.verdict ? `**Recommendation:** ${b.verdict}\n\n` : ''}| | |\n|---|---|\n${rows.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}\n\n`;
+  const verdict = b.verdict ? `**${t('Recommendation')}:** ${b.verdict}\n\n` : '';
+  return `## ${t('Executive summary')}\n\n${verdict}| | |\n|---|---|\n${rows.map(([k, v]) => `| ${t(k)} | ${v} |`).join('\n')}\n\n`;
 }
 function markdown() {
   const line = (it, i) => typeof it === 'string' ? `${i + 1}. ${it}` : `- **${it.title}**${it.desc ? ` — ${it.desc}` : ''}`;
-  const r = readability(), score = r ? `_Readability: LIX ${r.lix}, Flesch–Kincaid grade ${r.grade}_\n\n` : '';
-  const step = z => `## Step ${z}. ${$('h3', ZONES[z]).textContent}\n${(S.zones[z] || []).filter(Boolean).map(line).join('\n') || '_Empty_'}`;
+  const r = readability(), score = r ? `_${tf('Readability: LIX {lix}, Flesch–Kincaid grade {grade}', r)}_\n\n` : '';
+  const items = z => (S.zones[z] || []).filter(Boolean).map(line).join('\n') || `_${t('Empty')}_`;
+  const step = z => `## ${tf('Step {z}.', { z })} ${$('h3', ZONES[z]).textContent}\n${items(z)}`;
   return `# ${S.title}\n\n${summary()}${score}${STEPS.map(step).join('\n\n')}\n`;
 }
 function addSticky() {
@@ -155,8 +160,14 @@ const ACT = {
     toast('Board saved');
   },
   open: () => $('#fileIn').click(),
+  share: () => $('#shareDlg').showModal(),
+  facilitate: () => $('#facDlg').showModal(),
+  timer: el => startTimer(+el.dataset.min * 60000),
+  present: () => present(!document.body.classList.contains('presenting')),
+  voting: () => toggleVoting(!document.body.classList.contains('voting')),
+  vote: el => vote(el.dataset.s),
   image: el => exportImage(el.dataset.type),
-  live: () => { $('#roomIn').value ||= live.room || uid().slice(0, 5).toUpperCase(); $('#liveDlg').showModal(); },
+  live: () => { $('#roomIn').value ||= live.room || (uid() + uid()).slice(0, 8).toUpperCase(); $('#liveDlg').showModal(); },
   copyLink: () => navigator.clipboard.writeText(invite()).then(() => toast('Invite link copied'), () => toast(invite())),
   zoom: el => zoomAt(+el.dataset.f),
   fit: () => fitBoard(),
@@ -183,20 +194,29 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); return e.target.click(); }
+  if (e.key === 'Escape' && document.body.classList.contains('presenting')) return present(false);
   const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select'), shortcut = KEYS[e.key];
+  if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('.zone .card')) {
+    e.preventDefault();
+    return ACT.del(e.target);
+  }
+  if (!typing && e.shiftKey && e.key.startsWith('Arrow')) {
+    e.preventDefault();
+    return pan({ ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[e.key]);
+  }
   if (mod && !typing && /^[zy]$/i.test(e.key)) { e.preventDefault(); return undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); }
   if (shortcut && !mod && !typing && !e.altKey) { e.preventDefault(); ACT[shortcut[0]]({ dataset: shortcut[1] || {} }); }
 });
 document.addEventListener('input', e => {
-  const t = e.target;
-  if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); typed(); }
-  if (t.matches('.sticky textarea')) { S.stickies.find(n => n.id === t.dataset.s).t = t.value; typed(); }
-  if (t === $('#title')) { S.title = t.value; typed(); }
-  if (t.matches('#biz textarea')) { S.business[t.dataset.b] = t.value; typed(); }
-  if (t === $('#customIn')) {
-    const n = words(t.value).length, hint = $('#customHint');
+  const target = e.target;
+  if (target.matches('.step-row textarea')) { S.zones[target.dataset.z][+target.dataset.i] = target.value; fit(target); typed(); }
+  if (target.matches('.sticky textarea')) { S.stickies.find(n => n.id === target.dataset.s).t = target.value; typed(); }
+  if (target === $('#title')) { S.title = target.value; typed(); }
+  if (target.matches('#biz textarea')) { S.business[target.dataset.b] = target.value; typed(); }
+  if (target === $('#customIn')) {
+    const n = words(target.value).length, hint = $('#customHint');
     hint.className = n > 12 ? 'warn' : '';
-    hint.textContent = n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`;
+    hint.textContent = t(n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`);
   }
 });
 $('#custom').addEventListener('submit', e => {
@@ -224,7 +244,7 @@ $('#fileIn').addEventListener('change', async e => {
 $('#liveDlg').addEventListener('close', () => {
   if ($('#liveDlg').returnValue !== 'join') return;
   history.replaceState(null, '', invite());
-  goLive($('#roomIn').value.toUpperCase(), $('#nameIn').value.trim());
+  goLive($('#roomIn').value.toUpperCase(), $('#nameIn').value.trim(), $('#passIn').value);
 });
 
 addEventListener('DOMContentLoaded', () => {
@@ -237,4 +257,5 @@ addEventListener('DOMContentLoaded', () => {
   if (room || params.has('join')) { $('#roomIn').value = room || ''; ACT.live(); }
   else if (!localStorage.getItem(`${KEY}_seen_help`)) ACT.help();
   if (params.has('case') || params.has('join')) history.replaceState(null, '', location.pathname);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 });

@@ -11,9 +11,13 @@
 <link rel="stylesheet" href="app.css">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 <script src="state.js" defer></script>
+<script src="da.js" defer></script>
+<script src="i18n.js" defer></script>
 <script src="app.js" defer></script>
 <script src="coach.js" defer></script>
 <script src="canvas.js" defer></script>
+<script src="facilitate.js" defer></script>
+<script src="live.js" defer></script>
 </head>
 <body>
 <header class="bar board-bar">
@@ -38,11 +42,8 @@
 
 <div class="bar collab-bar">
   <button id="liveBtn" data-act="live" title="Work on this board together in real time"><i data-lucide="users"></i><span>Live</span></button>
-  <button data-act="md" title="Copy the 11-step report as Markdown"><i data-lucide="clipboard-copy"></i><span>Report</span></button>
-  <button data-act="image" data-type="png" title="Download the worksheet as a 2× PNG image"><i data-lucide="image"></i><span>PNG</span></button>
-  <button data-act="image" data-type="svg" title="Download the worksheet as a scalable SVG"><i data-lucide="file-code-2"></i><span>SVG</span></button>
-  <button data-act="save" title="Save board as .json"><i data-lucide="hard-drive-download"></i><span>Save</span></button>
-  <button data-act="open" title="Open a saved .json board"><i data-lucide="folder-open"></i><span>Open</span></button>
+  <button data-act="facilitate" title="Timer, present mode and voting for teachers"><i data-lucide="presentation"></i><span>Facilitate</span></button>
+  <button data-act="share" title="Save, download or copy your board"><i data-lucide="download"></i><span>Save &amp; share</span></button>
   <input id="fileIn" type="file" accept=".json,application/json" hidden>
 </div>
 
@@ -115,6 +116,7 @@
 <nav class="bar stepper" aria-label="11 steps of the business case">
   <button data-act="go" data-d="-1" aria-label="Previous step"><i data-lucide="chevron-left"></i></button>
   <ol id="steps"></ol>
+  <button class="present-exit" data-act="present">Stop presenting</button>
   <span id="progress" aria-live="polite"></span>
   <button data-act="go" data-d="1" aria-label="Next step"><i data-lucide="chevron-right"></i></button>
 </nav>
@@ -124,6 +126,41 @@
   <button data-act="fit" id="zoomPct" title="Fit board to screen (0)">100%</button>
   <button data-act="zoom" data-f="1.25" aria-label="Zoom in" title="Zoom in (+)"><i data-lucide="plus"></i></button>
 </section>
+
+<dialog id="facDlg" aria-labelledby="facH">
+  <form method="dialog">
+    <h2 id="facH">Facilitate</h2>
+    <p>Tools for running a session. In a live room, the timer shows on everyone's screen.</p>
+    <h3>Timer for this step</h3>
+    <div class="row start">
+      <button type="button" data-act="timer" data-min="3" data-close>3 min</button>
+      <button type="button" data-act="timer" data-min="5" data-close>5 min</button>
+      <button type="button" data-act="timer" data-min="10" data-close>10 min</button>
+      <button type="button" data-act="timer" data-min="15" data-close>15 min</button>
+      <button type="button" data-act="timer" data-min="0" data-close>Stop</button>
+    </div>
+    <div class="options">
+      <button type="button" data-act="present" data-close><i data-lucide="monitor-play"></i><b>Present the board</b><span>Hide the tools and walk through steps 1–11 on a projector</span></button>
+      <button type="button" data-act="voting" data-close><i data-lucide="vote"></i><b>Vote on sticky notes</b><span>Everyone taps +1 on the ideas they support; tap again here to stop</span></button>
+    </div>
+    <div class="row"><button class="primary" value="ok">Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="shareDlg" aria-labelledby="shareH">
+  <form method="dialog">
+    <h2 id="shareH">Save and share</h2>
+    <p>Your board is saved automatically, but only in this browser on this device. Save it to your computer to keep it safe or to move it.</p>
+    <div class="options">
+      <button type="button" data-act="save" data-close><i data-lucide="hard-drive-download"></i><b>Save the board to your computer</b><span>A file you can open again later or send to your team</span></button>
+      <button type="button" data-act="open" data-close><i data-lucide="folder-open"></i><b>Open a saved board</b><span>Continue from a board file</span></button>
+      <button type="button" data-act="image" data-type="png" data-close><i data-lucide="image"></i><b>Download a picture</b><span>For slides, reports and Brightspace (PNG)</span></button>
+      <button type="button" data-act="image" data-type="svg" data-close><i data-lucide="file-code-2"></i><b>Download a sharp vector picture</b><span>Stays crisp at any size, for posters and Figma (SVG)</span></button>
+      <button type="button" data-act="md" data-close><i data-lucide="clipboard-copy"></i><b>Copy the written report</b><span>Executive summary and all 11 steps, ready to paste (Markdown)</span></button>
+    </div>
+    <div class="row"><button class="primary" value="ok">Close</button></div>
+  </form>
+</dialog>
 
 <dialog id="checkDlg" aria-labelledby="checkH">
   <form method="dialog">
@@ -146,8 +183,8 @@
       <dt>After (steps 7–11)</dt><dd>The new process, the gains, the output people will see, and the ethics cards and guardrails that keep it safe.</dd>
       <dt>LIX score</dt><dd>How easy your own text is to read. Under 45 is good; lines over 15 words are marked.</dd>
     </dl>
-    <p class="keys">Shortcuts: N sticky note · C cards · F focus · 0 fit · + − zoom · ← → steps · Ctrl/⌘+Z undo, with Shift to redo.</p>
-    <div class="row"><button class="primary" value="ok">Got it</button></div>
+    <p class="keys">Shortcuts: N sticky note · C cards · F focus · 0 fit · + − zoom · ← → steps · Shift + arrows to move around · Tab to a card and Delete to remove it · Ctrl/⌘+Z undo, with Shift to redo.</p>
+    <div class="row"><button type="button" class="link" data-lang-switch>På dansk</button><button class="primary" value="ok">Got it</button></div>
   </form>
 </dialog>
 
@@ -155,8 +192,10 @@
   <form method="dialog">
     <h2 id="liveH">Work live with your team</h2>
     <p>Everyone who opens the same room edits this board together in real time, on any device. The board travels directly between your browsers. The first person in a room shares their board. If you join a room that already has a board, yours is kept as “My previous board” in Cases.</p>
-    <label>Room code <input id="roomIn" required pattern="[A-Za-z0-9]{3,16}" autocomplete="off" autocapitalize="characters"></label>
+    <label>Room code <input id="roomIn" required pattern="[A-Za-z0-9]{4,16}" autocomplete="off" autocapitalize="characters"></label>
     <label>Your name <input id="nameIn" required maxlength="24" autocomplete="nickname"></label>
+    <label>Room password <small>(optional; everyone in the room types the same one)</small><input id="passIn" type="password" maxlength="40" autocomplete="off"></label>
+    <p class="fine">Your browsers connect directly and encrypted. A free PeerJS server only introduces them and sees your IP address, as a video call would.</p>
     <div class="row">
       <button type="button" class="link" data-act="copyLink"><i data-lucide="link"></i> Copy invite link</button>
       <button value="cancel" formnovalidate>Cancel</button>
@@ -165,7 +204,10 @@
   </form>
 </dialog>
 
+<button id="timer" class="timer" data-act="timer" data-min="0" title="Stop the timer" hidden></button>
+
 <div id="toasts" role="status" aria-live="polite"></div>
+<div id="announce" class="sr-only" aria-live="polite"></div>
 
 <script type="application/json" id="decks">{
 "capability": [
