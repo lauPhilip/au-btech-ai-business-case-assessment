@@ -6,7 +6,8 @@ const uid = () => Math.random().toString(36).slice(2, 9), clone = o => JSON.pars
 const KEY = 'au_btech_canvas_v3', DECKS = JSON.parse($('#decks').textContent);
 const ZONES = Object.fromEntries($$('.zone').map(el => [el.dataset.z, el])), STEPS = Object.keys(ZONES).map(Number).sort((a, b) => a - b);
 const blank = () => ({ title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [] });
-const ui = { active: 4, tab: 'capability' };
+const ui = { active: 4, tab: 'capability' }, cam = { x: 0, y: 0, z: 1 }, pts = new Map(), vp = $('#viewport');
+let last = null, moved = 0, gs = 1;
 let S = normalise(read());
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
@@ -59,6 +60,53 @@ function renderAll() {
 }
 function fit(t) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; }
 
+function applyCam() {
+  $('#world').style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`;
+  vp.style.backgroundPosition = `${cam.x}px ${cam.y}px`; vp.style.backgroundSize = `${24 * cam.z}px ${24 * cam.z}px`;
+  $('#zoomPct').textContent = `${Math.round(cam.z * 100)}%`;
+}
+function zoomAt(f, cx = innerWidth / 2, cy = innerHeight / 2) {
+  const z = Math.min(3, Math.max(.15, cam.z * f));
+  cam.x = cx - (cx - cam.x) * z / cam.z; cam.y = cy - (cy - cam.y) * z / cam.z; cam.z = z; applyCam();
+}
+function visibleArea() {
+  const d = $('#deck').getBoundingClientRect(), sheet = d.top > innerHeight / 2, top = innerWidth > 760 ? 72 : 124;
+  return { x: 16, y: top, w: (sheet ? innerWidth : d.left) - 32, h: (sheet ? d.top : innerHeight) - top - 64 };
+}
+function focusRect(r, maxZ = 1) {
+  const a = visibleArea(); cam.z = Math.max(.15, Math.min(maxZ, a.w / r.w, a.h / r.h));
+  cam.x = a.x + (a.w - r.w * cam.z) / 2 - r.x * cam.z; cam.y = a.y + (a.h - r.h * cam.z) / 2 - r.y * cam.z; applyCam();
+}
+const fitBoard = () => focusRect({ x: 0, y: -30, w: $('#frame').offsetWidth, h: $('#frame').offsetHeight + 30 });
+const focusZone = z => { const el = ZONES[z]; focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2); };
+function pinch() {
+  const [a, b] = [...pts.values()];
+  return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
+}
+vp.addEventListener('pointerdown', e => {
+  if (e.button > 0 || e.target.closest('button, textarea, input, [data-drag]')) return;
+  if (!pts.size) moved = 0;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = pinch(); vp.classList.add('panning');
+});
+addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const p = pinch();
+  if (pts.size > 1 && last.d) zoomAt(p.d / last.d, p.x, p.y);
+  cam.x += p.x - last.x; cam.y += p.y - last.y; moved += Math.abs(p.x - last.x) + Math.abs(p.y - last.y); last = p; applyCam();
+});
+['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => {
+  pts.delete(e.pointerId); last = pts.size ? pinch() : null; if (!pts.size) vp.classList.remove('panning');
+}));
+vp.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY / 250), e.clientX, e.clientY);
+  else { cam.x -= e.deltaX; cam.y -= e.deltaY; applyCam(); }
+}, { passive: false });
+vp.addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; });
+vp.addEventListener('gesturechange', e => { e.preventDefault(); zoomAt(e.scale / gs, e.clientX, e.clientY); gs = e.scale; });
+vp.addEventListener('scroll', () => { cam.x -= vp.scrollLeft; cam.y -= vp.scrollTop; vp.scrollTo(0, 0); applyCam(); });
+document.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
+
 function select(z) { ui.active = z; ui.tab = ZONES[z].dataset.deck; renderAll(); }
 function place(card, z) {
   const el = ZONES[z], list = S.zones[z], max = +el.dataset.max || 99;
@@ -69,7 +117,7 @@ function place(card, z) {
   else list.push(clone(card));
   ui.active = z; commit();
 }
-function replace(next, label) { S = normalise(next); commit(); toast(`Loaded “${label || S.title}”`); }
+function replace(next, label) { S = normalise(next); commit(); fitBoard(); toast(`Loaded “${label || S.title}”`); }
 async function loadCase(name) {
   if (name === 'blank') return replace(blank(), 'Blank board');
   try { replace(await (await fetch(`case_examples/${name}.json`)).json()); }
@@ -94,6 +142,8 @@ const ACT = {
   md: () => navigator.clipboard.writeText(markdown()).then(() => toast('Report copied as Markdown'), () => toast('Clipboard blocked by the browser', 1)),
   save: () => { download(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), `${slug()}.aicanvas.json`); toast('Board saved'); },
   open: () => $('#fileIn').click(),
+  zoom: el => zoomAt(+el.dataset.f),
+  fit: fitBoard,
 };
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
@@ -128,5 +178,5 @@ $('#fileIn').addEventListener('change', async e => {
   try { const d = JSON.parse(await f.text()); if (!d.zones) throw 0; replace(d); } catch { toast('That file is not a saved board', 1); }
 });
 
-renderAll();
+renderAll(); fitBoard();
 if (!read()) loadCase('case_1_hr_cv_screening');

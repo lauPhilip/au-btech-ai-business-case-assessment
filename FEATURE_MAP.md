@@ -13,6 +13,7 @@ This file is the single place to see what the canvas does, where each feature li
 | Custom cards with a live word count | Done | `app.js` `#custom` handlers | 1 |
 | Case library loaded from `case_examples/*.json`, plus a blank board | Done | `app.js` `loadCase` | 1 |
 | Autosave to the browser, JSON save/open, Markdown report copied to the clipboard | Done | `app.js` `ACT` | 1 |
+| Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `app.js` camera section, `.zoom-bar` | 2 |
 
 ## Decision log
 
@@ -26,3 +27,7 @@ This file is the single place to see what the canvas does, where each feature li
 | 6 | Allow comments only at the top of a file, enforced by `.claude/hooks/line-limit.sh` locally and in CI. | The owner's codebase rule: names should explain the code, and the header explains the file. | Convention only (drifts without enforcement). |
 | 7 | Pin CDN libraries to exact versions on jsDelivr. | The old `lucide@latest` could break the classroom tool without any change in this repository. | Vendoring the libraries (would add files beyond the agreed three). |
 | 8 | Use auto-growing text areas for process lines, not single-line inputs. | Long steps were clipped. Readers need to see the whole line to judge it. | Fixed-height inputs with tooltips (hides content). |
+| 9 | Render the worksheet as a DOM frame inside a CSS-transformed world, not as an SVG or canvas element. | Text stays selectable, editable, accessible and crisp at every zoom level, and the layout stays in CSS grid. One `transform` per frame keeps panning under the Doherty threshold. | `<canvas>` (would need custom text editing and hit-testing); SVG `foreignObject` (Safari quirks). |
+| 10 | Pan with plain wheel or trackpad scroll, and zoom with ctrl/⌘-wheel, a pinch or the zoom bar. | Trackpads send pinch as ctrl-wheel, so this matches Miro's trackpad behaviour without guessing the device. | Wheel always zooms (makes panning on a trackpad frustrating). |
+| 11 | Track pointer events in a map, so one finger pans and two fingers pinch and pan at the same time. | One code path for mouse, pen and touch, with no gesture library. | Hammer.js (an extra dependency); separate touch handlers (duplicated logic). |
+| 12 | Fit the camera to the area the deck leaves free, read from the deck's actual position. | The same function works when the deck is a side panel and when it is a bottom sheet. | Hard-coded offsets per breakpoint. |
