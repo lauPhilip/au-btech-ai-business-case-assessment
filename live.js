@@ -54,6 +54,7 @@ function wire(conn) {
     }
     if (!live.conns.includes(conn)) return;
     if (live.host) send(message, conn);
+    if (message && Number.isFinite(message.timer)) return startTimer(Math.max(0, Math.min(message.timer, 3600000)), true);
     if (message && message.cur) cursor(message.cur); else apply(message);
   });
   conn.on('close', () => {

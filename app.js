@@ -63,7 +63,8 @@ function renderSteps() {
 }
 function renderStickies() {
   $('#stickies').innerHTML = S.stickies.map(n => `<div class="sticky" data-s="${n.id}" style="left:${n.x}px;top:${n.y}px;--s:${n.c}">`
-    + `<div class="grip" title="Drag to move, or drop into a zone"><button class="x" data-act="unstick" data-s="${n.id}" aria-label="Delete note">×</button></div>`
+    + `<div class="grip" title="Drag to move, or drop into a zone"><button class="vote${n.v ? ' has' : ''}" data-act="vote" data-s="${n.id}"`
+    + ` aria-label="Vote for this note, ${n.v || 0} votes">+1 · ${n.v || 0}</button><button class="x" data-act="unstick" data-s="${n.id}" aria-label="Delete note">×</button></div>`
     + `<textarea data-s="${n.id}" aria-label="Sticky note" placeholder="Type an idea…">${esc(n.t)}</textarea></div>`).join('');
 }
 function renderAll() {
@@ -156,6 +157,11 @@ const ACT = {
   },
   open: () => $('#fileIn').click(),
   share: () => $('#shareDlg').showModal(),
+  facilitate: () => $('#facDlg').showModal(),
+  timer: el => startTimer(+el.dataset.min * 60000),
+  present: () => present(!document.body.classList.contains('presenting')),
+  voting: () => toggleVoting(!document.body.classList.contains('voting')),
+  vote: el => vote(el.dataset.s),
   image: el => exportImage(el.dataset.type),
   live: () => { $('#roomIn').value ||= live.room || (uid() + uid()).slice(0, 8).toUpperCase(); $('#liveDlg').showModal(); },
   copyLink: () => navigator.clipboard.writeText(invite()).then(() => toast('Invite link copied'), () => toast(invite())),
@@ -184,6 +190,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); return e.target.click(); }
+  if (e.key === 'Escape' && document.body.classList.contains('presenting')) return present(false);
   const mod = e.ctrlKey || e.metaKey, typing = e.target.closest('input, textarea, select'), shortcut = KEYS[e.key];
   if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('.zone .card')) {
     e.preventDefault();

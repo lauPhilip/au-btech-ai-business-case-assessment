@@ -14,6 +14,7 @@
 <script src="app.js" defer></script>
 <script src="coach.js" defer></script>
 <script src="canvas.js" defer></script>
+<script src="facilitate.js" defer></script>
 <script src="live.js" defer></script>
 </head>
 <body>
@@ -39,6 +40,7 @@
 
 <div class="bar collab-bar">
   <button id="liveBtn" data-act="live" title="Work on this board together in real time"><i data-lucide="users"></i><span>Live</span></button>
+  <button data-act="facilitate" title="Timer, present mode and voting for teachers"><i data-lucide="presentation"></i><span>Facilitate</span></button>
   <button data-act="share" title="Save, download or copy your board"><i data-lucide="download"></i><span>Save &amp; share</span></button>
   <input id="fileIn" type="file" accept=".json,application/json" hidden>
 </div>
@@ -112,6 +114,7 @@
 <nav class="bar stepper" aria-label="11 steps of the business case">
   <button data-act="go" data-d="-1" aria-label="Previous step"><i data-lucide="chevron-left"></i></button>
   <ol id="steps"></ol>
+  <button class="present-exit" data-act="present">Stop presenting</button>
   <span id="progress" aria-live="polite"></span>
   <button data-act="go" data-d="1" aria-label="Next step"><i data-lucide="chevron-right"></i></button>
 </nav>
@@ -121,6 +124,26 @@
   <button data-act="fit" id="zoomPct" title="Fit board to screen (0)">100%</button>
   <button data-act="zoom" data-f="1.25" aria-label="Zoom in" title="Zoom in (+)"><i data-lucide="plus"></i></button>
 </section>
+
+<dialog id="facDlg" aria-labelledby="facH">
+  <form method="dialog">
+    <h2 id="facH">Facilitate</h2>
+    <p>Tools for running a session. In a live room, the timer shows on everyone's screen.</p>
+    <h3>Timer for this step</h3>
+    <div class="row start">
+      <button type="button" data-act="timer" data-min="3" data-close>3 min</button>
+      <button type="button" data-act="timer" data-min="5" data-close>5 min</button>
+      <button type="button" data-act="timer" data-min="10" data-close>10 min</button>
+      <button type="button" data-act="timer" data-min="15" data-close>15 min</button>
+      <button type="button" data-act="timer" data-min="0" data-close>Stop</button>
+    </div>
+    <div class="options">
+      <button type="button" data-act="present" data-close><i data-lucide="monitor-play"></i><b>Present the board</b><span>Hide the tools and walk through steps 1–11 on a projector</span></button>
+      <button type="button" data-act="voting" data-close><i data-lucide="vote"></i><b>Vote on sticky notes</b><span>Everyone taps +1 on the ideas they support; tap again here to stop</span></button>
+    </div>
+    <div class="row"><button class="primary" value="ok">Close</button></div>
+  </form>
+</dialog>
 
 <dialog id="shareDlg" aria-labelledby="shareH">
   <form method="dialog">
@@ -178,6 +201,8 @@
     </div>
   </form>
 </dialog>
+
+<button id="timer" class="timer" data-act="timer" data-min="0" title="Stop the timer" hidden></button>
 
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="announce" class="sr-only" aria-live="polite"></div>

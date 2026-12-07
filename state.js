@@ -49,6 +49,7 @@ function cleanSticky(note) {
   return {
     id: matches(SAFE_ID, note.id) ? note.id : uid(), t: text(note.t, 1000),
     c: COLORS.includes(note.c) ? note.c : COLORS[0], x: Math.round(note.x), y: Math.round(note.y),
+    ...(Number.isInteger(note.v) && note.v > 0 && { v: Math.min(note.v, 99) }),
   };
 }
 function normalise(d) {

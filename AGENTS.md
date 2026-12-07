@@ -25,6 +25,7 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions, input handling and start-up |
 | `coach.js` | Coaching: the case health check rules and the Case check chip and panel, including the readability score |
 | `canvas.js` | The canvas surface: camera, pan and zoom gestures, drag and drop, and image export |
+| `facilitate.js` | Teacher tools: the step timer shared with the room, present mode and dot-voting on sticky notes |
 | `live.js` | Live rooms: peer-to-peer sync with PeerJS, the optional room password, patches, cursors and announcements |
 | `case_examples/*.json` | Teaching cases loaded by the case menu |
 | `tests/`, `playwright.config.ts`, `package.json` | Browser tests only. The app never depends on them. |
