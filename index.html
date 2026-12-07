@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="app.css">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 <script src="app.js" defer></script>
+<script src="canvas.js" defer></script>
 </head>
 <body>
 <header class="bar board-bar">
@@ -32,6 +33,7 @@
 </header>
 
 <div class="bar collab-bar">
+  <button id="liveBtn" data-act="live" title="Work on this board together in real time"><i data-lucide="users"></i><span>Live</span></button>
   <button data-act="md" title="Copy the 11-step report as Markdown"><i data-lucide="clipboard-copy"></i><span>Report</span></button>
   <button data-act="image" data-type="png" title="Download the worksheet as a 2× PNG image"><i data-lucide="image"></i><span>PNG</span></button>
   <button data-act="image" data-type="svg" title="Download the worksheet as a scalable SVG"><i data-lucide="file-code-2"></i><span>SVG</span></button>
@@ -108,6 +110,20 @@
   <button data-act="fit" id="zoomPct" title="Fit board to screen (0)">100%</button>
   <button data-act="zoom" data-f="1.25" aria-label="Zoom in" title="Zoom in (+)"><i data-lucide="plus"></i></button>
 </div>
+
+<dialog id="liveDlg" aria-labelledby="liveH">
+  <form method="dialog">
+    <h2 id="liveH">Work live with your team</h2>
+    <p>Everyone who opens the same room edits this board together in real time, on any device. The board travels directly between your browsers. The first person in a room shares their board, and people who join get that board, so save your own work first.</p>
+    <label>Room code <input id="roomIn" required pattern="[A-Za-z0-9]{3,16}" autocomplete="off" autocapitalize="characters"></label>
+    <label>Your name <input id="nameIn" required maxlength="24" autocomplete="nickname"></label>
+    <div class="row">
+      <button type="button" class="link" data-act="copyLink"><i data-lucide="link"></i> Copy invite link</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button class="primary" value="join">Join room</button>
+    </div>
+  </form>
+</dialog>
 
 <div id="toasts" role="status" aria-live="polite"></div>
 

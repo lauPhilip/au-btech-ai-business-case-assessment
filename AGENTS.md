@@ -4,13 +4,23 @@ This repository holds the AU BTECH AI Business Case Canvas, a browser tool in wh
 
 ## Codebase rules
 
-Three rules are non-negotiable, and two of them are enforced automatically by `.claude/hooks/line-limit.sh`, which runs as a Claude Code hook after every edit and as the `line-limit` GitHub Action on every push and pull request.
+Three rules shape the codebase, and two of them are enforced automatically by `.claude/hooks/line-limit.sh`, which runs as a Claude Code hook after every edit and as the `line-limit` GitHub Action on every push and pull request.
 
 | Rule | What it means | Enforced by |
 |---|---|---|
-| Max 300 lines per file | No tracked file may exceed 300 lines. When a file approaches the limit, simplify before you add. | Hook + CI |
-| Comments only at the top of a file | Each file opens with one header comment that says what the file is for. There are no function comments, inline comments or commented-out code anywhere else. Names should explain the code. | Hook + CI |
-| The app lives in three files | `index.html` (markup, worksheet frame, deck data), `app.css` (all styles) and `app.js` (all logic). Do not add a fourth source file or a build step. Content such as cases lives in `case_examples/*.json`. | Review |
+| 300 lines per file is a split signal | No tracked file may exceed 300 lines. When a file approaches the limit, look for the seam where it naturally divides and split it into two files with one clear purpose each. Never compress code (stacked statements, clever default parameters, long one-liners) just to stay under the limit; readable code that is split is always preferred. | Hook + CI (the limit); review (the split) |
+| Comments only at the top of a file | Each file opens with one header comment that says what the file is for and how it relates to its sibling files. There are no function comments, inline comments or commented-out code anywhere else. Names should explain the code. | Hook + CI |
+| Few, purposeful files with no build step | The app is plain HTML, CSS and JavaScript served as-is. Add a file only when the split rule above calls for it, and record the new seam in the file map below and in `FEATURE_MAP.md`. | Review |
+
+The current files and their seams are listed below. Scripts are classic (non-module) scripts loaded with `defer` in this order, so later files may use the helpers and state of earlier ones, and start-up work runs on `DOMContentLoaded`.
+
+| File | Purpose |
+|---|---|
+| `index.html` | Markup, the 33A worksheet frame, the dialogs and the deck data as JSON |
+| `app.css` | All styles and design tokens |
+| `app.js` | The board: state, history, readability, rendering, 33A placement rules, actions and start-up |
+| `canvas.js` | The canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms |
+| `case_examples/*.json` | Teaching cases loaded by the case menu |
 
 ## Running and testing
 
