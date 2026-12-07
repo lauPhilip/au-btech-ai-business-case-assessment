@@ -21,6 +21,8 @@ This file is the single place to see what the canvas does, where each feature li
 | Sticky notes on the canvas: add, type, recolour by rotation, move by the grip, delete, and drop into a zone to turn into a card or process line | Done | `app.js` `renderStickies`, `dropSticky` | 5 |
 | Undo and redo (100 steps) from the creation bar, Ctrl/⌘+Z and Ctrl/⌘+Shift+Z or Ctrl+Y | Done | `app.js` `record`, `undo` | 6 |
 | Keyboard shortcuts: N sticky, C cards, F focus, 0 fit, + and − zoom, ← and → steps, ? help | Done | `app.js` `KEYS` | 6 |
+| Live readability score in the board bar (LIX band, Flesch–Kincaid grade on hover), lines over 15 words marked, and the score included in the Markdown report | Done | `app.js` `readability`, `renderScore` | 7 |
+| Focus and caret survive re-renders, so edits by a teammate or an undo do not interrupt typing | Done | `app.js` `renderAll` | 7 |
 | Infinite canvas: drag to pan, two-finger and trackpad pinch, ctrl/⌘-wheel zoom, Safari gesture zoom, fit to screen | Done | `app.js` camera section, `.zoom-bar` | 2 |
 
 ## Decision log
@@ -54,3 +56,7 @@ This file is the single place to see what the canvas does, where each feature li
 | 25 | Batch typing into one undo step after 600 ms of rest, while still saving every keystroke to the browser. | Undo then removes a whole edit instead of single letters, and nothing is lost if the tab closes. | A snapshot per keystroke (floods the history); no typing undo (surprising). |
 | 26 | Use single-key shortcuts without modifiers, and ignore them while a field has focus. | This follows Miro's conventions (N for a sticky note) and does not collide with typing. Every shortcut also has a visible button, so touch users lose nothing. | Modifier-only shortcuts (clash with browser shortcuts). |
 | 27 | Hide the keyboard-help button on phones and touch screens. | It is useless without a keyboard, and it frees space for the step navigator (Hick's law). | Always show it. |
+| 28 | Score readability with LIX as the headline and Flesch–Kincaid grade as the secondary number. | LIX (Björnsson, 1968) counts words per sentence and the share of words over six letters, so it works in both Danish and English, which matters for Aarhus University students. Flesch–Kincaid needs English syllable counts, so it is shown only as a secondary hint. | Flesch Reading Ease only (English only); no formula (the old pill was an empty placeholder). |
+| 29 | Score only the text the team wrote (process lines and custom cards), not the official 33A deck text. | The score should coach the team's own writing. Deck text is fixed and would dilute the signal. | Score everything on the board. |
+| 30 | Use the standard five-band LIX scale (under 25 very easy, 25–34 easy, 35–44 medium, 45–54 hard, 55+ very hard), and warn at 55+ or when any line is over 15 words. | Concise English business phrases score in the high 40s because of long technical words. Warning there would teach teams to ignore the chip. | Warn from 40 (constant warnings in English). |
+| 31 | Mark long lines with an orange outline and a "> 15 words" label, not with a blocking validation. | Von Restorff effect: one salient outlier draws attention without stopping the team's flow. | Prevent saving (hostile in a workshop). |
