@@ -31,8 +31,8 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .title:hover { border-color: var(--line); }
 .title:focus { border-color: var(--accent); outline: none; }
 .bar #score { padding: 0 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#score.ok { background: #e7f6ec; color: var(--ok); }
-#score.warn { background: #fff1e0; color: var(--warn); }
+#score.ok { background: #e7f6ec; color: #14532d; }
+#score.warn { background: #fff1e0; color: #7c2d12; }
 #world.far .card p, #world.far .zone header p, #world.far .x, #world.far .add { display: none; }
 #world.far .zone h3 { font-size: 26px; }
 #world.far .card strong { font-size: 20px; padding-right: 0; }
@@ -70,7 +70,7 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
   font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
 .col-h small { display: block; font-size: 13px; opacity: .85; }
 .ethics { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
-.eth-h { background: var(--eth-h); font-size: 16px; padding: 10px; }
+.eth-h { background: var(--eth-h); font-size: 19px; padding: 10px; }
 
 .zone { display: flex; flex-direction: column; gap: 10px; min-height: 230px; padding: 14px; cursor: pointer;
   transition: box-shadow .15s; }
@@ -130,8 +130,8 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 #deckStep .step { flex: none; }
 #deckStep strong { font-size: 15px; }
 #deckStep p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
-.tabs { display: flex; gap: 4px; padding: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
-.tabs button { flex: none; height: 36px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); border-radius: 999px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
+.tabs button { height: 36px; padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); border-radius: 999px; }
 .tabs [aria-selected="true"] { background: var(--ink); color: #fff; }
 #deckCards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding: 10px;
   overflow-y: auto; touch-action: pan-y; }
