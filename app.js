@@ -1,70 +1,11 @@
-/* AU BTECH AI Business Case Canvas, board logic: state, history, readability, rendering, 33A placement rules, actions and start-up. The canvas surface and live rooms live in canvas.js (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, board interface: rendering, the readability chip, 33A placement rules, cases and files, actions, input handling and start-up. Builds on state.js; the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
 'use strict';
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const uid = () => Math.random().toString(36).slice(2, 9);
-const clone = o => JSON.parse(JSON.stringify(o));
-const make = (tag, props) => Object.assign(document.createElement(tag), props);
-
-const KEY = 'au_btech_canvas_v3';
-const COLORS = ['#fff9b1', '#d5f692', '#c9dffb', '#fdd0e3', '#ffd8b0'];
-const DECKS = JSON.parse($('#decks').textContent);
-const ZONES = Object.fromEntries($$('.zone').map(el => [el.dataset.z, el]));
-const STEPS = Object.keys(ZONES).map(Number).sort((a, b) => a - b);
 const KEYS = {
   n: ['sticky'], c: ['deck'], f: ['focus'], 0: ['fit'], '?': ['help'],
   '+': ['zoom', { f: 1.25 }], '=': ['zoom', { f: 1.25 }], '-': ['zoom', { f: 0.8 }],
   ArrowLeft: ['go', { d: -1 }], ArrowRight: ['go', { d: 1 }],
 };
-const ui = { active: 4, tab: 'capability' };
-const hist = { past: [], future: [] };
-let snap = '';
-let S = normalise(read());
 
-function blank() {
-  return { title: 'Untitled AI business case', zones: Object.fromEntries(STEPS.map(z => [z, []])), stickies: [] };
-}
-function read() {
-  try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
-}
-function normalise(d) {
-  const b = blank();
-  if (!d) return b;
-  return { title: d.title || d.projectTitle || b.title, zones: { ...b.zones, ...d.zones }, stickies: d.stickies || [] };
-}
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Browser storage is full or blocked', 1); }
-}
-
-function record() {
-  const now = JSON.stringify(S);
-  if (snap && now !== snap) {
-    hist.past.push(snap);
-    hist.past.splice(0, hist.past.length - 100);
-    hist.future = [];
-    share(snap);
-  }
-  snap = now;
-  save();
-}
-function commit() { record(); renderAll(); }
-function typed() {
-  save();
-  renderScore();
-  clearTimeout(ui.typing);
-  ui.typing = setTimeout(record, 400);
-}
-function undo(dir) {
-  const [from, to] = dir < 0 ? [hist.past, hist.future] : [hist.future, hist.past];
-  if (!from.length) return toast(`Nothing to ${dir < 0 ? 'undo' : 'redo'}`, 1);
-  to.push(snap);
-  snap = from.pop();
-  S = JSON.parse(snap);
-  save();
-  renderAll();
-  share(to.at(-1));
-}
 function toast(msg, warn) {
   const el = $('#toasts').appendChild(make('div', { className: `toast${warn ? ' warn' : ''}`, textContent: msg }));
   setTimeout(() => el.remove(), 3200);
@@ -75,18 +16,6 @@ function contrast(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#050038' : '#fff';
 }
 
-const words = t => String(t || '').match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [];
-const syllables = w => Math.max(1, (w.toLowerCase().replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').match(/[aeiouyæøå]+/g) || []).length);
-function readability() {
-  const teamText = z => ZONES[z].dataset.kind === 'steps' ? S.zones[z] : S.zones[z].filter(c => c.id.startsWith('c-')).map(c => c.title);
-  const text = STEPS.flatMap(teamText).filter(t => t && t.trim());
-  const w = text.flatMap(words);
-  if (!w.length) return null;
-  const sentences = text.reduce((n, t) => n + Math.max(1, (t.match(/[.!?:;]+(?=\s|$)/g) || []).length), 0);
-  const lix = w.length / sentences + 100 * w.filter(x => x.length > 6).length / w.length;
-  const grade = 0.39 * w.length / sentences + 11.8 * w.reduce((n, x) => n + syllables(x), 0) / w.length - 15.59;
-  return { lix: Math.round(lix), grade: Math.max(0, Math.round(grade)), long: text.filter(t => words(t).length > 15).length };
-}
 function renderScore() {
   const r = readability(), el = $('#score');
   const band = r && ['very easy', 'easy', 'medium', 'hard', 'very hard'][Math.min(4, Math.max(0, Math.floor((r.lix - 15) / 10)))];
@@ -183,6 +112,10 @@ function replace(next, label) {
 }
 async function loadCase(name) {
   if (name === 'blank') return replace(blank(), 'Blank board');
+  if (name === 'backup') {
+    const backup = localStorage.getItem(BACKUP_KEY);
+    return backup ? replace(JSON.parse(backup)) : toast('There is no board saved from before a room', 1);
+  }
   try { replace(await (await fetch(`case_examples/${name}.json`)).json()); }
   catch { toast('Could not load the case. Serve the folder over http (see AGENTS.md).', 1); }
 }

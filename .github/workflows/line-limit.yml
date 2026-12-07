@@ -5,4 +5,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: bash .claude/hooks/line-limit.sh
+      - name: Commit subjects start with a tag such as (add)
+        if: github.event_name == 'pull_request'
+        run: |
+          bad=$(git log --format=%s ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} \
+            | grep -vE '^\((add|fix|update|refactor|remove|docs|test|chore)\): ' || true)
+          if [ -n "$bad" ]; then echo "Commit subjects without a tag (see AGENTS.md):"; echo "$bad"; exit 1; fi

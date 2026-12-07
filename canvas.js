@@ -1,15 +1,20 @@
-/* AU BTECH AI Business Case Canvas, canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms. Loaded after app.js, whose helpers and state it uses (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, canvas surface and sharing: camera, pan and zoom gestures, drag and drop, image export and live rooms. Loaded last; uses the helpers and state from state.js and app.js (see AGENTS.md). */
 'use strict';
 const vp = $('#viewport');
 const cam = { x: 0, y: 0, z: 1 };
 const pts = new Map();
 const live = { conns: [], me: uid(), t: 0 };
+const FAR = 0.85;
 let last = null, moved = 0, gestureScale = 1, drag = null;
 
 function applyCam() {
   const world = $('#world');
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`;
   world.style.setProperty('--inv', 1 / cam.z);
+  if (world.classList.contains('far') !== cam.z < FAR) {
+    world.classList.toggle('far', cam.z < FAR);
+    $$('.step-row textarea').forEach(fit);
+  }
   vp.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
   vp.style.backgroundSize = `${24 * cam.z}px ${24 * cam.z}px`;
   $('#zoomPct').textContent = `${Math.round(cam.z * 100)}%`;
@@ -36,13 +41,16 @@ function focusRect(r, maxZoom = 1) {
 }
 function fitBoard() {
   const frame = $('#frame');
-  focusRect({ x: 0, y: -30, w: frame.offsetWidth, h: frame.offsetHeight + 30 });
+  for (let pass = 0; pass < 2; pass++) focusRect({ x: 0, y: -30, w: frame.offsetWidth, h: frame.offsetHeight + 30 });
 }
 function focusZone(z) {
   const el = ZONES[z];
   focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2);
 }
-function home() { visibleArea().w > 700 ? fitBoard() : focusZone(ui.active); }
+function home() {
+  if (visibleArea().w > 700) fitBoard();
+  if (visibleArea().w <= 700 || cam.z < 0.6) focusZone(ui.active);
+}
 function pinch() {
   const [a, b] = [...pts.values()];
   return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 };
@@ -228,7 +236,7 @@ function wire(conn) {
   });
   conn.on('data', message => {
     if (live.host) send(message, conn);
-    if (message.cur) cursor(message.cur); else apply(message);
+    if (message && message.cur) cursor(message.cur); else apply(message);
   });
   conn.on('close', () => {
     live.conns = live.conns.filter(c => c !== conn);
@@ -236,8 +244,15 @@ function wire(conn) {
     if (!live.host) setTimeout(() => goLive(live.room, live.name), 1500);
   });
 }
-function apply({ full, patch }) {
-  S = full ? normalise(full) : { ...S, ...patch, zones: { ...S.zones, ...patch.zones } };
+function apply(message) {
+  const { full, patch } = message || {};
+  if (!full && !(patch && typeof patch === 'object')) return;
+  if (full && STEPS.some(filled)) {
+    localStorage.setItem(BACKUP_KEY, JSON.stringify(S));
+    toast('Your own board is kept: choose “My board before joining” in Cases to get it back.');
+  }
+  const stickies = full || Array.isArray(patch.stickies) ? undefined : S.stickies;
+  S = normalise(full || { ...S, ...patch, zones: { ...S.zones, ...patch.zones }, ...(stickies && { stickies }) });
   snap = JSON.stringify(S);
   save();
   renderAll();
@@ -247,9 +262,10 @@ function status(text) {
   $('#liveBtn span').textContent = text || (live.host ? `${live.conns.length + 1} live · ${live.room}` : `Live · ${live.room}`);
 }
 function cursor({ id, n, x, y }) {
+  if (!matches(/^[a-z0-9]{1,12}$/, id) || !Number.isFinite(x) || !Number.isFinite(y)) return;
   const el = $(`.cursor[data-id="${id}"]`) || $('#world').appendChild(make('div', { className: 'cursor' }));
   el.dataset.id = id;
-  el.textContent = n;
+  el.textContent = text(n, 24) || 'Teammate';
   Object.assign(el.style, { left: `${x}px`, top: `${y}px`, background: `hsl(${parseInt(id, 36) % 360} 65% 40%)` });
   clearTimeout(el.timer);
   el.timer = setTimeout(() => el.remove(), 6000);
