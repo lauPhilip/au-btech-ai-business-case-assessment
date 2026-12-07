@@ -19,6 +19,8 @@ header.site { border-bottom: 1px solid var(--line); }
 .header-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line);
   border-radius: 10px; color: var(--ink); font-weight: 600; text-decoration: none; }
 .header-link:hover { background: var(--bg); }
+button.header-link { background: none; font: inherit; font-weight: 600; cursor: pointer; }
+.header-actions { display: flex; gap: 8px; }
 footer.site { flex-wrap: wrap; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 
 main { flex: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); }
@@ -93,7 +95,7 @@ h1 { margin: 16px 0 0; font-size: clamp(38px, 4.6vw, 62px); line-height: 1.05; l
 @media (max-width: 640px) {
   .demo { display: none; }
   .hero { min-height: calc(100vh - 140px); padding: 24px 0; }
-  .header-link { display: none; }
+  a.header-link { display: none; }
   .actions .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

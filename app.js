@@ -7,7 +7,7 @@ const KEYS = {
 };
 
 function toast(msg, warn) {
-  const el = $('#toasts').appendChild(make('div', { className: `toast${warn ? ' warn' : ''}`, textContent: msg }));
+  const el = $('#toasts').appendChild(make('div', { className: `toast${warn ? ' warn' : ''}`, textContent: t(msg) }));
   setTimeout(() => el.remove(), 3200);
 }
 function contrast(hex) {
@@ -25,16 +25,16 @@ function cardHTML(c, attrs, removable) {
   return `<div class="card ${kind}" ${attrs}${style}>${badge}${icon}<strong>${esc(c.title)}</strong>`
     + `${c.desc ? `<p>${esc(c.desc)}</p>` : ''}${remove}</div>`;
 }
-function stepRowHTML(z, t, i) {
+function stepRowHTML(z, line, i) {
   return `<div class="step-row"><span>${i + 1}</span>`
-    + `<textarea rows="1" data-z="${z}" data-i="${i}" placeholder="Describe step ${i + 1}" aria-label="Step ${z}, line ${i + 1}">${esc(t)}</textarea>`
+    + `<textarea rows="1" data-z="${z}" data-i="${i}" placeholder="Describe step ${i + 1}" aria-label="Step ${z}, line ${i + 1}">${esc(line)}</textarea>`
     + `<button class="x" data-act="del" data-z="${z}" data-i="${i}" aria-label="Remove line ${i + 1}">×</button></div>`;
 }
 function renderZone(z) {
   const el = ZONES[z], items = S.zones[z] || [];
   el.classList.toggle('active', z === ui.active);
   if (el.dataset.kind === 'steps') {
-    $('.items', el).innerHTML = items.map((t, i) => stepRowHTML(z, t, i)).join('')
+    $('.items', el).innerHTML = items.map((line, i) => stepRowHTML(z, line, i)).join('')
       + `<button class="add" data-act="addLine" data-z="${z}">+ Add line</button>`;
   } else {
     $('.items', el).innerHTML = items.map((c, i) => cardHTML(c, `data-z="${z}" data-i="${i}" tabindex="0"`, true)).join('')
@@ -76,13 +76,14 @@ function renderAll() {
   renderStickies();
   renderCheck();
   if (document.activeElement !== $('#title')) $('#title').value = S.title;
-  $$('#biz textarea').forEach(t => { if (document.activeElement !== t) t.value = S.business[t.dataset.b] || ''; });
+  $$('#biz textarea').forEach(area => { if (document.activeElement !== area) area.value = S.business[area.dataset.b] || ''; });
   $$('.step-row textarea').forEach(fit);
   if (window.lucide) lucide.createIcons();
-  const t = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
-  if (t) { t.focus({ preventScroll: true }); t.setSelectionRange(keep.at, keep.at); }
+  translatePage();
+  const field = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
+  if (field) { field.focus({ preventScroll: true }); field.setSelectionRange(keep.at, keep.at); }
 }
-function fit(t) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; }
+function fit(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
 
 function select(z) { ui.active = z; ui.tab = ZONES[z].dataset.deck; renderAll(); }
 function place(card, z) {
@@ -127,14 +128,17 @@ function summary() {
     ['AI capability', first(4) && first(4).title], ['Main pain point', first(2) && first(2).title],
     ['Main gain', first(8) && first(8).title], ['Today', b.today], ['With AI', b.target], ['Investment', b.invest],
     ['Running cost', b.running], ['Data and feasibility', b.data], ['Biggest risk', b.risk],
-    ['Guardrails', `${(S.zones[11] || []).filter(t => t.trim()).length} defined`], ['Case check', tips ? `${tips} open tip(s)` : 'complete'],
+    ['Guardrails', tf('{n} defined', { n: (S.zones[11] || []).filter(line => line.trim()).length })],
+    ['Case check', tips ? tf('{n} open tip(s)', { n: tips }) : t('complete')],
   ].filter(([, v]) => v);
-  return `## Executive summary\n\n${b.verdict ? `**Recommendation:** ${b.verdict}\n\n` : ''}| | |\n|---|---|\n${rows.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}\n\n`;
+  const verdict = b.verdict ? `**${t('Recommendation')}:** ${b.verdict}\n\n` : '';
+  return `## ${t('Executive summary')}\n\n${verdict}| | |\n|---|---|\n${rows.map(([k, v]) => `| ${t(k)} | ${v} |`).join('\n')}\n\n`;
 }
 function markdown() {
   const line = (it, i) => typeof it === 'string' ? `${i + 1}. ${it}` : `- **${it.title}**${it.desc ? ` — ${it.desc}` : ''}`;
-  const r = readability(), score = r ? `_Readability: LIX ${r.lix}, Flesch–Kincaid grade ${r.grade}_\n\n` : '';
-  const step = z => `## Step ${z}. ${$('h3', ZONES[z]).textContent}\n${(S.zones[z] || []).filter(Boolean).map(line).join('\n') || '_Empty_'}`;
+  const r = readability(), score = r ? `_${tf('Readability: LIX {lix}, Flesch–Kincaid grade {grade}', r)}_\n\n` : '';
+  const items = z => (S.zones[z] || []).filter(Boolean).map(line).join('\n') || `_${t('Empty')}_`;
+  const step = z => `## ${tf('Step {z}.', { z })} ${$('h3', ZONES[z]).textContent}\n${items(z)}`;
   return `# ${S.title}\n\n${summary()}${score}${STEPS.map(step).join('\n\n')}\n`;
 }
 function addSticky() {
@@ -204,15 +208,15 @@ document.addEventListener('keydown', e => {
   if (shortcut && !mod && !typing && !e.altKey) { e.preventDefault(); ACT[shortcut[0]]({ dataset: shortcut[1] || {} }); }
 });
 document.addEventListener('input', e => {
-  const t = e.target;
-  if (t.matches('.step-row textarea')) { S.zones[t.dataset.z][+t.dataset.i] = t.value; fit(t); typed(); }
-  if (t.matches('.sticky textarea')) { S.stickies.find(n => n.id === t.dataset.s).t = t.value; typed(); }
-  if (t === $('#title')) { S.title = t.value; typed(); }
-  if (t.matches('#biz textarea')) { S.business[t.dataset.b] = t.value; typed(); }
-  if (t === $('#customIn')) {
-    const n = words(t.value).length, hint = $('#customHint');
+  const target = e.target;
+  if (target.matches('.step-row textarea')) { S.zones[target.dataset.z][+target.dataset.i] = target.value; fit(target); typed(); }
+  if (target.matches('.sticky textarea')) { S.stickies.find(n => n.id === target.dataset.s).t = target.value; typed(); }
+  if (target === $('#title')) { S.title = target.value; typed(); }
+  if (target.matches('#biz textarea')) { S.business[target.dataset.b] = target.value; typed(); }
+  if (target === $('#customIn')) {
+    const n = words(target.value).length, hint = $('#customHint');
     hint.className = n > 12 ? 'warn' : '';
-    hint.textContent = n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`;
+    hint.textContent = t(n > 12 ? `${n} words. Shorter cards are read faster (aim for 12 or fewer).` : `${n} / 12 words`);
   }
 });
 $('#custom').addEventListener('submit', e => {
