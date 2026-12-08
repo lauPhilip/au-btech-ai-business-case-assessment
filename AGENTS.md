@@ -29,7 +29,7 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `canvas.js` | The canvas surface: camera, pan and zoom gestures, drag and drop, and image export |
 | `facilitate.js` | Teacher tools: the step timer shared with the room, present mode and dot-voting on sticky notes |
 | `live.js` | Live rooms: peer-to-peer sync with PeerJS, the optional room password, patches, cursors and announcements |
-| `sw.js` | Offline support: precaches the app, cases and pinned libraries, and serves them stale-while-revalidate. Add new app files and cases to its lists |
+| `sw.js` | Offline support: precaches the app, cases and pinned libraries; serves the app network-first with the cache as fallback, and the pinned libraries cache-first. Add new app files and cases to its lists |
 | `case_examples/*.json` | Teaching cases, plus `index.json`, the manifest the gallery reads. A new case needs a manifest entry and a line in `sw.js` |
 | `docs/` | Images of the real canvas: `canvas.gif` for the README, and `canvas-desktop.webp` and `canvas-phone.webp` for the landing page. Re-capture them when the canvas changes visibly |
 | `tests/`, `playwright.config.ts`, `package.json` | Browser tests only. The app never depends on them. |
