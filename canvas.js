@@ -42,10 +42,6 @@ function fitBoard() {
   const frame = $('#frame');
   for (let pass = 0; pass < 2; pass++) focusRect({ x: 0, y: -30, w: frame.offsetWidth, h: frame.offsetHeight + 30 });
 }
-function focusBusiness() {
-  const el = $('#biz');
-  focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1);
-}
 function focusZone(z) {
   const el = ZONES[z];
   focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2);

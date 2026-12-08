@@ -1,4 +1,4 @@
-/* AU BTECH AI Business Case Canvas, board interface: rendering, 33A placement rules, cases and files, actions and start-up. Keyboard and form input are handled in input.js. Builds on state.js; the health check lives in coach.js, and the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, board interface: rendering, 33A placement rules, cases and files, actions and start-up. Keyboard and form input are handled in input.js. Builds on state.js; the canvas surface and live rooms live in canvas.js (see AGENTS.md). */
 'use strict';
 const KEYS = {
   n: ['sticky'], c: ['deck'], f: ['focus'], 0: ['fit'], '?': ['help'],
@@ -102,7 +102,6 @@ function renderAll() {
   renderDeck();
   renderSteps();
   renderStickies();
-  renderCheck();
   if (document.activeElement !== $('#title')) $('#title').value = S.title;
   $$('#biz textarea').forEach(area => { if (document.activeElement !== area) area.value = S.business[area.dataset.b] || ''; });
   $$('.step-row textarea').forEach(fit);
@@ -175,23 +174,21 @@ function download(href, name) {
   setTimeout(() => URL.revokeObjectURL(href), 2000);
 }
 function summary() {
-  const first = z => (S.zones[z] || [])[0], b = S.business, tips = healthCheck().length;
+  const first = z => (S.zones[z] || [])[0], b = S.business;
   const rows = [
     ['AI capability', first(4) && first(4).title], ['Main pain point', first(2) && first(2).title],
     ['Main gain', first(8) && first(8).title], ['Today', b.today], ['With AI', b.target], ['Investment', b.invest],
     ['Running cost', b.running], ['Data and feasibility', b.data], ['Biggest risk', b.risk],
     ['Guardrails', `${(S.zones[11] || []).filter(line => line.trim()).length} defined`],
-    ['Case check', tips ? `${tips} open tip(s)` : 'no open tips'],
   ].filter(([, v]) => v);
   const verdict = b.verdict ? `**Recommendation:** ${b.verdict}\n\n` : '';
   return `## Executive summary\n\n${verdict}| | |\n|---|---|\n${rows.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}\n\n`;
 }
 function markdown() {
   const line = (it, i) => typeof it === 'string' ? `${i + 1}. ${it}` : `- **${it.title}**${it.desc ? ` — ${it.desc}` : ''}`;
-  const r = readability(), score = r ? `_Readability: LIX ${r.lix}, Flesch–Kincaid grade ${r.grade}_\n\n` : '';
   const items = z => (S.zones[z] || []).filter(Boolean).map(line).join('\n') || '_Empty_';
   const step = z => `## Step ${z}. ${$('h3', ZONES[z]).textContent}\n${items(z)}`;
-  return `# ${S.title}\n\n${summary()}${score}${STEPS.map(step).join('\n\n')}\n`;
+  return `# ${S.title}\n\n${summary()}${STEPS.map(step).join('\n\n')}\n`;
 }
 function addSticky() {
   const a = visibleArea(), id = uid();
@@ -227,11 +224,9 @@ const ACT = {
   fit: () => fitBoard(),
   undo: el => undo(+el.dataset.d),
   help: () => { localStorage.setItem(`${KEY}_seen_help`, '1'); $('#helpDlg').showModal(); },
-  score: () => $('#checkDlg').showModal(),
   step: el => { if ($('#world').contains(document.activeElement)) document.activeElement.blur(); select(+el.dataset.z); focusZone(ui.active); },
   go: el => { select(STEPS[(STEPS.indexOf(ui.active) + +el.dataset.d + STEPS.length) % STEPS.length]); focusZone(ui.active); },
   focus: () => focusZone(ui.active),
-  biz: () => { focusBusiness(); $('#biz textarea').focus({ preventScroll: true }); },
   deck: () => $('#deckBtn').setAttribute('aria-pressed', !document.body.classList.toggle('deck-closed')),
   sticky: addSticky,
   unstick: el => { S.stickies = S.stickies.filter(n => n.id !== el.dataset.s); commit(); },

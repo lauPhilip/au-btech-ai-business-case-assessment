@@ -39,16 +39,6 @@ test('a sticky note can be written and promoted into a zone', async ({ page, isM
   expect((await board(page)).stickies).toHaveLength(0);
 });
 
-test('the case check flags the anti-pattern and passes a good case', async ({ page }) => {
-  await openCanvas(page, '?case=case_9_antipattern_ai_magic');
-  await expect(page.locator('#score')).toContainText('7 tips');
-  await page.goto('/canvas.html?case=case_1_hr_cv_screening');
-  await expect(page.locator('#score')).toContainText('No open tips');
-  await page.click('#score');
-  await page.click('#checkList [data-act="present"]');
-  await expect(page.locator('body')).toHaveClass(/presenting/);
-});
-
 test('a malformed board file is cleaned instead of crashing', async ({ page }) => {
   const errors = await openCanvas(page, '?case=blank');
   const bad = { title: 42, zones: { 1: [{ title: 'object line' }, 7], 3: ['plain', { desc: 'no title' }], 4: [{ title: 'x', color: 'red' }] }, stickies: [{ x: 'a' }] };

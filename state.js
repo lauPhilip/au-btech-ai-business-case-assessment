@@ -1,4 +1,4 @@
-/* AU BTECH AI Business Case Canvas, data model: shared helpers, the board state, validation of anything loaded or received, persistence, undo history and the readability formulas. Loaded first; app.js and canvas.js build on it (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, data model: shared helpers, the board state, validation of anything loaded or received, persistence, and undo history. Loaded first; app.js and canvas.js build on it (see AGENTS.md). */
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -78,7 +78,6 @@ function record() {
 function commit() { record(); renderAll(); }
 function typed() {
   save();
-  renderCheck();
   clearTimeout(ui.typing);
   ui.typing = setTimeout(record, 400);
 }
@@ -94,16 +93,5 @@ function undo(dir) {
 }
 
 const words = t => String(t || '').match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [];
-const syllables = w => Math.max(1, (w.toLowerCase().replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').match(/[aeiouyæøå]+/g) || []).length);
-function readability() {
-  const teamText = z => ZONES[z].dataset.kind === 'steps' ? S.zones[z] : S.zones[z].filter(c => c.id.startsWith('c-')).map(c => c.title);
-  const lines = STEPS.flatMap(teamText).filter(t => t && t.trim());
-  const w = lines.flatMap(words);
-  if (!w.length) return null;
-  const sentences = lines.reduce((n, t) => n + Math.max(1, (t.match(/[.!?:;]+(?=\s|$)/g) || []).length), 0);
-  const lix = w.length / sentences + 100 * w.filter(x => x.length > 6).length / w.length;
-  const grade = 0.39 * w.length / sentences + 11.8 * w.reduce((n, x) => n + syllables(x), 0) / w.length - 15.59;
-  return { lix: Math.round(lix), grade: Math.max(0, Math.round(grade)), long: lines.filter(t => words(t).length > 15).length };
-}
 
 S = normalise(read());

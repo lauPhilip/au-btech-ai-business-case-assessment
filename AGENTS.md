@@ -23,10 +23,9 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `app.css` | Canvas page styles and design tokens |
 | `favicon.svg` | The mark, used as favicon and logo |
 | `cards.js` | The card library (data only): the 33A AI and ethics cards, and role, friction, resource, value and output cards for many sectors. Each card's `s` field lists its sectors for the deck search. Keep one card per line |
-| `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
+| `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence and undo history |
 | `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions and start-up |
 | `input.js` | Keyboard and form input: shortcuts, typing into lines, notes, cards and fields, line reordering, the custom-card form, board files and joining a room |
-| `coach.js` | Coaching: the case health check rules and the Case check chip and panel, including the readability score |
 | `canvas.js` | The canvas surface: camera, pan and zoom gestures, drag and drop, and image export |
 | `facilitate.js` | Teacher tools: the step timer shared with the room, present mode and dot-voting on sticky notes |
 | `live.js` | Live rooms: peer-to-peer sync with PeerJS, the optional room password, patches, cursors and announcements |
@@ -68,7 +67,7 @@ The table below records the UX laws and standards that the design follows. Use i
 | Goal-gradient and Zeigarnik effects | The step track in the deck panel groups the 11 steps as before, how, after and ethics, and shows which are filled and which are still open. |
 | Contrast (WCAG 1.4.3) | Text is at least 4.5:1. Card text colour is computed from the 33A card colour's luminance, so the light cards get dark text. |
 | Semantic zoom | Below 85 % zoom the board switches to an overview: titles and process lines are drawn larger, and descriptions and edit buttons are hidden, so text stays readable and nothing tiny can be mis-tapped. |
-| Readability | Card titles aim for 12 words or fewer and process lines for 15 or fewer. The Case check panel scores the team's text with LIX (Björnsson) and the Flesch–Kincaid grade, next to the health-check tips. |
+| Readability | Card titles aim for 12 words or fewer; the write-your-own box counts words as you type. |
 
 ## Commits and pull requests
 

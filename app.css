@@ -33,18 +33,12 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
   padding: 0 10px; font-weight: 700; font-size: 15px; background: none; text-overflow: ellipsis; }
 .title:hover { border-color: var(--line); }
 .title:focus { border-color: var(--accent); outline: none; }
-.bar #score { padding: 0 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#score.ok { background: #e7f6ec; color: #14532d; }
-#score.warn { background: #fff1e0; color: #7c2d12; }
 #world.far .card p, #world.far .zone header p, #world.far .x, #world.far .add { display: none; }
 #world.far .zone h3 { font-size: 26px; }
 #world.far .card strong { font-size: 20px; } #world.far .card.std .cat { font-size: 14px; }
 #world.far .step-row textarea { font-size: 19px; }
 #world.far .empty { font-size: 18px; }
 #world.far .biz h3 { font-size: 26px; } #world.far .biz label { font-size: 16px; } #world.far .biz textarea { font-size: 19px; }
-.step-row.long { box-shadow: 0 0 0 2px #f59e0b; }
-.step-row.long::after { content: "> 15 words"; align-self: center; padding: 2px 6px; border-radius: 4px; background: #fff1e0;
-  color: var(--warn); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .bar select { border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; max-width: 170px; }
 
 #viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab;
@@ -197,12 +191,6 @@ dialog input { height: var(--hit); padding: 0 12px; border: 1px solid var(--line
 dialog dl { display: grid; gap: 4px 0; margin: 0 0 16px; font-size: 14px; }
 dialog dt { font-weight: 700; } dialog dd { margin: 0 0 8px; color: var(--ink-2); }
 .keys { font-size: 13px; }
-.check { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
-.check li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-left: 4px solid var(--badge);
-  border-radius: var(--r-sm); background: var(--bg); font-size: 14px; }
-.check li span { flex: 1; } .check li.done { border-left-color: var(--ok); }
-.check button { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); background: #fff; font-weight: 600; }
-.read { font-size: 13px; }
 dialog h3 { margin: 8px 0; font-size: 15px; }
 dialog .row.start { justify-content: flex-start; margin: 0 0 16px; }
 dialog .row.start button { border: 1px solid var(--line); }
@@ -239,8 +227,7 @@ dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right
   .bar span, .logo b { display: none; }
   .bar #stepLabel { display: block; font-size: 13px; }
   .title { flex: 1; width: auto; }
-  .bar #score { padding: 0 8px; font-size: 12px; }
-  .zoom-bar, .deck-closed .zoom-bar { right: 8px; bottom: calc(46vh + 16px); }
+    .zoom-bar, .deck-closed .zoom-bar { right: 8px; bottom: calc(46vh + 16px); }
   .creation-bar { top: 68px; transform: none; }
   .timer { top: 124px; }
   .bar [data-act="focus"] { display: none; }
