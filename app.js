@@ -22,23 +22,21 @@ const CATEGORIES = {
 };
 const SEARCH_HINT = { role: 'nurse', friction: 'downtime', resource: 'images', value: 'waste', capability: 'reads', ethics: 'privacy' };
 const ZONE_CATEGORY = { 2: 'friction', 3: 'role', 6: 'resource', 8: 'value', 9: 'output', 10: 'ethics' };
-function cardHTML(c, attrs, removable, z) {
-  const remove = removable ? `<button class="x" data-act="del" ${attrs} aria-label="Remove ${esc(c.title)}">×</button>` : '';
-  const editable = removable && c.id.startsWith('c-') ? ' contenteditable="plaintext-only" spellcheck="true" data-edit title="Tap to edit"' : '';
+function cardHTML(c, attrs, onBoard, z) {
+  const editable = onBoard && c.id.startsWith('c-') ? ' contenteditable="plaintext-only" spellcheck="true" data-edit title="Tap to edit"' : '';
   const body = `<strong${editable}>${esc(c.title)}</strong>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}`;
   if (c.color) {
     return `<div class="card std cap" ${attrs} style="--cat:${c.color};--t:${contrast(c.color)}">`
       + `<div class="cat"><i data-lucide="sparkles"></i>#${esc(c.number)} · ${esc(c.complexity)}</div>${body}`
-      + `<i class="mark" data-lucide="sparkles"></i>${remove}</div>`;
+      + '<i class="mark" data-lucide="sparkles"></i></div>';
   }
   const cat = c.icon ? 'ethics' : ZONE_CATEGORY[c.z || z] || 'value', [label, symbol] = CATEGORIES[cat], icon = esc(c.icon || symbol);
   return `<div class="card std" data-cat="${cat}" ${attrs}><div class="cat"><i data-lucide="${icon}"></i>${label}</div>`
-    + `${body}<i class="mark" data-lucide="${icon}"></i>${remove}</div>`;
+    + `${body}<i class="mark" data-lucide="${icon}"></i></div>`;
 }
 function stepRowHTML(z, line, i) {
   return `<div class="step-row"><span class="handle" data-z="${z}" data-i="${i}" title="Drag to reorder" aria-hidden="true">${i + 1}</span>`
-    + `<textarea rows="1" data-z="${z}" data-i="${i}" placeholder="Describe step ${i + 1}" aria-label="Step ${z}, line ${i + 1}">${esc(line)}</textarea>`
-    + `<button class="x" data-act="del" data-z="${z}" data-i="${i}" aria-label="Remove line ${i + 1}">×</button></div>`;
+    + `<textarea rows="1" data-z="${z}" data-i="${i}" placeholder="Describe step ${i + 1}" aria-label="Step ${z}, line ${i + 1}">${esc(line)}</textarea></div>`;
 }
 function renderZone(z) {
   const el = ZONES[z], items = S.zones[z] || [];
@@ -90,14 +88,15 @@ function renderSteps() {
   $('#stepLabel').textContent = `Step ${ui.active} of ${STEPS.length} · ${$('h3', ZONES[ui.active]).textContent}`;
 }
 function renderStickies() {
-  $('#stickies').innerHTML = S.stickies.map(n => `<div class="sticky" data-s="${n.id}" style="left:${n.x}px;top:${n.y}px;--s:${n.c}">`
+  $('#stickies').innerHTML = S.stickies.map(n => `<div class="sticky" data-s="${n.id}" tabindex="-1" aria-label="Sticky note" style="left:${n.x}px;top:${n.y}px;--s:${n.c}">`
     + `<div class="grip" title="Drag to move, or drop into a zone"><button class="vote${n.v ? ' has' : ''}" data-act="vote" data-s="${n.id}"`
-    + ` aria-label="Vote for this note, ${n.v || 0} votes">+1 · ${n.v || 0}</button><button class="x" data-act="unstick" data-s="${n.id}" aria-label="Delete note">×</button></div>`
+    + ` aria-label="Vote for this note, ${n.v || 0} votes">+1 · ${n.v || 0}</button></div>`
     + `<textarea data-s="${n.id}" aria-label="Sticky note" placeholder="Type an idea…">${esc(n.t)}</textarea></div>`).join('');
 }
 function renderAll() {
   const f = document.activeElement, card = f && f.matches('[data-edit]') && f.closest('.card');
   const keep = f && f.matches('#world textarea') && { z: f.dataset.z, i: f.dataset.i, s: f.dataset.s, at: f.selectionStart };
+  const picked = f && f.matches('.zone .card, .sticky') && (f.dataset.s ? `.sticky[data-s="${f.dataset.s}"]` : `.zone .card[data-z="${f.dataset.z}"][data-i="${f.dataset.i}"]`);
   STEPS.forEach(renderZone);
   renderDeck();
   renderSteps();
@@ -108,6 +107,7 @@ function renderAll() {
   if (window.lucide) lucide.createIcons();
   const field = keep && $(keep.s ? `textarea[data-s="${keep.s}"]` : `textarea[data-z="${keep.z}"][data-i="${keep.i}"]`);
   if (field) { field.focus({ preventScroll: true }); field.setSelectionRange(keep.at, keep.at); }
+  if (picked && $(picked)) $(picked).focus({ preventScroll: true });
   if (card) editCard($(`.zone .card[data-z="${card.dataset.z}"][data-i="${card.dataset.i}"] [data-edit]`));
 }
 function editCard(title) {
@@ -201,7 +201,7 @@ function addSticky() {
 const ACT = {
   own: () => { $('#deck').classList.add('adding'); $('#customIn').focus(); },
   place: el => place(DECKS[ui.tab][el.dataset.i], +el.dataset.target),
-  del: el => { S.zones[el.dataset.z].splice(+el.dataset.i, 1); commit(); },
+  del: el => { S.zones[el.dataset.z].splice(+el.dataset.i, 1); commit(); toast('Deleted · Ctrl+Z to undo'); },
   addLine: el => { S.zones[el.dataset.z].push(''); commit(); $$('textarea', ZONES[el.dataset.z]).pop().focus(); },
   md: () => navigator.clipboard.writeText(markdown()).then(() => toast('Report copied as Markdown'), () => toast('Clipboard blocked by the browser', 1)),
   save: () => {
@@ -230,6 +230,7 @@ const ACT = {
   deck: () => $('#deckBtn').setAttribute('aria-pressed', !document.body.classList.toggle('deck-closed')),
   sticky: addSticky,
   unstick: el => { S.stickies = S.stickies.filter(n => n.id !== el.dataset.s); commit(); },
+  trash: el => { ACT.unstick(el); toast('Deleted · Ctrl+Z to undo'); },
 };
 
 document.addEventListener('click', e => {

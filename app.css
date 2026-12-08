@@ -33,7 +33,7 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
   padding: 0 10px; font-weight: 700; font-size: 15px; background: none; text-overflow: ellipsis; }
 .title:hover { border-color: var(--line); }
 .title:focus { border-color: var(--accent); outline: none; }
-#world.far .card p, #world.far .zone header p, #world.far .zone .x, #world.far .add { display: none; }
+#world.far .card p, #world.far .zone header p, #world.far .add { display: none; }
 #world.far .zone h3 { font-size: 26px; }
 #world.far .card strong { font-size: 20px; } #world.far .card.std .cat { font-size: 14px; }
 #world.far .step-row textarea { font-size: 19px; }
@@ -98,15 +98,13 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 #deckSearch:focus { outline: 2px solid var(--accent); outline-offset: 0; } #deck.writing #deckSearch { display: none; }
 .card.std { --cat: var(--ink-2); padding: 0 0 12px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--cat) 28%, #fff);
   background: #fff repeating-linear-gradient(transparent 0 20px, color-mix(in srgb, var(--cat) 9%, transparent) 20px 21px) 0 30px / 100% calc(100% - 30px) no-repeat; }
-.card.std .cat { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 32px 0 10px; background: var(--cat); color: var(--t, #fff);
+.card.std .cat { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; background: var(--cat); color: var(--t, #fff);
   font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .card.std .cat svg { flex: none; width: 15px; height: 15px; }
 .card.std strong, .card.std p { padding: 0 12px; } .card.std strong { margin-top: 8px; }
 .card.std .mark { position: absolute; right: -12px; bottom: -14px; width: 72px; height: 72px; color: var(--cat); opacity: .1; pointer-events: none; }
 .card[data-cat="friction"] { --cat: #be123c; } .card[data-cat="role"] { --cat: #0369a1; } .card[data-cat="resource"] { --cat: #b45309; }
 .card[data-cat="value"] { --cat: #047857; } .card[data-cat="output"] { --cat: #6d28d9; } .card[data-cat="ethics"] { --cat: #235272; }
-.card .x { position: absolute; top: 0; right: 0; min-width: 30px; min-height: 30px; font-size: 18px; line-height: 1; color: inherit; opacity: .75; }
-.card.std .x { color: var(--t, #fff); } .card .x:hover { opacity: 1; background: rgba(0, 0, 0, .12); }
 
 .step-row { display: flex; align-items: flex-start; gap: 6px; padding: 2px 2px 2px 10px; background: #fff;
   border-radius: var(--r-sm); box-shadow: 0 1px 2px rgba(16, 42, 60, .12); }
@@ -118,7 +116,6 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
   resize: none; overflow: hidden; field-sizing: content; }
 .step-row textarea:focus { outline: none; }
 .step-row:focus-within { box-shadow: 0 0 0 2px var(--accent); }
-.step-row .x { opacity: .55; font-size: 18px; }
 .add { justify-self: start; padding: 0 10px; color: var(--accent-2); font-weight: 600; font-size: 14px; }
 
 #stickies { position: absolute; top: 0; left: 0; }
@@ -136,8 +133,6 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .grip { display: flex; justify-content: flex-end; align-items: center; padding-left: 6px; height: 28px; cursor: grab; touch-action: none; }
 .sticky textarea { flex: 1; padding: 0 14px 14px; border: 0; background: none; resize: none; font-size: 16px; line-height: 1.35; }
 .sticky textarea:focus { outline: none; }
-.sticky .x { min-width: 30px; min-height: 28px; font-size: 20px; line-height: 1; color: var(--ink-2); }
-.sticky .x:hover { color: var(--ink); background: rgba(16, 42, 60, .1); }
 #deck { position: fixed; z-index: 15; top: 72px; right: 12px; bottom: 12px; width: 360px; display: flex; flex-direction: column;
   background: var(--panel); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
 #deckStep { display: flex; gap: 10px; align-items: flex-start; padding: 12px 8px 8px; }
@@ -247,3 +242,7 @@ dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right
   body:has(#world textarea:focus, #world [data-edit]:focus) .zoom-bar { bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+#bin { position: fixed; z-index: 90; left: 50%; bottom: 20px; display: none; align-items: center; gap: 10px; min-height: 56px; padding: 0 24px;
+  transform: translateX(-50%); border: 2px dashed #b91c1c; border-radius: 999px; background: #fff; color: #b91c1c; font-weight: 700; box-shadow: var(--shadow); }
+.carrying #bin { display: flex; } #bin.over { background: #b91c1c; color: #fff; transform: translateX(-50%) scale(1.08); }
+.zone .card:focus, .sticky:focus { outline: 3px solid var(--accent); outline-offset: 2px; }

@@ -91,14 +91,14 @@ document.addEventListener('click', e => {
 
 const dropTarget = (x, y) => {
   const el = document.elementFromPoint(x, y);
-  return { zone: el && el.closest('.zone'), deck: el && el.closest('#deck') };
+  return { zone: el && el.closest('.zone'), deck: el && el.closest('#deck'), bin: el && el.closest('#bin') };
 };
-function drop(src, { zone, deck }) {
+function drop(src, { zone, deck, bin }) {
   const from = src.dataset.z, i = +src.dataset.i, z = zone && +zone.dataset.z;
   const card = from ? S.zones[from][i] : DECKS[ui.tab][i], cardZone = zone && zone.dataset.kind !== 'steps';
   const home = from ? homeOf(card, +from) : card.z || DECK_HOME[ui.tab];
   if (!zone) {
-    if (from && deck) { S.zones[from].splice(i, 1); commit(); toast('Card removed from the board'); }
+    if (from && (deck || bin)) ACT.del(src);
     return;
   }
   if (+from === z) return;
@@ -107,9 +107,9 @@ function drop(src, { zone, deck }) {
   if (from) S.zones[from].splice(i, 1);
   if (!place(card, z) && from) { S.zones[from].splice(i, 0, card); commit(); }
 }
-function dropSticky(el, { zone, deck }) {
+function dropSticky(el, { zone, deck, bin }) {
   const note = S.stickies.find(n => n.id === el.dataset.s), z = zone && +zone.dataset.z;
-  if (deck) { ACT.unstick(el); return toast('Note deleted · Undo brings it back'); }
+  if (deck || bin) return ACT.trash(el);
   if (z === 4 || z === 10) { renderStickies(); return toast(`Step ${z} only takes cards from the deck`, 1); }
   if (z) {
     if (place({ id: `c-${uid()}`, title: note.t.trim() || 'Untitled note', desc: '' }, z)) { ACT.unstick(el); toast(`Note added to step ${z}`); }
@@ -123,6 +123,7 @@ function startDrag() {
   const src = drag.src;
   drag.on = true;
   drag.sticky = !!src.dataset.s;
+  carrying(true);
   moved = 99;
   if (drag.sticky) {
     drag.ox = parseFloat(src.style.left);
@@ -134,6 +135,10 @@ function startDrag() {
   drag.ghost = Object.assign(src.cloneNode(true), { className: `${src.className} ghost` });
   drag.ghost.style.width = `${src.offsetWidth}px`;
   document.body.append(drag.ghost);
+}
+function carrying(on) {
+  document.body.classList.toggle('carrying', on);
+  if (!on) $('#bin').classList.remove('over');
 }
 function highlight(zone) {
   $$('.zone.over').forEach(z => z !== zone && z.classList.remove('over'));
@@ -150,6 +155,7 @@ document.addEventListener('pointerdown', e => {
   moved = 0;
   if (line && e.button < 1) {
     drag = { line: true, z: line.dataset.z, from: +line.dataset.i, id: e.pointerId };
+    carrying(true);
     return line.closest('.step-row').classList.add('moving');
   }
   if (handle && e.button < 1 && !e.target.closest('button, [data-edit]')) {
@@ -172,6 +178,7 @@ addEventListener('pointermove', e => {
     applyCam();
   }
   if (!drag || e.pointerId !== drag.id) return;
+  $('#bin').classList.toggle('over', !!dropTarget(e.clientX, e.clientY).bin);
   if (drag.line) {
     drag.to = lineTarget(e.clientX, e.clientY, drag.z);
     return $$('.step-row').forEach(row => row.classList.toggle('line-target', $('.handle', row).dataset.z === drag.z && +$('.handle', row).dataset.i === drag.to && drag.to !== drag.from));
@@ -194,15 +201,15 @@ addEventListener('pointermove', e => {
   last = pts.size ? pinch() : null;
   if (!pts.size) vp.classList.remove('panning');
   if (!drag || e.pointerId !== drag.id) return;
-  if (drag.line) {
-    const d = drag;
-    drag = null;
-    $$('.moving, .line-target').forEach(row => row.classList.remove('moving', 'line-target'));
-    if (type === 'pointerup' && d.to != null) moveLine(d.z, d.from, d.to);
-    return;
-  }
   const d = drag, target = type === 'pointerup' ? dropTarget(e.clientX, e.clientY) : {};
   drag = null;
+  carrying(false);
+  if (d.line) {
+    $$('.moving, .line-target').forEach(row => row.classList.remove('moving', 'line-target'));
+    if (target.bin) return ACT.del({ dataset: { z: d.z, i: d.from } });
+    if (d.to != null) moveLine(d.z, d.from, d.to);
+    return;
+  }
   highlight(null);
   if (d.sticky) { d.src.classList.remove('dragging'); dropSticky(d.src, target); }
   else if (d.on) { d.ghost.remove(); if (type === 'pointerup') drop(d.src, target); }
