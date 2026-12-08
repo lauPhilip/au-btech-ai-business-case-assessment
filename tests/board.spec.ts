@@ -93,6 +93,7 @@ test('the keyboard can pan the canvas and remove a placed card', async ({ page, 
 test('the team edits its own cards in place, but official cards stay locked', async ({ page }) => {
   await openCanvas(page, '?case=case_1_hr_cv_screening');
   await page.click('#steps [data-z="3"]');
+  await page.click('#deckCards .own');
   await page.fill('#customIn', 'Works council');
   await page.click('#custom .primary');
   const title = page.locator('[data-z="3"] .card [data-edit]');
@@ -141,7 +142,9 @@ test('on phones the deck steps aside while typing on the board, but not in the c
   await expect(page.locator('#deck')).toBeHidden();
   await page.locator('[data-z="1"] textarea').first().blur();
   await expect(page.locator('#deck')).toBeVisible();
-  await page.locator('#customIn').focus();
+  await page.click('#steps [data-z="2"]');
+  await page.click('#deckCards .own');
+  await expect(page.locator('#customIn')).toBeFocused();
   await expect(page.locator('#deck')).toBeVisible();
 });
 
@@ -200,4 +203,16 @@ test('the deck can be searched across sectors and AI cards read as cards', async
   const ai = page.locator('#deckCards .card.cap').first();
   await expect(ai.locator('.cat')).toContainText('#1');
   await expect(ai.locator('p')).toBeVisible();
+});
+
+test('dragging across the board never selects its text', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse drag');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  const zone = (await page.locator('.zone[data-z="9"] h3').boundingBox())!;
+  const line = (await page.locator('.zone[data-z="5"] .step-row').first().boundingBox())!;
+  await page.mouse.move(zone.x + 2, zone.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(line.x + 40, line.y + 10, { steps: 8 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
 });

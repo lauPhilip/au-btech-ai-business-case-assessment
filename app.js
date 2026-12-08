@@ -202,7 +202,7 @@ function addSticky() {
 }
 
 const ACT = {
-  own: () => $('#customIn').focus(),
+  own: () => { $('#deck').classList.add('adding'); $('#customIn').focus(); },
   place: el => place(DECKS[ui.tab][el.dataset.i], +el.dataset.target),
   del: el => { S.zones[el.dataset.z].splice(+el.dataset.i, 1); commit(); },
   addLine: el => { S.zones[el.dataset.z].push(''); commit(); $$('textarea', ZONES[el.dataset.z]).pop().focus(); },
