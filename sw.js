@@ -1,6 +1,7 @@
-/* AU BTECH AI Business Case Canvas, offline support: a service worker that precaches both pages, all scripts, the cases and the pinned libraries, then serves from cache while refreshing in the background (stale-while-revalidate), so a dropped classroom connection never stops a session. Registered by index.html and app.js (see AGENTS.md). */
+/* AU BTECH AI Business Case Canvas, offline support: a service worker that precaches both pages, all scripts, the cases and the pinned libraries, then serves the app's own files network-first (so a new version shows at once) and falls back to the cache when the connection is slow or gone, so a dropped classroom connection never stops a session. The pinned libraries never change, so they are served cache-first. Registered by index.html and app.js (see AGENTS.md). */
 'use strict';
-const CACHE = 'ai-business-case-canvas-v4';
+const CACHE = 'ai-business-case-canvas-v5';
+const PATIENCE_MS = 3000;
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js',
   'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js',
@@ -28,15 +29,31 @@ self.addEventListener('activate', event => {
     .then(() => self.clients.claim()));
 });
 
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms, null));
+
+async function networkFirst(cache, request, key) {
+  const fresh = fetch(request).then(response => {
+    if (response.ok) cache.put(key, response.clone());
+    return response;
+  });
+  const quick = await Promise.race([fresh.catch(() => null), wait(PATIENCE_MS)]);
+  return quick || (await cache.match(key)) || fresh;
+}
+
+async function cacheFirst(cache, request) {
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) cache.put(request, response.clone());
+  return response;
+}
+
 self.addEventListener('fetch', event => {
   const { request } = event, url = new URL(request.url);
-  if (request.method !== 'GET' || (url.origin !== location.origin && !LIBS.includes(request.url))) return;
-  event.respondWith(caches.open(CACHE).then(async cache => {
-    const cached = await cache.match(request, { ignoreSearch: url.origin === location.origin });
-    const fresh = fetch(request).then(response => {
-      if (response.ok) cache.put(url.origin === location.origin ? url.pathname.slice(1) || './' : request, response.clone());
-      return response;
-    }).catch(() => cached);
-    return cached || fresh;
-  }));
+  if (request.method !== 'GET') return;
+  if (url.origin === location.origin) {
+    event.respondWith(caches.open(CACHE).then(cache => networkFirst(cache, request, `${url.origin}${url.pathname}`)));
+  } else if (LIBS.includes(request.url)) {
+    event.respondWith(caches.open(CACHE).then(cache => cacheFirst(cache, request)));
+  }
 });
