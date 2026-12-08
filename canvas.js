@@ -100,14 +100,14 @@ const dropTarget = (x, y) => {
 function drop(src, { zone, deck }) {
   const from = src.dataset.z, i = +src.dataset.i, z = zone && +zone.dataset.z;
   const card = from ? S.zones[from][i] : DECKS[ui.tab][i], cardZone = zone && zone.dataset.kind !== 'steps';
+  const home = from ? homeOf(card, +from) : card.z || DECK_HOME[ui.tab];
   if (!zone) {
     if (from && deck) { S.zones[from].splice(i, 1); commit(); toast('Card removed from the board'); }
     return;
   }
   if (+from === z) return;
   if (!cardZone) return toast(`Step ${z} is written as steps. Type a step, or drop a sticky note here.`, 1);
-  if (cardZone && card.color && z !== 4) return toast('AI capability cards belong in step 4', 1);
-  if (cardZone && card.icon && z !== 10) return toast('Ethics cards belong in step 10', 1);
+  if (z !== home) return toast(`${homeName(home)} cards belong in step ${home}`, 1);
   if (from) S.zones[from].splice(i, 1);
   if (!place(card, z) && from) { S.zones[from].splice(i, 0, card); commit(); }
 }

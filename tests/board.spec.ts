@@ -11,13 +11,19 @@ test('tapping a deck card places it in the selected zone, and undo reverts it', 
   expect(errors).toEqual([]);
 });
 
-test('cards drag between zones and back to the deck, and the 33A rules hold', async ({ page, isMobile }) => {
+test('every card only fits its own step, and cards drag back to the deck', async ({ page, isMobile }) => {
   test.skip(isMobile, 'mouse drag is desktop-only; touch drag is covered by tap-to-place');
   await openCanvas(page, '?case=case_1_hr_cv_screening');
   await drag(page, '#deckCards .card >> nth=2', '[data-z="3"]');
   await expect(page.locator('.toast').last()).toContainText('belong in step 4');
   await drag(page, '[data-z="3"] .card >> nth=0', '[data-z="6"]');
-  expect(await zoneIds(page, 6)).toContain('role-1');
+  await expect(page.locator('.toast').last()).toContainText('Role cards belong in step 3');
+  expect(await zoneIds(page, 6)).not.toContain('role-1');
+  expect(await zoneIds(page, 3)).toContain('role-1');
+  await page.click('#steps [data-z="3"]');
+  await drag(page, '#deckCards .card >> nth=0', '[data-z="10"]');
+  await expect(page.locator('.toast').last()).toContainText('Role cards belong in step 3');
+  expect(await zoneIds(page, 10)).not.toContain('role-1');
   await drag(page, '[data-z="6"] .card >> nth=0', '#deckCards');
   expect(await zoneIds(page, 6)).not.toContain('res-1');
 });

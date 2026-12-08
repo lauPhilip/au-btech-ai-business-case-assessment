@@ -123,6 +123,14 @@ function editCard(title) {
 function fit(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
 
 function select(z) { ui.active = z; ui.tab = ZONES[z].dataset.deck || ui.tab; renderAll(); }
+const DECK_HOME = { capability: 4, ethics: 10, friction: 2, role: 3, resource: 6, value: 8 };
+function homeOf(card, from) {
+  const deck = Object.keys(DECK_HOME).find(name => DECKS[name].some(c => c.id === card.id));
+  return card.z || (deck ? DECK_HOME[deck] : from);
+}
+function homeName(z) {
+  return z === 4 ? 'AI capability' : CATEGORIES[ZONE_CATEGORY[z]][0];
+}
 function place(card, z) {
   const el = ZONES[z], list = S.zones[z], max = +el.dataset.max || 99;
   if (el.dataset.kind === 'steps') list.push(card.title);
