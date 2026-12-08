@@ -1,5 +1,7 @@
 /* Landing page: the ways in for first-time and returning students, and old invite links. */
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
+
+const title = (page: Page) => page.evaluate(() => (window as any).eval("typeof S === 'undefined' ? null : S.title")).catch(() => null);
 
 test('a first visit offers to start a canvas or see the examples', async ({ page }) => {
   await page.goto('/');
@@ -7,16 +9,17 @@ test('a first visit offers to start a canvas or see the examples', async ({ page
   await expect(page.locator('#secondary')).toHaveText('See example cases');
   await page.click('#primary');
   await expect(page).toHaveURL(/canvas\.html$/);
-  await expect.poll(() => page.evaluate(() => (window as any).eval('S.title'))).toBe('Untitled AI business case');
+  await expect.poll(() => title(page)).toBe('Untitled AI business case');
 });
 
 test('a returning student continues, and a new canvas keeps the previous board', async ({ page }) => {
   await page.goto('/canvas.html?case=case_5_smart_factory');
-  await expect.poll(() => page.evaluate(() => (window as any).eval('S.title'))).toContain('Factory');
+  await expect.poll(() => title(page)).toContain('Factory');
   await page.goto('/');
   await expect(page.locator('#primary')).toContainText('Continue');
   await page.click('#secondary');
-  await expect.poll(() => page.evaluate(() => (window as any).eval('S.title'))).toBe('Untitled AI business case');
+  await expect(page).toHaveURL(/canvas\.html/);
+  await expect.poll(() => title(page)).toBe('Untitled AI business case');
   const previous = await page.evaluate(() => JSON.parse(localStorage.getItem('au_btech_canvas_v3_before_room') || '{}').title);
   expect(previous).toContain('Factory');
 });

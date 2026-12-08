@@ -105,6 +105,7 @@ function drop(src, { zone, deck }) {
     return;
   }
   if (+from === z) return;
+  if (!cardZone) return toast(`Step ${z} is written as steps. Type a step, or drop a sticky note here.`, 1);
   if (cardZone && card.color && z !== 4) return toast('AI capability cards belong in step 4', 1);
   if (cardZone && card.icon && z !== 10) return toast('Ethics cards belong in step 10', 1);
   if (from) S.zones[from].splice(i, 1);

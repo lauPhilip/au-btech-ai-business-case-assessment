@@ -46,11 +46,9 @@ function renderCheck() {
     || '<li class="done"><span>No open tips: every step is filled in and no classic mistakes were found. Whether the case is convincing is for your team and teacher to judge.</span>'
     + '<button type="button" data-act="present" data-close>Present</button>'
     + '<button type="button" data-act="md" data-close>Copy report</button></li>';
-  const long = r && r.long ? tf('{n} line(s) are over 15 words and marked in orange.', { n: r.long }) : t('No line is over 15 words.');
+  const long = r && r.long ? `${r.long} line(s) are over 15 words and marked in orange.` : 'No line is over 15 words.';
   $('#checkRead').textContent = r
-    ? `${tf('Readability: LIX {lix} ({band}), Flesch–Kincaid grade {grade}.', { ...r, band: t(band) })} ${long} ${t('Aim for LIX under 45.')}`
-    : t('Readability: write some process lines to get a LIX score.');
+    ? `Readability: LIX ${r.lix} (${band}), Flesch–Kincaid grade ${r.grade}. ${long} Aim for LIX under 45.`
+    : 'Readability: write some process lines to get a LIX score.';
   $$('.step-row textarea').forEach(area => area.parentNode.classList.toggle('long', words(area.value).length > 15));
-  translatePage($('#checkDlg'));
-  translatePage($('.board-bar'));
 }

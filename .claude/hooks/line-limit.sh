@@ -5,6 +5,7 @@ cd "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}" || exit 1
 limit=300; fail=0
 while IFS= read -r f; do
   [ -f "$f" ] || continue
+  grep -Iq . "$f" || continue
   n=$(wc -l < "$f")
   if [ "$n" -gt "$limit" ]; then echo "✗ $f has $n lines (max $limit). Split it into two files along a clear seam instead of compressing code; see AGENTS.md." >&2; fail=1; fi
   case "$f" in

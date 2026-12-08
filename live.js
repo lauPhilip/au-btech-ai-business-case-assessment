@@ -72,17 +72,17 @@ function greet(conn, { id, n }) {
   shareRoster();
 }
 function shareRoster() {
-  const roster = [{ id: live.me, n: text(live.name, 24) || t('Host') }, ...live.conns.filter(c => c.person).map(c => c.person)];
+  const roster = [{ id: live.me, n: text(live.name, 24) || 'Host' }, ...live.conns.filter(c => c.person).map(c => c.person)];
   send({ roster });
   people(roster);
 }
 function people(roster) {
   live.roster = (Array.isArray(roster) ? roster : []).slice(0, 60)
-    .filter(p => p && typeof p.n === 'string').map(p => text(p.n, 24) || t('Teammate'));
+    .filter(p => p && typeof p.n === 'string').map(p => text(p.n, 24) || 'Teammate');
   const initials = live.roster.map(n => n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase());
   const who = $('#liveBtn .who');
   who.textContent = initials.slice(0, 3).join(' ') + (initials.length > 3 ? ` +${initials.length - 3}` : '');
-  $('#liveBtn').title = live.roster.length ? live.roster.join(', ') : t('Work on this board together in real time');
+  $('#liveBtn').title = live.roster.length ? live.roster.join(', ') : 'Work on this board together in real time';
 }
 function apply(message) {
   const { full, patch } = message || {};

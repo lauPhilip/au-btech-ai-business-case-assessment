@@ -138,3 +138,60 @@ test('on phones the deck steps aside while typing on the board, but not in the c
   await page.locator('#customIn').focus();
   await expect(page.locator('#deck')).toBeVisible();
 });
+
+test('process steps and guardrails are written steps with no card deck', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  for (const z of ['1', '5', '7', '11']) {
+    await page.click(`#steps [data-z="${z}"]`);
+    await expect(page.locator('#deckWrite')).toBeVisible();
+    await expect(page.locator('#deckCards')).toBeHidden();
+  }
+  await page.click('#deckWrite button');
+  await expect(page.locator('[data-z="11"] textarea')).toBeFocused();
+  await page.keyboard.type('A human approves every email');
+  await page.locator('[data-z="11"] textarea').blur();
+  await page.click('#steps [data-z="2"]');
+  await expect(page.locator('#deckCards')).toBeVisible();
+  expect((await board(page)).zones[11]).toEqual(['A human approves every email']);
+});
+
+test('the guardrails sit in the lower-left box', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  const left = async (z: string) => (await page.locator(`.zone[data-z="${z}"]`).boundingBox())!.x;
+  expect(await left('11')).toBeLessThan(await left('10'));
+});
+
+test('with the deck closed, a compact bar still names the step and moves between steps', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  await page.click('[data-act="deck"]');
+  await expect(page.locator('#stepLabel')).toBeVisible();
+  await expect(page.locator('#stepLabel')).toHaveText('Step 4 of 11 · AI capability card');
+  await page.click('.stepper [data-d="1"]');
+  await expect(page.locator('#stepLabel')).toHaveText('Step 5 of 11 · The AI intervention');
+});
+
+test('a team can add its own role card from the deck', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  await page.click('#steps [data-z="3"]');
+  await page.click('#deckCards .own');
+  await expect(page.locator('#customIn')).toBeFocused();
+  await expect(page.locator('#customIn')).toHaveAttribute('placeholder', 'Write your own role card…');
+  await page.keyboard.type('Union representative');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.zone[data-z="3"] .card[data-cat="role"]')).toContainText('Union representative');
+});
+
+test('the deck can be searched across sectors and AI cards read as cards', async ({ page }) => {
+  await openCanvas(page, '?case=blank');
+  await page.click('#steps [data-z="3"]');
+  await page.fill('#deckSearch', 'nurse');
+  await expect(page.locator('#deckCards .card')).toHaveCount(1);
+  await expect(page.locator('#deckCards .card')).toContainText('Nurse');
+  await page.fill('#deckSearch', 'healthcare');
+  expect(await page.locator('#deckCards .card').count()).toBeGreaterThan(3);
+  await page.click('#steps [data-z="4"]');
+  await expect(page.locator('#deckSearch')).toHaveValue('');
+  const ai = page.locator('#deckCards .card.cap').first();
+  await expect(ai.locator('.cat')).toContainText('#1');
+  await expect(ai.locator('p')).toBeVisible();
+});
