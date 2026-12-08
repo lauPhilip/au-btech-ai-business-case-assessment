@@ -13,7 +13,7 @@
   if (/[?&]room=/.test(location.search)) location.replace(`canvas.html${location.search}`);
 </script>
 </head>
-<body>
+<body class="home">
 <header class="site">
   <a class="brand" href="./">
     <img src="favicon.svg" alt="" width="34" height="34">
@@ -36,11 +36,13 @@
     </div>
 
     <figure class="product">
+      <div class="stage">
       <div class="browser">
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <img src="docs/canvas-desktop.webp" width="2160" height="1290" alt="The canvas with an HR screening case: role, friction, resource, AI, value and ethics cards on the 33A worksheet, and the card deck on the right">
       </div>
       <img class="phone" src="docs/canvas-phone.webp" width="390" height="664" alt="The same canvas on a phone, with the card deck at the bottom">
+      </div>
     </figure>
   </section>
 

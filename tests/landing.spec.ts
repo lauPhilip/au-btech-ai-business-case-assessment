@@ -30,3 +30,10 @@ test('an old invite link opens the room dialog on the canvas', async ({ page }) 
   await expect(page.locator('#liveDlg')).toBeVisible();
   await expect(page.locator('#roomIn')).toHaveValue('ABC12');
 });
+
+test('the start page fits the screen without scrolling', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.product img').last()).toBeVisible();
+  const [scroll, view] = await page.evaluate(() => [document.documentElement.scrollHeight, innerHeight]);
+  expect(scroll).toBeLessThanOrEqual(view);
+});
