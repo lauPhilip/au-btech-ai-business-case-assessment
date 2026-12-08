@@ -1,4 +1,4 @@
-/* The board: placing and moving cards, sticky notes, undo, the case check, validation of files, persistence and export. */
+/* The board: placing and moving cards, sticky notes, undo, validation of files, persistence and export. */
 import { test, expect } from '@playwright/test';
 import { openCanvas, board, zoneIds, drag } from './helpers';
 
@@ -37,16 +37,6 @@ test('a sticky note can be written and promoted into a zone', async ({ page, isM
   await drag(page, '.sticky .grip', '[data-z="3"] .items');
   expect((await board(page)).zones[3].map((c: any) => c.title)).toContain('Ask the works council');
   expect((await board(page)).stickies).toHaveLength(0);
-});
-
-test('the case check flags the anti-pattern and passes a good case', async ({ page }) => {
-  await openCanvas(page, '?case=case_9_antipattern_ai_magic');
-  await expect(page.locator('#score')).toContainText('7 tips');
-  await page.goto('/canvas.html?case=case_1_hr_cv_screening');
-  await expect(page.locator('#score')).toContainText('No open tips');
-  await page.click('#score');
-  await page.click('#checkList [data-act="present"]');
-  await expect(page.locator('body')).toHaveClass(/presenting/);
 });
 
 test('a malformed board file is cleaned instead of crashing', async ({ page }) => {
@@ -93,6 +83,7 @@ test('the keyboard can pan the canvas and remove a placed card', async ({ page, 
 test('the team edits its own cards in place, but official cards stay locked', async ({ page }) => {
   await openCanvas(page, '?case=case_1_hr_cv_screening');
   await page.click('#steps [data-z="3"]');
+  await page.click('#deckCards .own');
   await page.fill('#customIn', 'Works council');
   await page.click('#custom .primary');
   const title = page.locator('[data-z="3"] .card [data-edit]');
@@ -141,7 +132,9 @@ test('on phones the deck steps aside while typing on the board, but not in the c
   await expect(page.locator('#deck')).toBeHidden();
   await page.locator('[data-z="1"] textarea').first().blur();
   await expect(page.locator('#deck')).toBeVisible();
-  await page.locator('#customIn').focus();
+  await page.click('#steps [data-z="2"]');
+  await page.click('#deckCards .own');
+  await expect(page.locator('#customIn')).toBeFocused();
   await expect(page.locator('#deck')).toBeVisible();
 });
 
@@ -200,4 +193,32 @@ test('the deck can be searched across sectors and AI cards read as cards', async
   const ai = page.locator('#deckCards .card.cap').first();
   await expect(ai.locator('.cat')).toContainText('#1');
   await expect(ai.locator('p')).toBeVisible();
+});
+
+test('dragging across the board never selects its text', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse drag');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  const zone = (await page.locator('.zone[data-z="9"] h3').boundingBox())!;
+  const line = (await page.locator('.zone[data-z="5"] .step-row').first().boundingBox())!;
+  await page.mouse.move(zone.x + 2, zone.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(line.x + 40, line.y + 10, { steps: 8 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
+});
+
+test('a sticky note can be deleted at any zoom, or by dropping it on the deck', async ({ page, isMobile }) => {
+  await openCanvas(page, '?case=blank');
+  await page.click('[data-act="sticky"]');
+  await page.keyboard.type('Ask the union');
+  await page.locator('.sticky textarea').blur();
+  for (let i = 0; i < 4; i++) await page.click('[data-act="zoom"][data-f="0.8"]');
+  await expect(page.locator('#world')).toHaveClass(/far/);
+  await page.click('.sticky .x');
+  expect((await board(page)).stickies).toHaveLength(0);
+  await page.click('[data-act=undo][data-d="-1"]');
+  expect((await board(page)).stickies).toHaveLength(1);
+  test.skip(isMobile, 'mouse drag');
+  await drag(page, '.sticky .grip', '#deck');
+  expect((await board(page)).stickies).toHaveLength(0);
 });

@@ -16,23 +16,22 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 
 | File | Purpose |
 |---|---|
-| `index.html` | The landing page: what the tool is, how the method works and the ways in (continue, start, example, join a room) |
+| `index.html` | The landing page: a one-line pitch, the ways in (continue, start, example, join a room) and screenshots of the canvas |
 | `landing.css` | Landing page styles |
 | `examples.html`, `examples.js` | The example-case gallery, kept apart from the canvas: lists the cases from `case_examples/index.json` and opens one on the canvas |
 | `canvas.html` | The canvas page: markup, the 33A worksheet frame and the dialogs. Accepts `?case=<name>`, `?join` and `?room=<code>` |
 | `app.css` | Canvas page styles and design tokens |
 | `favicon.svg` | The mark, used as favicon and logo |
 | `cards.js` | The card library (data only): the 33A AI and ethics cards, and role, friction, resource, value and output cards for many sectors. Each card's `s` field lists its sectors for the deck search. Keep one card per line |
-| `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence, undo history and the readability formulas |
+| `state.js` | The data model: shared helpers, board state, validation of anything loaded or received, persistence and undo history |
 | `app.js` | The board interface: rendering, 33A placement rules, cases and files, actions and start-up |
 | `input.js` | Keyboard and form input: shortcuts, typing into lines, notes, cards and fields, line reordering, the custom-card form, board files and joining a room |
-| `coach.js` | Coaching: the case health check rules and the Case check chip and panel, including the readability score |
 | `canvas.js` | The canvas surface: camera, pan and zoom gestures, drag and drop, and image export |
 | `facilitate.js` | Teacher tools: the step timer shared with the room, present mode and dot-voting on sticky notes |
 | `live.js` | Live rooms: peer-to-peer sync with PeerJS, the optional room password, patches, cursors and announcements |
 | `sw.js` | Offline support: precaches the app, cases and pinned libraries, and serves them stale-while-revalidate. Add new app files and cases to its lists |
 | `case_examples/*.json` | Teaching cases, plus `index.json`, the manifest the gallery reads. A new case needs a manifest entry and a line in `sw.js` |
-| `docs/canvas.gif` | The short demo in the README. Re-record it when the canvas changes visibly |
+| `docs/` | Images of the real canvas: `canvas.gif` for the README, and `canvas-desktop.webp` and `canvas-phone.webp` for the landing page. Re-capture them when the canvas changes visibly |
 | `tests/`, `playwright.config.ts`, `package.json` | Browser tests only. The app never depends on them. |
 
 ## Running and testing
@@ -68,7 +67,7 @@ The table below records the UX laws and standards that the design follows. Use i
 | Goal-gradient and Zeigarnik effects | The step track in the deck panel groups the 11 steps as before, how, after and ethics, and shows which are filled and which are still open. |
 | Contrast (WCAG 1.4.3) | Text is at least 4.5:1. Card text colour is computed from the 33A card colour's luminance, so the light cards get dark text. |
 | Semantic zoom | Below 85 % zoom the board switches to an overview: titles and process lines are drawn larger, and descriptions and edit buttons are hidden, so text stays readable and nothing tiny can be mis-tapped. |
-| Readability | Card titles aim for 12 words or fewer and process lines for 15 or fewer. The Case check panel scores the team's text with LIX (Björnsson) and the Flesch–Kincaid grade, next to the health-check tips. |
+| Readability | Card titles aim for 12 words or fewer; the write-your-own box counts words as you type. |
 
 ## Commits and pull requests
 

@@ -33,18 +33,12 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
   padding: 0 10px; font-weight: 700; font-size: 15px; background: none; text-overflow: ellipsis; }
 .title:hover { border-color: var(--line); }
 .title:focus { border-color: var(--accent); outline: none; }
-.bar #score { padding: 0 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#score.ok { background: #e7f6ec; color: #14532d; }
-#score.warn { background: #fff1e0; color: #7c2d12; }
-#world.far .card p, #world.far .zone header p, #world.far .x, #world.far .add { display: none; }
+#world.far .card p, #world.far .zone header p, #world.far .zone .x, #world.far .add { display: none; }
 #world.far .zone h3 { font-size: 26px; }
 #world.far .card strong { font-size: 20px; } #world.far .card.std .cat { font-size: 14px; }
 #world.far .step-row textarea { font-size: 19px; }
 #world.far .empty { font-size: 18px; }
 #world.far .biz h3 { font-size: 26px; } #world.far .biz label { font-size: 16px; } #world.far .biz textarea { font-size: 19px; }
-.step-row.long { box-shadow: 0 0 0 2px #f59e0b; }
-.step-row.long::after { content: "> 15 words"; align-self: center; padding: 2px 6px; border-radius: 4px; background: #fff1e0;
-  color: var(--warn); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .bar select { border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; max-width: 170px; }
 
 #viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab;
@@ -88,7 +82,9 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .empty { grid-column: 1 / -1; margin: 0; padding: 18px 12px; border: 2px dashed #9a9ab0; border-radius: var(--r-sm);
   text-align: center; color: var(--ink-2); font-size: 13px; }
 
-.card { position: relative; background: #fff; border-radius: 10px; padding: 10px 12px; text-align: left; user-select: none;
+#world, .bar, #deck { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#world :is(textarea, input, [data-edit]), #deck :is(input, textarea) { -webkit-user-select: text; user-select: text; }
+.card { position: relative; background: #fff; border-radius: 10px; padding: 10px 12px; text-align: left;
   box-shadow: 0 1px 2px rgba(16, 42, 60, .12), 0 6px 14px -8px rgba(16, 42, 60, .3); }
 .zone .card { cursor: grab; }
 .ghost { position: fixed; z-index: 100; top: 0; left: 0; margin: 0; pointer-events: none; transform-origin: 0 0; opacity: .95;
@@ -140,6 +136,8 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
 .grip { display: flex; justify-content: flex-end; align-items: center; padding-left: 6px; height: 28px; cursor: grab; touch-action: none; }
 .sticky textarea { flex: 1; padding: 0 14px 14px; border: 0; background: none; resize: none; font-size: 16px; line-height: 1.35; }
 .sticky textarea:focus { outline: none; }
+.sticky .x { min-width: 30px; min-height: 28px; font-size: 20px; line-height: 1; color: var(--ink-2); }
+.sticky .x:hover { color: var(--ink); background: rgba(16, 42, 60, .1); }
 #deck { position: fixed; z-index: 15; top: 72px; right: 12px; bottom: 12px; width: 360px; display: flex; flex-direction: column;
   background: var(--panel); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
 #deckStep { display: flex; gap: 10px; align-items: flex-start; padding: 12px 8px 8px; }
@@ -195,12 +193,6 @@ dialog input { height: var(--hit); padding: 0 12px; border: 1px solid var(--line
 dialog dl { display: grid; gap: 4px 0; margin: 0 0 16px; font-size: 14px; }
 dialog dt { font-weight: 700; } dialog dd { margin: 0 0 8px; color: var(--ink-2); }
 .keys { font-size: 13px; }
-.check { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
-.check li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-left: 4px solid var(--badge);
-  border-radius: var(--r-sm); background: var(--bg); font-size: 14px; }
-.check li span { flex: 1; } .check li.done { border-left-color: var(--ok); }
-.check button { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); background: #fff; font-weight: 600; }
-.read { font-size: 13px; }
 dialog h3 { margin: 8px 0; font-size: 15px; }
 dialog .row.start { justify-content: flex-start; margin: 0 0 16px; }
 dialog .row.start button { border: 1px solid var(--line); }
@@ -237,8 +229,7 @@ dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right
   .bar span, .logo b { display: none; }
   .bar #stepLabel { display: block; font-size: 13px; }
   .title { flex: 1; width: auto; }
-  .bar #score { padding: 0 8px; font-size: 12px; }
-  .zoom-bar, .deck-closed .zoom-bar { right: 8px; bottom: calc(40vh + 16px); }
+    .zoom-bar, .deck-closed .zoom-bar { right: 8px; bottom: calc(46vh + 16px); }
   .creation-bar { top: 68px; transform: none; }
   .timer { top: 124px; }
   .bar [data-act="focus"] { display: none; }
@@ -246,11 +237,12 @@ dialog .link { display: inline-flex; align-items: center; gap: 6px; margin-right
   .stepper { left: 8px; bottom: 8px; max-width: calc(100vw - 170px); }
   .deck-closed .zoom-bar { bottom: 8px; }
   #progress { display: none; }
-  #deck { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 40vh; }
-  #deckCards { grid-auto-flow: column; grid-template-columns: none; grid-template-rows: 1fr; grid-auto-rows: auto; grid-auto-columns: 72%;
-    overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scroll-snap-type: x mandatory; }
-  #deckCards :is(.card, .own) { scroll-snap-align: start; overflow: hidden; }
-  #deckStep p, #custom small { display: none; }
+  #deck { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 46vh; }
+  #deckCards { display: flex; align-items: stretch; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scroll-snap-type: x mandatory; }
+  #deckCards :is(.card, .own) { flex: 0 0 72%; scroll-snap-align: start; overflow: hidden; } #deckCards .own { flex-basis: 34%; }
+  #deckStep p, #custom small, #steps span { display: none; }
+  #deckStep { padding: 8px 6px 6px; } .track { padding-bottom: 8px; }
+  #deck:not(.adding) #custom { display: none; }
   body:has(#world textarea:focus, #world [data-edit]:focus) #deck { display: none; }
   body:has(#world textarea:focus, #world [data-edit]:focus) .zoom-bar { bottom: 8px; }
 }

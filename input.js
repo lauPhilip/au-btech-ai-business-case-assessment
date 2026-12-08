@@ -47,6 +47,7 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('focusout', e => {
+  if (e.target === $('#customIn') && !e.target.value.trim()) $('#deck').classList.remove('adding');
   if (!e.target.matches('[data-edit]') || e.target.textContent.trim()) return;
   ACT.del(e.target.closest('.card'));
   toast('Empty card removed');

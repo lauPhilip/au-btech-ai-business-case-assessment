@@ -42,10 +42,6 @@ function fitBoard() {
   const frame = $('#frame');
   for (let pass = 0; pass < 2; pass++) focusRect({ x: 0, y: -30, w: frame.offsetWidth, h: frame.offsetHeight + 30 });
 }
-function focusBusiness() {
-  const el = $('#biz');
-  focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1);
-}
 function focusZone(z) {
   const el = ZONES[z];
   focusRect({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, 1.2);
@@ -111,8 +107,9 @@ function drop(src, { zone, deck }) {
   if (from) S.zones[from].splice(i, 1);
   if (!place(card, z) && from) { S.zones[from].splice(i, 0, card); commit(); }
 }
-function dropSticky(el, { zone }) {
+function dropSticky(el, { zone, deck }) {
   const note = S.stickies.find(n => n.id === el.dataset.s), z = zone && +zone.dataset.z;
+  if (deck) { ACT.unstick(el); return toast('Note deleted · Undo brings it back'); }
   if (z === 4 || z === 10) { renderStickies(); return toast(`Step ${z} only takes cards from the deck`, 1); }
   if (z) {
     if (place({ id: `c-${uid()}`, title: note.t.trim() || 'Untitled note', desc: '' }, z)) { ACT.unstick(el); toast(`Note added to step ${z}`); }

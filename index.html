@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- AU BTECH AI Business Case Canvas, landing page: what the tool is, how the 33A method works, and the ways in (continue, start, example, join a room). One screen on desktop, like TraceableAI's layout, with the canvas's own identity. Styles in landing.css; the tool itself is canvas.html (see AGENTS.md). -->
+<!-- AU BTECH AI Business Case Canvas, landing page: a short pitch, the ways in (continue, start, example, join a room) and screenshots of the real canvass own identity. Styles in landing.css; the tool itself is canvas.html (see AGENTS.md). -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -19,54 +19,36 @@
     <img src="favicon.svg" alt="" width="34" height="34">
     <span>AI Business Case Canvas</span>
   </a>
-  <span class="header-actions"><a class="header-link" href="canvas.html">Open the canvas</a></span>
 </header>
 
 <main>
   <section class="hero">
     <div class="pitch">
       <h1>Build an AI business case in eleven clear steps</h1>
-      <p class="lead">Map today's process, pick the AI that fits, and show the gain and the guardrails. Together, on any device.</p>
+      <p class="lead">Map today's process, choose the AI, and show the gain and the guardrails.</p>
       <div class="actions">
         <a id="primary" class="btn primary" href="canvas.html?case=blank">Start a canvas
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10.3 4.3a1 1 0 011.4 0l5 5a1 1 0 010 1.4l-5 5a1 1 0 01-1.4-1.4l3.3-3.3H4a1 1 0 110-2h9.6l-3.3-3.3a1 1 0 010-1.4z"/></svg>
         </a>
         <a id="secondary" class="btn" href="examples.html">See example cases</a>
       </div>
-      <p class="note"><a href="canvas.html?join">Join your team's room</a> · Free and open source · No account needed</p>
+      <p class="note"><a href="canvas.html?join">Join your team's room</a> · Free, no account</p>
     </div>
 
-    <figure class="demo" aria-label="Example: a team fills the canvas step by step">
-      <div class="sheet" aria-hidden="true">
-        <div class="cols"><span>Before</span><span>How</span><span>After</span></div>
-        <div class="grid">
-          <div class="cell"><b class="badge s1">2</b><small>Friction</small><div class="chip fric c1">Reading 250 CVs takes 14 hours</div></div>
-          <div class="cell"><b class="badge s2">4</b><small>AI capability</small><div class="chip cap c2">#6 · AI reads</div></div>
-          <div class="cell"><b class="badge s3">8</b><small>Value</small><div class="chip val c3">70 % faster first screening</div></div>
-        </div>
-        <div class="eth"><b class="badge s4">11</b><small>Ethical guardrail</small><div class="chip guard c4">A recruiter approves every rejection</div></div>
+    <figure class="product">
+      <div class="browser">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <img src="docs/canvas-desktop.webp" width="2160" height="1290" alt="The canvas with an HR screening case: role, friction, resource, AI, value and ethics cards on the 33A worksheet, and the card deck on the right">
       </div>
-      <figcaption>
-        <p>A team builds the HR screening case: the pain, the AI, the gain and the guardrail.</p>
-        <button type="button" id="loopToggle" aria-pressed="false">Pause the example</button>
-      </figcaption>
+      <img class="phone" src="docs/canvas-phone.webp" width="390" height="664" alt="The same canvas on a phone, with the card deck at the bottom">
     </figure>
   </section>
 
-  <section class="how" aria-labelledby="howTitle">
-    <h2 id="howTitle">How it works</h2>
-    <ol>
-      <li><b>Before</b><span>Write today's manual process, the pain points and who is involved. <em>Steps 1–3</em></span></li>
-      <li><b>How</b><span>Choose one of the 13 AI Cards, describe the human–AI handoff and the data it needs. <em>Steps 4–6</em></span></li>
-      <li><b>After</b><span>Show the new process, the gain and the output, then set ethical guardrails. <em>Steps 7–11</em></span></li>
-    </ol>
-    <p class="teachers">For teachers: <a href="examples.html">nine example cases</a>, live team rooms by code, and exports to PNG, SVG and a Markdown report.</p>
-  </section>
 </main>
 
 <footer class="site">
-  <span>AU BTECH · Department of Business Development and Technology, Aarhus University</span>
-  <span>Built on the 33A AI Design Sprint and AI Cards · <a href="https://github.com/lauPhilip/au-btech-ai-business-case-assessment">Source on GitHub</a></span>
+  <span>AU BTECH · Aarhus University</span>
+  <span>Built on the 33A AI Cards · <a href="https://github.com/lauPhilip/au-btech-ai-business-case-assessment">GitHub</a></span>
 </footer>
 
 <script>
@@ -82,14 +64,6 @@
       document.querySelector('.note').insertAdjacentHTML('afterbegin', '<a href="examples.html">Example cases</a> · ');
     }
   } catch {}
-  const loop = document.querySelector('.demo'), toggle = document.getElementById('loopToggle');
-  const setPaused = paused => {
-    loop.classList.toggle('paused', paused);
-    toggle.setAttribute('aria-pressed', paused);
-    toggle.textContent = paused ? 'Play the example' : 'Pause the example';
-  };
-  setPaused(matchMedia('(prefers-reduced-motion: reduce)').matches);
-  toggle.addEventListener('click', () => setPaused(!loop.classList.contains('paused')));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
