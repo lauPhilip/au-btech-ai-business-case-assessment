@@ -33,9 +33,10 @@ svg.lucide { width: 18px; height: 18px; flex: none; }
   padding: 0 10px; font-weight: 700; font-size: 15px; background: none; text-overflow: ellipsis; }
 .title:hover { border-color: var(--line); }
 .title:focus { border-color: var(--accent); outline: none; }
-#world.far .card p, #world.far .zone header p, #world.far .zone .x, #world.far .add { display: none; }
+#world.far .card p, #world.far .zone header p, #world.far .add { display: none; }
+#world.far .zone .x { min-width: min(calc(30px * var(--inv)), 80px); min-height: min(calc(30px * var(--inv)), 80px); font-size: min(calc(20px * var(--inv)), 52px); opacity: .9; }
 #world.far .zone h3 { font-size: 26px; }
-#world.far .card strong { font-size: 20px; } #world.far .card.std .cat { font-size: 14px; }
+#world.far .card strong { font-size: 20px; } #world.far .card.std .cat { min-height: min(calc(30px * var(--inv)), 80px); font-size: 14px; }
 #world.far .step-row textarea { font-size: 19px; }
 #world.far .empty { font-size: 18px; }
 #world.far .biz h3 { font-size: 26px; } #world.far .biz label { font-size: 16px; } #world.far .biz textarea { font-size: 19px; }

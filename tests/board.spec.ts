@@ -222,3 +222,17 @@ test('a sticky note can be deleted at any zoom, or by dropping it on the deck', 
   await drag(page, '.sticky .grip', '#deck');
   expect((await board(page)).stickies).toHaveLength(0);
 });
+
+test('placed cards and lines can be removed when zoomed out', async ({ page }) => {
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  for (let i = 0; i < 3; i++) await page.click('[data-act="zoom"][data-f="0.8"]');
+  await expect(page.locator('#world')).toHaveClass(/far/);
+  const remove = page.locator('.zone[data-z="3"] .card .x').first();
+  const box = (await remove.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+  const before = (await board(page)).zones[3].length;
+  await remove.click();
+  expect((await board(page)).zones[3]).toHaveLength(before - 1);
+  await page.locator('.zone[data-z="1"] .step-row .x').first().click();
+  expect((await board(page)).zones[1]).toHaveLength(2);
+});
