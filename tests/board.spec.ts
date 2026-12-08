@@ -1,4 +1,4 @@
-/* The board: placing and moving cards, sticky notes, undo, the case check, validation of files, persistence and export. */
+/* The board: placing and moving cards, sticky notes, undo, validation of files, persistence and export. */
 import { test, expect } from '@playwright/test';
 import { openCanvas, board, zoneIds, drag } from './helpers';
 
@@ -205,4 +205,20 @@ test('dragging across the board never selects its text', async ({ page, isMobile
   await page.mouse.move(line.x + 40, line.y + 10, { steps: 8 });
   await page.mouse.up();
   expect(await page.evaluate(() => String(getSelection()))).toBe('');
+});
+
+test('a sticky note can be deleted at any zoom, or by dropping it on the deck', async ({ page, isMobile }) => {
+  await openCanvas(page, '?case=blank');
+  await page.click('[data-act="sticky"]');
+  await page.keyboard.type('Ask the union');
+  await page.locator('.sticky textarea').blur();
+  for (let i = 0; i < 4; i++) await page.click('[data-act="zoom"][data-f="0.8"]');
+  await expect(page.locator('#world')).toHaveClass(/far/);
+  await page.click('.sticky .x');
+  expect((await board(page)).stickies).toHaveLength(0);
+  await page.click('[data-act=undo][data-d="-1"]');
+  expect((await board(page)).stickies).toHaveLength(1);
+  test.skip(isMobile, 'mouse drag');
+  await drag(page, '.sticky .grip', '#deck');
+  expect((await board(page)).stickies).toHaveLength(0);
 });
