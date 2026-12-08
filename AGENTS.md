@@ -16,7 +16,7 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 
 | File | Purpose |
 |---|---|
-| `index.html` | The landing page: what the tool is, how the method works and the ways in (continue, start, example, join a room) |
+| `index.html` | The landing page: a one-line pitch, the ways in (continue, start, example, join a room) and screenshots of the canvas |
 | `landing.css` | Landing page styles |
 | `examples.html`, `examples.js` | The example-case gallery, kept apart from the canvas: lists the cases from `case_examples/index.json` and opens one on the canvas |
 | `canvas.html` | The canvas page: markup, the 33A worksheet frame and the dialogs. Accepts `?case=<name>`, `?join` and `?room=<code>` |
@@ -32,7 +32,7 @@ The current files and their seams are listed below. Scripts are classic (non-mod
 | `live.js` | Live rooms: peer-to-peer sync with PeerJS, the optional room password, patches, cursors and announcements |
 | `sw.js` | Offline support: precaches the app, cases and pinned libraries, and serves them stale-while-revalidate. Add new app files and cases to its lists |
 | `case_examples/*.json` | Teaching cases, plus `index.json`, the manifest the gallery reads. A new case needs a manifest entry and a line in `sw.js` |
-| `docs/canvas.gif` | The short demo in the README. Re-record it when the canvas changes visibly |
+| `docs/` | Images of the real canvas: `canvas.gif` for the README, and `canvas-desktop.webp` and `canvas-phone.webp` for the landing page. Re-capture them when the canvas changes visibly |
 | `tests/`, `playwright.config.ts`, `package.json` | Browser tests only. The app never depends on them. |
 
 ## Running and testing
