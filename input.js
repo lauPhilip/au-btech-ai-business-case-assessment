@@ -12,9 +12,20 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Enter' && e.target.matches('.zone .card')) return editCard($('[data-edit]', e.target));
-  if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('.zone .card')) {
+  const erase = e.key === 'Delete' || e.key === 'Backspace';
+  if (!typing && erase && e.target.matches('.zone .card')) {
     e.preventDefault();
     return ACT.del(e.target);
+  }
+  if (!typing && erase && e.target.matches('.sticky')) {
+    e.preventDefault();
+    return ACT.trash(e.target);
+  }
+  if (e.key === 'Backspace' && e.target.matches('.step-row textarea') && !e.target.value) {
+    e.preventDefault();
+    const z = e.target.dataset.z, i = +e.target.dataset.i;
+    ACT.del(e.target);
+    return $(`.step-row textarea[data-z="${z}"][data-i="${Math.max(0, i - 1)}"]`)?.focus();
   }
   if (!typing && e.shiftKey && e.key.startsWith('Arrow')) {
     e.preventDefault();

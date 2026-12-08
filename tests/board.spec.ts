@@ -207,32 +207,49 @@ test('dragging across the board never selects its text', async ({ page, isMobile
   expect(await page.evaluate(() => String(getSelection()))).toBe('');
 });
 
-test('a sticky note can be deleted at any zoom, or by dropping it on the deck', async ({ page, isMobile }) => {
-  await openCanvas(page, '?case=blank');
-  await page.click('[data-act="sticky"]');
-  await page.keyboard.type('Ask the union');
-  await page.locator('.sticky textarea').blur();
-  for (let i = 0; i < 4; i++) await page.click('[data-act="zoom"][data-f="0.8"]');
-  await expect(page.locator('#world')).toHaveClass(/far/);
-  await page.click('.sticky .x');
-  expect((await board(page)).stickies).toHaveLength(0);
+test('cards, notes and lines are deleted with the Delete key, with no delete icons', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones have no Delete key; they use the bin');
+  await openCanvas(page, '?case=case_1_hr_cv_screening');
+  await expect(page.locator('#world .x')).toHaveCount(0);
+  const roles = (await board(page)).zones[3].length;
+  await page.locator('.zone[data-z="3"] .card').first().click();
+  await page.keyboard.press('Delete');
+  expect((await board(page)).zones[3]).toHaveLength(roles - 1);
   await page.click('[data-act=undo][data-d="-1"]');
-  expect((await board(page)).stickies).toHaveLength(1);
-  test.skip(isMobile, 'mouse drag');
-  await drag(page, '.sticky .grip', '#deck');
+  expect((await board(page)).zones[3]).toHaveLength(roles);
+  await page.click('[data-act="sticky"]');
+  await page.locator('.sticky textarea').blur();
+  await page.locator('.sticky .grip').click();
+  await page.keyboard.press('Delete');
   expect((await board(page)).stickies).toHaveLength(0);
+  const line = page.locator('.zone[data-z="1"] .step-row textarea').nth(1);
+  await line.fill('');
+  await line.press('Backspace');
+  expect((await board(page)).zones[1]).toHaveLength(2);
 });
 
-test('placed cards and lines can be removed when zoomed out', async ({ page }) => {
+test('dragging a card, note or line onto the bin deletes it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse drag');
   await openCanvas(page, '?case=case_1_hr_cv_screening');
-  for (let i = 0; i < 3; i++) await page.click('[data-act="zoom"][data-f="0.8"]');
-  await expect(page.locator('#world')).toHaveClass(/far/);
-  const remove = page.locator('.zone[data-z="3"] .card .x').first();
-  const box = (await remove.boundingBox())!;
-  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
-  const before = (await board(page)).zones[3].length;
-  await remove.click();
-  expect((await board(page)).zones[3]).toHaveLength(before - 1);
-  await page.locator('.zone[data-z="1"] .step-row .x').first().click();
+  await expect(page.locator('#bin')).toBeHidden();
+  const toBin = async (from: string) => {
+    const a = (await page.locator(from).first().boundingBox())!;
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(a.x + a.width / 2 + 20, a.y + a.height / 2 + 20, { steps: 3 });
+    await expect(page.locator('#bin')).toBeVisible();
+    const b = (await page.locator('#bin').boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+    await page.mouse.up();
+  };
+  const roles = (await board(page)).zones[3].length;
+  await toBin('.zone[data-z="3"] .card');
+  expect((await board(page)).zones[3]).toHaveLength(roles - 1);
+  await expect(page.locator('#bin')).toBeHidden();
+  await toBin('.zone[data-z="1"] .handle');
   expect((await board(page)).zones[1]).toHaveLength(2);
+  await page.click('[data-act="sticky"]');
+  await page.locator('.sticky textarea').blur();
+  await toBin('.sticky .grip');
+  expect((await board(page)).stickies).toHaveLength(0);
 });
